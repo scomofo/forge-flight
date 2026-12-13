@@ -14,7 +14,7 @@ type ProgressState = {
   practical: Record<string, boolean>;
   hydrated: boolean;
   hydrate: () => void;
-  mark: (key: string, correct: number) => void;
+  mark: (key: string, correct: number) => void | Promise<void>;
   visit: (key: string) => void;
   savePlacement: (scores: Record<string, number>) => void;
   setCapstonePass: (pass: boolean) => void;
@@ -71,7 +71,7 @@ export const useProgress = create<ProgressState>((set, get) => {
     }
 
     if (typeof document !== "undefined" && typeof navigator !== "undefined" && navigator.locks) {
-      void navigator.locks.request(TRACKING_KEY, commit).catch(() => commit());
+      return navigator.locks.request(TRACKING_KEY, commit).catch(() => commit());
     } else {
       commit();
     }

@@ -75,6 +75,7 @@ createRoot(document.getElementById('root')!).render(<RouterProvider router={rout
    if(i===1)record(`${label}: mega feedback shows normalization`,(await page.locator('fieldset').textContent()).includes('150,000,000'));
    await page.locator('fieldset').getByRole('button',{name:i===3?'See the result':'Next question',exact:true}).click();
   }
+  await page.getByText('4 of 4.', { exact: true }).waitFor();
   record(`${label}: runway still requires four correct`,(await page.locator('article').textContent()).includes('Pass. 4 or more correct.'));
   await go('engineering/tradestudy');const raw=page.locator('[data-example-inputs="worked"]').getByRole('region',{name:'Raw input matrix',exact:true});
   await raw.focus();await page.keyboard.press('ArrowRight');record(`${label}: matrix keyboard-focusable`,await raw.evaluate(el=>el===document.activeElement));
@@ -186,6 +187,7 @@ createRoot(document.getElementById('root')!).render(<RouterProvider router={rout
     }
     await field.getByRole('button',{name:i===3?'See the result':'Next question',exact:true}).click();
    }
+   await page.getByText(attempt === 0 ? '3 of 4.' : '4 of 4.', { exact: true }).waitFor();
    const result=await page.locator('article').textContent();
    record(`${label}: trig score is ${attempt===0?'3 of 4, not a pass':'4 of 4, pass'}`,result.includes(attempt===0?'3 of 4.':'4 of 4.')&&result.includes(attempt===0?'Not a pass.':'Pass. 4 or more correct.'));
    if(attempt===0)await page.getByRole('button',{name:'Try the check again',exact:true}).click();
