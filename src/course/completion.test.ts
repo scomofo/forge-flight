@@ -78,3 +78,28 @@ test("practical evidence is persisted and reset clears it", () => {
   assert.deepEqual(useProgress.getState().practical, {});
   assert.equal(useProgress.getState().capstonePass, false);
 });
+
+test("a stale tab preserves newer quiz and practical work on an unrelated visit", () => {
+  const store = useProgress.getState();
+  store.mark("physics/measure", 2);
+  const other = JSON.parse(backing.get("axiom-progress")!);
+  other.state.completed["physics/measure"] = 4;
+  other.state.practical["physics/measure"] = true;
+  backing.set("axiom-progress", JSON.stringify(other));
+  store.visit("materials/bondzoo");
+  const saved = JSON.parse(backing.get("axiom-progress")!).state;
+  assert.equal(saved.completed["physics/measure"], 4);
+  assert.equal(saved.practical["physics/measure"], true);
+  assert.equal(saved.lastKey, "materials/bondzoo");
+  store.mark("physics/measure", 1);
+  assert.equal(useProgress.getState().completed["physics/measure"], 4);
+});
+
+test("a stale visit after another tab's reset cannot resurrect scores", () => {
+  const store = useProgress.getState();
+  store.mark("physics/measure", 4);
+  backing.set("axiom-progress", JSON.stringify({ state: { completed: {}, practical: {} }, version: 0 }));
+  store.visit("physics/other");
+  assert.deepEqual(useProgress.getState().completed, {});
+  assert.deepEqual(JSON.parse(backing.get("axiom-progress")!).state.completed, {});
+});

@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
 import { capstoneGate } from "./capstone.ts";
 import { loadPackage, PACKAGE_STORE } from "./capstone-package.ts";
 
@@ -14,6 +13,7 @@ type ProgressState = {
   /** Learner-marked bench work, not an independent assessment. */
   practical: Record<string, boolean>;
   hydrated: boolean;
+  hydrate: () => void;
   mark: (key: string, correct: number) => void;
   visit: (key: string) => void;
   savePlacement: (scores: Record<string, number>) => void;
@@ -26,72 +26,79 @@ function savedPackagePass() {
   return capstoneGate(loadPackage().scores).pass;
 }
 
-export const useProgress = create<ProgressState>()(
-  persist(
-    (set) => ({
-      completed: {},
-      lastKey: null,
-      placement: null,
-      capstonePass: false,
-      practical: {},
-      hydrated: false,
-      mark: (key, correct) =>
-        set((s) => ({
-          completed: {
-            ...s.completed,
-            [key]: Math.max(correct, s.completed[key] ?? 0),
-          },
-        })),
-      visit: (key) => set({ lastKey: key }),
-      savePlacement: (scores) => set({ placement: { ...scores } }),
-      setCapstonePass: (pass) => set({ capstonePass: pass }),
-      markPractical: (key) =>
-        set((s) => ({
-          practical: { ...s.practical, [key]: true },
-        })),
-      // Reset tracking, not the separately saved written package. Clearing that
-      // evidence is an explicit, confirmed action in the capstone bench.
-      reset: () => set({ completed: {}, lastKey: null, placement: null, capstonePass: savedPackagePass(), practical: {} }),
-    }),
-    {
-      name: "axiom-progress",
-      skipHydration: true,
-      // Keep tracking usable in memory when storage is blocked or full. The
-      // capstone bench separately reports whether its written evidence saved.
-      storage: createJSONStorage(() => ({
-        getItem: (name) => {
-          try { return localStorage.getItem(name); } catch { return null; }
-        },
-        setItem: (name, value) => {
-          try { localStorage.setItem(name, value); } catch { /* in-memory only */ }
-        },
-        removeItem: (name) => {
-          try { localStorage.removeItem(name); } catch { /* storage unavailable */ }
-        },
-      })),
-      partialize: (s) => ({
-        completed: s.completed,
-        lastKey: s.lastKey,
-        placement: s.placement,
-        practical: s.practical,
-      }),
-      onRehydrateStorage: () => () => {
-        // Ignore legacy cached completion, even when the bench is not mounted.
-        useProgress.setState({ hydrated: true, capstonePass: savedPackagePass() });
-      },
-    },
-  ),
-);
+const TRACKING_KEY = "axiom-progress";
+type Tracking = Pick<ProgressState, "completed" | "practical" | "lastKey" | "placement">;
+const emptyTracking = (): Tracking => ({ completed: {}, practical: {}, lastKey: null, placement: null });
+
+/** Only these fields are authoritative. In particular, don't import a legacy capstonePass. */
+function trackingFields(state: Partial<Tracking>): Tracking {
+  return {
+    completed: state.completed ?? {},
+    practical: state.practical ?? {},
+    lastKey: state.lastKey ?? null,
+    placement: state.placement ?? null,
+  };
+}
+
+export const useProgress = create<ProgressState>((set, get) => {
+  let memoryOnly = false;
+
+  // Apply each action to the latest saved progress, including another tab's reset.
+  // A Web Lock serializes simultaneous changes in separate browser tabs.
+  function update(change?: (current: Tracking) => Tracking, refreshPackage = false) {
+    function commit() {
+      let current = trackingFields(get());
+      let stored: string | null = null;
+      if (!memoryOnly) {
+        try {
+          stored = localStorage.getItem(TRACKING_KEY);
+          current = stored ? trackingFields(JSON.parse(stored).state ?? {}) : emptyTracking();
+        } catch {
+          // When storage is blocked or its contents are invalid, retain this tab's progress.
+        }
+      }
+      const next = change ? change(current) : current;
+      const serialized = JSON.stringify({ state: next, version: 0 });
+      // A read may clean up legacy fields, but identical content never triggers another tab.
+      if (!memoryOnly && (change || stored) && serialized !== stored) {
+        try {
+          localStorage.setItem(TRACKING_KEY, serialized);
+        } catch {
+          memoryOnly = true;
+        }
+      }
+      set({ ...next, hydrated: true, ...(refreshPackage ? { capstonePass: savedPackagePass() } : {}) });
+    }
+
+    if (typeof document !== "undefined" && typeof navigator !== "undefined" && navigator.locks) {
+      void navigator.locks.request(TRACKING_KEY, commit).catch(() => commit());
+    } else {
+      commit();
+    }
+  }
+
+  return {
+    ...emptyTracking(),
+    hydrated: false,
+    capstonePass: false,
+    hydrate: () => update(undefined, true),
+    mark: (key, correct) => update((s) => ({
+      ...s, completed: { ...s.completed, [key]: Math.max(correct, s.completed[key] ?? 0) },
+    })),
+    visit: (lastKey) => update((s) => ({ ...s, lastKey })),
+    savePlacement: (scores) => update((s) => ({ ...s, placement: { ...scores } })),
+    setCapstonePass: (capstonePass) => set({ capstonePass }),
+    markPractical: (key) => update((s) => ({ ...s, practical: { ...s.practical, [key]: true } })),
+    reset: () => update(emptyTracking, true),
+  };
+});
 
 export function ProgressHydrator() {
   useEffect(() => {
-    void useProgress.persist.rehydrate();
+    const hydrate = useProgress.getState().hydrate;
+    hydrate();
     const sync = (event: StorageEvent) => {
-      if (event.key === PACKAGE_STORE || event.key === null) {
-        // Refresh other progress before publishing derived completion: this
-        // tab may have an older quiz/placement snapshot than the writing tab.
-        void useProgress.persist.rehydrate();
-      }
+      if (event.key === TRACKING_KEY || event.key === PACKAGE_STORE || event.key === null) hydrate();
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
