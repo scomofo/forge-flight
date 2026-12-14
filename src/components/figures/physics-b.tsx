@@ -320,7 +320,7 @@ function Bending() {
           at: 3.4,
           label: "Faces",
           caption:
-            "The top face stretches and the bottom squeezes; depth is the lever — I = bh³/12, so halving the 2 mm thickness makes the droop eightfold.",
+            "At the clamp, the top stretches and the bottom compresses. Thickness enters I = bh³/12 as a cube. If you halve it, this model predicts eight times the deflection.",
         },
       ]}
       readouts={(t) => [
@@ -345,7 +345,7 @@ function Bending() {
             <Label x={176} y={62} anchor="start" tone="accent" size={15} opacity={ten}>tension</Label>
             <Arrow x1={70} y1={114} x2={108} y2={114} tone="alarm" width={2} opacity={com} />
             <Arrow x1={176} y1={116} x2={136} y2={116} tone="alarm" width={2} opacity={com} />
-            <Label x={186} y={124} anchor="start" tone="alarm" size={15} opacity={com}>compression</Label>
+            <Label x={186} y={144} anchor="start" tone="alarm" size={15} opacity={com}>compression</Label>
 
             {/* tip load and droop */}
             <GrowArrow p={k} x1={x0 + L} y1={y0 + tip * k + 6} x2={x0 + L} y2={y0 + tip * k + 56} tone="accent" width={3} />
@@ -578,7 +578,7 @@ function MovingFluids() {
   );
 }
 
-/** 24: lift curve with cruise point and stall. */
+/** 24: lift curve with a trial condition and stall. */
 function Lift() {
   const b = plotBox({ x: 60, y: 44, w: 370, h: 186, xMin: 0, xMax: 25, yMin: 0, yMax: 1.3 });
   const a = 4.25 * (Math.PI / 180); // per degree
@@ -588,7 +588,7 @@ function Lift() {
   const peak = x1 + d;
   const CL = (al: number) =>
     al <= x1 ? a * al : al <= peak ? 1.1 - k * (peak - al) ** 2 : 1.1 - 0.022 * (al - peak) ** 2;
-  const aCruise = 0.6 / a;
+  const aTrial = 0.6 / a;
   const curve = sample(CL, 0, 23.5);
   /** Angle of attack swept steadily from 0 to 23.5° over 4 s. */
   const sweep = (t: number) => clamp((t - 0.4) / 4);
@@ -596,31 +596,31 @@ function Lift() {
     <AnimatedFigure
       height={280}
       duration={4.7}
-      alt="The glider's lift coefficient rising in a straight line with angle of attack at slope 4.25 per radian, a cruise point at C_L 0.6, and a peak at C_Lmax 1.1 where the wing stalls and lift falls away."
+      alt="Lift coefficient rises with angle of attack to a peak of 1.1, then falls. At 9 m/s and a coefficient of 0.6, the wing produces only 1.79 N of the 2.45 N needed for level flight."
       steps={[
-        { at: 0, label: "Climb", caption: "C_L rises in a straight line with angle of attack, at a lift slope of a = 4.25 per radian." },
-        { at: 1.8, label: "Cruise", caption: "At the 9 m/s cruise the wing works at C_L = 0.6, on the straight part of the curve." },
+        { at: 0, label: "Lift", caption: "At small angles of attack, lift coefficient rises in a straight line. The slope here is 4.25 per radian." },
+        { at: 1.8, label: "Trial", caption: "Try 9 m/s and C_L = 0.6. Lift is 1.79 N, short of the 2.45 N needed to balance the glider’s weight." },
         {
           at: 3.6,
           label: "Stall",
-          caption: "C_L climbs with angle of attack until the flow lets go at C_Lmax = 1.1; that ceiling is what sets the 7.8 m/s stall speed.",
+          caption: "The lift coefficient peaks at 1.1. Below about 7.8 m/s even that peak falls short of the lift needed for steady level flight.",
         },
       ]}
     >
       {({ t }) => {
-        const cruise = op(seg(t, 1.8, 2.3));
+        const trial = op(seg(t, 1.8, 2.3));
         const stall = op(seg(t, 3.6, 4.1));
         return (
           <>
             <Axes box={b} xLabel="angle of attack α" yLabel="C_L" />
             <line x1={b.x} y1={b.py(1.1)} x2={b.px(peak)} y2={b.py(1.1)} stroke={C.muted} strokeWidth={1.5} strokeDasharray="4 4" opacity={stall} />
-            <line x1={b.x} y1={b.py(0.6)} x2={b.px(aCruise)} y2={b.py(0.6)} stroke={C.muted} strokeWidth={1.5} strokeDasharray="4 4" opacity={cruise} />
+            <line x1={b.x} y1={b.py(0.6)} x2={b.px(aTrial)} y2={b.py(0.6)} stroke={C.muted} strokeWidth={1.5} strokeDasharray="4 4" opacity={trial} />
             <Label x={b.x - 8} y={b.py(1.1)} anchor="end" tone="muted" size={15} opacity={stall}>1.1</Label>
-            <Label x={b.x - 8} y={b.py(0.6)} anchor="end" tone="muted" size={15} opacity={cruise}>0.6</Label>
+            <Label x={b.x - 8} y={b.py(0.6)} anchor="end" tone="muted" size={15} opacity={trial}>0.6</Label>
             <path d={b.path(partial(curve, sweep(t)))} fill="none" stroke={C.accent} strokeWidth={3} />
-            <circle cx={b.px(aCruise)} cy={b.py(0.6)} r={5.5} fill={C.accent} opacity={cruise} />
+            <circle cx={b.px(aTrial)} cy={b.py(0.6)} r={5.5} fill={C.accent} opacity={trial} />
             <circle cx={b.px(peak)} cy={b.py(1.1)} r={5.5} fill={C.alarm} opacity={stall} />
-            <Label x={b.px(aCruise) + 14} y={b.py(0.6) + 18} anchor="start" size={15} opacity={cruise}>cruise, 9 m/s</Label>
+            <Label x={b.px(aTrial) + 14} y={b.py(0.6) + 18} anchor="start" size={15} opacity={trial}>9 m/s · 1.79 N &lt; 2.45 N</Label>
             <Label x={b.px(peak) - 12} y={b.py(1.1) - 20} anchor="end" tone="alarm" size={15} opacity={stall}>stall · v ≈ 7.8 m/s</Label>
             <Label x={b.px(9)} y={b.py(0.28)} anchor="start" tone="muted" size={15} opacity={op(seg(t, 1, 1.5))}>slope a = 4.25 /rad</Label>
           </>
@@ -828,14 +828,14 @@ function SynthMethod() {
     <AnimatedFigure
       height={260}
       duration={4.3}
-      alt="A crate falling 20 m with an ignored drag force drawn dashed, beside a time line where the prediction of 2.02 s falls short of the measured 2.3 s."
+      alt="A 20 m fall takes 2.3 s in the example, about 0.28 s longer than predicted. A dashed upward arrow marks drag as one possible explanation."
       steps={[
-        { at: 0, label: "Predict", caption: "Predict how long a 20 m drop takes: t = √(2h/g) = 2.02 s." },
-        { at: 1.9, label: "Measure", caption: "The measured time is 2.3 s, not the 2.02 s predicted." },
+        { at: 0, label: "Predict", caption: "A crate falls 20 m from rest. Ignoring air resistance gives t = √(2h/g) ≈ 2.02 s." },
+        { at: 1.9, label: "Measure", caption: "The timer reads 2.3 s. What might account for the extra 0.28 s?" },
         {
           at: 3.2,
           label: "Ledger",
-          caption: "The algebra was right; the gap between 2.02 s and 2.3 s is the unwritten assumption that drag is negligible.",
+          caption: "Air resistance could slow the fall. Starting the timer before release could also explain the difference. Check the timing and height before blaming drag.",
         },
       ]}
     >
@@ -881,14 +881,14 @@ function TowLaunch() {
     <AnimatedFigure
       height={275}
       duration={4.4}
-      alt="A glider released at 30 m and 8 m/s gliding down a 6.5° path at L/D 8.71 to land 261 m away, with the honest range band of 210 to 345 m marked on the ground."
+      alt="From 30 m, a steady glide at L/D = 8.71 covers about 261 m. The shaded band shows how the range estimate changes with parasite drag, from 210 to 345 m. The drawing exaggerates the height."
       steps={[
-        { at: 0, label: "Glide", caption: "Released at 30 m and 8 m/s, the glider comes down a 6.5° path at L/D = 8.71." },
-        { at: 2.1, label: "Range", caption: "In still air the range is altitude × L/D: 30 × 8.71 = 261 m." },
+        { at: 0, label: "Glide", caption: "Imagine the glider descending steadily at 6.5°. This estimate skips the time it takes to speed up after release." },
+        { at: 2.1, label: "Range", caption: "For every metre of height lost, the glider travels 8.71 m horizontally in still air. From 30 m that’s about 261 m." },
         {
           at: 3.3,
           label: "Band",
-          caption: "Height times L/D gives 261 m, but the parasite-drag estimate swings it from 210 to 345 m — report the band (vertical scale exaggerated).",
+          caption: "Changing the parasite-drag estimate by ±30% gives a range of about 210–345 m. The drawing exaggerates the height so you can see the descent.",
         },
       ]}
     >
@@ -923,7 +923,7 @@ function TowLaunch() {
 
             <Label x={230} y={120} anchor="start" tone="accent" weight={600} opacity={op(seg(t, 1.2, 1.7))}>γ = 6.5°, L/D = 8.71</Label>
             <Label x={X(261) + 10} y={g - 18} anchor="start" tone="accent" weight={600} opacity={land}>261 m</Label>
-            <Label x={(X(210) + X(345)) / 2} y={g + 26} tone="muted" size={15} opacity={op(seg(t, 3.6, 4.1))}>report 210–345 m</Label>
+            <Label x={(X(210) + X(345)) / 2} y={g + 26} tone="muted" size={15} opacity={op(seg(t, 3.6, 4.1))}>210–345 m</Label>
             <Label x={140} y={g + 26} tone="muted" size={15} opacity={op(seg(t, 2.3, 2.8))}>30 × 8.71</Label>
           </>
         );

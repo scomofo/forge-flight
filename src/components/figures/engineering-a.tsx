@@ -63,7 +63,7 @@ function Box({ x, y, w, title, lines, tone = "ink", opacity }: { x: number; y: n
 
 /* ---------- W21 ---------- */
 
-/** requirements: a mood becomes a line a design can fail. */
+/** requirements: a rider’s request becomes a measurable mass limit. */
 function Requirements() {
   const px = (g: number) => 40 + g * 1.6;
   return (
@@ -72,22 +72,22 @@ function Requirements() {
       duration={4.7}
       alt="A speech bubble saying 'light' turns into the requirement 'mass at most 150 g', drawn as a pass/fail line on a mass scale where a 200 g concept lands in the fail zone."
       steps={[
-        { at: 0, label: "Need", caption: "The bike light's brief says 'light': a real stakeholder need, but still a mood." },
+        { at: 0, label: "Need", caption: "A rider asks for a lightweight bike light. How much can it weigh?" },
         {
           at: 1.3,
           label: "Requirement",
-          caption: "Engineering gives it a number, a unit and a limit: the light shall have a mass of at most 150 g.",
+          caption: "Agree on a limit with the rider. For this design, the light must have a mass of 150 g or less.",
         },
         {
           at: 2.7,
           label: "Pass/fail",
-          caption: "On a mass scale the requirement becomes a line: 150 g or less passes, anything heavier fails.",
+          caption: "Find the 150 g mark on the scale. The light passes if its mass is at or below the mark.",
         },
         {
           at: 4,
           label: "Concept",
           caption:
-            "The need can't lose an argument; the requirement can. A 200 g concept fails the 150 g line on day one, no taste involved.",
+            "The first design weighs 200 g. How much mass would you need to remove? At least 50 g to meet the 150 g limit.",
         },
       ]}
     >
@@ -105,7 +105,7 @@ function Requirements() {
               “light”
             </Label>
             <Label x={85} y={100} tone="muted" size={15} opacity={op(seg(t, 0.4, 0.9))}>
-              need: a mood
+              rider’s request
             </Label>
             <GrowArrow p={seg(t, 1.3, 1.8)} x1={160} y1={46} x2={206} y2={46} tone="ink" width={2} />
             <g opacity={op(seg(t, 1.6, 2.1))}>
@@ -115,7 +115,7 @@ function Requirements() {
               </Label>
             </g>
             <Label x={337} y={100} tone="accent" size={15} opacity={op(seg(t, 1.9, 2.4))}>
-              requirement: can fail
+              measurable requirement
             </Label>
 
             {/* the pass/fail scale */}
@@ -143,7 +143,7 @@ function Requirements() {
               transform={land < 1 ? `translate(0,${lerp(-14, 0, land).toFixed(1)})` : undefined}
             />
             <Label x={px(200)} y={134} tone="alarm" size={15} opacity={op(seg(t, 4.1, 4.6))}>
-              concept: 200 g
+              first design · 200 g
             </Label>
           </>
         );
@@ -1250,23 +1250,23 @@ function Interfaces() {
     <AnimatedFigure
       height={250}
       duration={4.7}
-      alt="Three lap joints each carrying 3 kN: a single M8 bolt through 4 mm aluminum with 93.8 MPa bearing and 59.7 MPa shear; a TIG weld whose heat-affected zone keeps about 70 percent of base strength; an epoxy bond needing 200 mm² of lap at 15 MPa."
+      alt="Three joints each carrying 3 kN: a single M8 bolt through 4 mm aluminum with 93.8 MPa bearing and 59.7 MPa shear; a TIG weld whose heat-affected zone keeps about 70 percent of base strength; an epoxy bond needing 200 mm² of lap at 15 MPa."
       steps={[
-        { at: 0, label: "Load", caption: "Bolt, weld, or bond: each joint has to carry the same 3 kN from one plate to the other." },
+        { at: 0, label: "Load", caption: "Each joint carries 3 kN. Follow the load from one plate to the other." },
         {
           at: 1.2,
           label: "Bolt",
-          caption: "The bolt pays in bearing on the plate, P/(d·t) = 93.8 MPa, and in shear on its shank, P/A = 59.7 MPa.",
+          caption: "The bolt presses on the hole in the plate. Check both the bearing stress in the plate (93.8 MPa) and the shear stress in the bolt (59.7 MPa).",
         },
         {
           at: 2.4,
           label: "Weld",
-          caption: "A TIG weld's heat-affected zone keeps only about 70% of 6061-T6's base strength: size for the HAZ, not the catalog.",
+          caption: "Welding weakens the aluminum near the seam. For this example, assume the heat-affected zone retains 70% of the original strength.",
         },
         {
           at: 3.7,
           label: "Bond",
-          caption: "Same 3 kN, three arithmetics: the bolt pays in hole bearing, the weld in its heat-affected zone, the glue in lap area — and peel.",
+          caption: "With a 15 MPa shear limit, the epoxy needs at least 3,000 N ÷ 15 N/mm² = 200 mm² of overlap. You still need to check for peeling and heat.",
         },
       ]}
     >
@@ -1345,7 +1345,7 @@ function Interfaces() {
               200 mm² lap
             </Label>
             <Label x={400} y={204} size={15} opacity={reveal(4)}>
-              peel kills it;
+              check for peel
             </Label>
             <Label x={400} y={224} size={15} opacity={reveal(4)}>
               soft by 120 °C

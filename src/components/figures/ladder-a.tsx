@@ -222,7 +222,7 @@ function Inertia() {
         {
           at: 2.6,
           label: "Compare",
-          caption: "Same kilograms, same size: the hoop keeps all its mass at the rim, so it has twice the disk's inertia.",
+          caption: "The hoop and disk have equal mass and radius. The hoop has twice the rotational inertia because its mass is farther from the axis.",
         },
       ]}
     >
@@ -232,11 +232,11 @@ function Inertia() {
           <circle cx={130} cy={125} r={74} fill="none" stroke={C.accent} strokeWidth={12} opacity={op(seg(t, 0.4, 0.9))} />
           <circle cx={130} cy={125} r={4} fill={C.ink} />
           <line x1={130} y1={125} x2={130 + 80 * 0.707} y2={125 - 80 * 0.707} stroke={C.muted} strokeWidth={1.5} />
-          <Label x={150} y={110} tone="muted" size={15}>R</Label>
+          <Label x={150} y={86} tone="muted" size={15}>R</Label>
           <circle cx={350} cy={125} r={80} fill={C.soft} stroke={C.ink} strokeWidth={2} opacity={op(seg(t, 1.3, 1.8))} />
           <circle cx={350} cy={125} r={4} fill={C.ink} />
           <line x1={350} y1={125} x2={350 + 80 * 0.707} y2={125 - 80 * 0.707} stroke={C.muted} strokeWidth={1.5} />
-          <Label x={370} y={110} tone="muted" size={15}>R</Label>
+          <Label x={370} y={86} tone="muted" size={15}>R</Label>
           <Label x={130} y={226} weight={600} opacity={op(seg(t, 0.8, 1.3))}>hoop: I = MR²</Label>
           <Label x={350} y={226} weight={600} opacity={op(seg(t, 1.8, 2.3))}>disk: I = ½MR²</Label>
         </>
@@ -251,14 +251,14 @@ function Spin() {
   const R = { x: 360, y: 140 };
   return (
     <AnimatedFigure
-      height={280}
+      height={296}
       // With the end hold, one loop lasts 2π s: a whole number of half-turns at both 4 and 8 rad/s.
       duration={2 * Math.PI - HOLD}
       alt="Top view of a skater with arms out (I 1.2 kg·m², 4 rad/s) and with arms in (I 0.6 kg·m², 8 rad/s), both with angular momentum 4.8 kg·m²/s."
       steps={[
         { at: 0, label: "Arms out", caption: "Arms out, the inertia is 1.2 kg·m², so the spin is 4.8 / 1.2 = 4 rad/s." },
         { at: 1.2, label: "Arms in", caption: "Pull the arms in until the inertia is 0.6 kg·m², and the spin rises to 8 rad/s." },
-        { at: 2.7, label: "Same Iω", caption: "Nothing twisted the skater: halving the inertia doubles the spin so Iω stays 4.8." },
+        { at: 2.7, label: "Same Iω", caption: "With no external torque, angular momentum stays at 4.8 kg·m²/s. Halving the skater’s rotational inertia doubles the spin rate." },
       ]}
     >
       {({ t, raw, duration }) => {
@@ -278,11 +278,8 @@ function Spin() {
             </g>
             <circle cx={L.x} cy={L.y} r={18} fill={C.soft} stroke={C.ink} strokeWidth={2} />
             <ArcArrow cx={L.x} cy={L.y} r={92} a1={215} a2={325} tone="muted" width={2} />
-            {/* the long arms sweep under their own labels, so knock the labels out while they spin */}
-            {a ? <Halo x={L.x} y={200} opacity={iOut}>I = 1.2 kg·m²</Halo> : null}
-            <Label x={L.x} y={200} opacity={iOut}>I = 1.2 kg·m²</Label>
-            {a ? <Halo x={L.x} y={226} weight={600} opacity={wOut}>ω = 4 rad/s</Halo> : null}
-            <Label x={L.x} y={226} weight={600} opacity={wOut}>ω = 4 rad/s</Label>
+            <Label x={L.x} y={248} opacity={iOut}>I = 1.2 kg·m²</Label>
+            <Label x={L.x} y={274} weight={600} opacity={wOut}>ω = 4 rad/s</Label>
 
             <GrowArrow p={seg(t, 1.2, 1.7)} x1={220} y1={L.y} x2={275} y2={L.y} tone="muted" width={2} />
             <Label x={247} y={L.y - 18} tone="muted" size={15} opacity={op(seg(t, 1.3, 1.8))}>arms in</Label>
@@ -297,8 +294,8 @@ function Spin() {
               <ArcArrow cx={R.x} cy={R.y} r={50} a1={200} a2={340} tone="accent" width={3} />
               <ArcArrow cx={R.x} cy={R.y} r={50} a1={20} a2={160} tone="accent" width={3} />
             </g>
-            <Label x={R.x} y={200} opacity={op(seg(t, 1.8, 2.3))}>I = 0.6 kg·m²</Label>
-            <Label x={R.x} y={226} tone="accent" weight={600} opacity={op(seg(t, 2, 2.5))}>ω = 8 rad/s</Label>
+            <Label x={R.x} y={248} opacity={op(seg(t, 1.8, 2.3))}>I = 0.6 kg·m²</Label>
+            <Label x={R.x} y={274} tone="accent" weight={600} opacity={op(seg(t, 2, 2.5))}>ω = 8 rad/s</Label>
           </>
         );
       }}
@@ -318,8 +315,8 @@ function Period() {
       alt="Period of a 100 N/m spring against mass: a square-root curve through 0.63 s at 1 kg and 0.89 s at 2 kg, with a hollow point at 1.26 s showing what doubling would have given."
       steps={[
         { at: 0, label: "1 kg", caption: "A 1 kg mass on a 100 N/m spring: 2π times the square root of 1/100 is about 0.63 s." },
-        { at: 1.7, label: "2 kg", caption: "At 2 kg on the same spring the period is about 0.89 s, which is 1.41 times longer." },
-        { at: 3.1, label: "Not 2×", caption: "Doubling the mass stretches the period by 1.41, not 2: the curve bends under the square root." },
+        { at: 1.7, label: "2 kg", caption: "At 2 kg on the same spring, the period is about 0.89 s. That’s about 41% longer." },
+        { at: 3.1, label: "Compare", caption: "The period depends on the square root of the mass. Double the mass and the period grows by a factor of √2, about 1.41." },
       ]}
     >
       {({ t }) => {
@@ -334,7 +331,7 @@ function Period() {
             <Dot x={b.px(2)} y={b.py(T(2))} opacity={op(seg(t, 2.3, 2.7))} />
             <Dot x={b.px(2)} y={b.py(2 * T(1))} tone="alarm" hollow opacity={op(seg(t, 3.1, 3.5))} />
             <Label x={b.px(1) - 10} y={b.py(T(1)) - 16} anchor="end" weight={600} opacity={op(seg(t, 1.2, 1.7))}>0.63 s</Label>
-            <Label x={b.px(2) + 12} y={b.py(T(2)) + 4} anchor="start" weight={600} opacity={op(seg(t, 2.4, 2.9))}>0.89 s</Label>
+            <Label x={b.px(2) + 12} y={b.py(T(2)) + 18} anchor="start" weight={600} opacity={op(seg(t, 2.4, 2.9))}>0.89 s</Label>
             <Label x={b.px(2) - 12} y={b.py(2 * T(1))} anchor="end" tone="alarm" size={15} opacity={op(seg(t, 3.2, 3.7))}>
               not 2×: 1.26 s
             </Label>

@@ -175,16 +175,29 @@ export function useTicker(running: boolean, onFrame: (dt: number) => void) {
   ref.current = onFrame;
   useEffect(() => {
     if (!running) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let id = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       ref.current(dt);
       id = requestAnimationFrame(loop);
     };
-    id = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(id);
+    const sync = () => {
+      cancelAnimationFrame(id);
+      if (!motion.matches && !document.hidden) {
+        last = performance.now();
+        id = requestAnimationFrame(loop);
+      }
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      cancelAnimationFrame(id);
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, [running]);
 }

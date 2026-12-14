@@ -45,8 +45,8 @@ export function Quiz({
         </p>
         <p className="mt-3 max-w-prose leading-relaxed text-ink">
           {passed
-            ? `Pass. ${need} or more correct. Your best score is the one that is saved. The next lesson is open whenever you are ready, and the bench stays available if you want another look.`
-            : `Not a pass. You need ${need} of ${lesson.checks.length}. Go back to Try, do the task again, then retake this check. Your best score is the one that is saved.`}
+            ? `Pass. ${need} or more correct. We’ve saved your best score. You can revisit the bench whenever you like.`
+            : `Not a pass. You need ${need} of ${lesson.checks.length}. Use Try to practise, then take the check again. You’ll keep your best score.`}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button
@@ -112,8 +112,12 @@ export function Quiz({
             {picked === question.answer ? "Yes." : "Not quite."}
           </p>
           <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">{question.why}</p>
-          {question.feedbackSections?.length ? <LessonSections sections={question.feedbackSections} /> : null}
-          {question.help?.length ? <ConceptHelp key={`${lesson.track}/${lesson.id}/${index}`} help={question.help} /> : null}
+          {question.feedbackSections?.length ? (
+            <LessonSections sections={question.feedbackSections} />
+          ) : null}
+          {question.help?.length ? (
+            <ConceptHelp key={`${lesson.track}/${lesson.id}/${index}`} help={question.help} />
+          ) : null}
           <Button
             className="mt-5"
             onClick={() => {

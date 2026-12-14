@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { LADDER_INPUTS as L, bonusPosition, ladderCreepHours, ladderModeHz, ladderWhirlRpm, ladderCrackGrowth, ladderToolLifeMinutes } from "@/course/ladder-inputs";
 import type { LadderBenchId } from "@/course/types";
 import { cn } from "@/lib/cn";
-import { BenchShell, fmt, Readouts, Slider, useReducedMotion, useTicker } from "./ui";
+import { BenchShell, fmt, Readouts, Slider, useReducedMotion, useTicker, WellButton } from "./ui";
 
 type SliderSpec = {
   key: string;
@@ -70,27 +70,86 @@ function n(v: Record<string, number>, key: string) {
   return v[key] ?? 0;
 }
 
+/** Integrate the current rate so changing a slider doesn't rewind the animation. */
+function BenchMotion({
+  rate = 1,
+  still = 1.7,
+  children,
+}: {
+  rate?: number;
+  still?: number;
+  children: (t: number) => ReactNode;
+}) {
+  const [t, setT] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
+  useTicker(!reduce && !paused && rate > 0, (dt) => setT((s) => s + dt * rate));
+  return (
+    <>
+      {children(reduce ? still : t)}
+      {!reduce && rate > 0 && (
+        <div className="mt-2">
+          <WellButton onClick={() => setPaused((value) => !value)}>
+            {paused ? "Resume motion" : "Pause motion"}
+          </WellButton>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Schematic teeth with a common pitch. The dotted pitch circles are tangent. */
+function Gear({ teeth, radius, x, angle }: { teeth: number; radius: number; x: number; angle: number }) {
+  const outline = useMemo(() => {
+    const pitch = (2 * Math.PI) / teeth;
+    const depth = (1.5 * radius) / teeth;
+    const point = (i: number, r: number) =>
+      `${(r * Math.cos(i * pitch)).toFixed(2)} ${(r * Math.sin(i * pitch)).toFixed(2)}`;
+    return "M" + Array.from({ length: teeth }, (_, i) => [
+      point(i - 0.32, radius - depth), point(i - 0.14, radius + depth),
+      point(i + 0.14, radius + depth), point(i + 0.32, radius - depth),
+    ].join(" ")).join(" ") + "Z";
+  }, [teeth, radius]);
+  return (
+    <g transform={`translate(${x} 62) rotate(${angle})`}>
+      <path d={outline} fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.2" />
+      <circle r={radius} fill="none" stroke="currentColor" strokeDasharray="2 3" opacity="0.5" />
+      <line x2={radius * 0.78} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <circle r="2.5" fill="currentColor" />
+    </g>
+  );
+}
+
+// Cross section relative to the inlet. The taper is linear in area.
+// Integrate area along the pipe, then invert to position tracers at equal time intervals.
+function flowSketch(area: number, inletSpeed: number) {
+  const taperVolume = 40 * (1 + area) / 2;
+  const halfVolume = 72 + taperVolume + 16 * area;
+  return { area, taperVolume, halfVolume, rate: inletSpeed / (2 * halfVolume) };
+}
+
 function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<string, number> }) {
   if (kind === "spring") {
-    const period = Math.max(0.2, aux.period || 0.6);
-    const y = 78 + Math.sin((2 * Math.PI * t) / period) * 26;
+    const y = 78 + Math.sin(t) * 26;
+    const coil = Array.from({ length: 11 }, (_, i) =>
+      `L${160 + (i % 2 ? 9 : -9)} ${18 + ((y - 36) * (i + 1)) / 12}`,
+    ).join(" ");
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <line x1="160" y1="12" x2="160" y2={y - 14} stroke="currentColor" strokeWidth="2" />
+        <path d={`M125 12 H195 M160 12 V18 ${coil} L160 ${y - 18} V${y - 12}`} fill="none" stroke="currentColor" strokeWidth="2" />
         <circle cx="160" cy={y} r="12" fill="currentColor" />
       </svg>
     );
   }
   if (kind === "spin") {
-    const reach = aux.reach ?? 78;
-    const ang = t * (aux.omega || 1);
-    const x2 = 160 + Math.cos(ang) * reach;
-    const y2 = 70 + Math.sin(ang) * reach * 0.46;
+    const x2 = 160 + Math.cos(t) * aux.reach;
+    const y2 = 70 + Math.sin(t) * aux.reach;
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <circle cx="160" cy="70" r="4" fill="currentColor" />
-        <line x1="160" y1="70" x2={x2} y2={y2} stroke="currentColor" strokeWidth="3" />
-        <circle cx={x2} cy={y2} r="7" fill="currentColor" />
+        <circle cx="160" cy="70" r={aux.reach} fill="none" stroke="currentColor" strokeDasharray="3 4" opacity="0.5" />
+        <circle cx="160" cy="70" r="2.5" fill="currentColor" />
+        <line x1="160" y1="70" x2={x2} y2={y2} stroke="currentColor" strokeWidth="2" />
+        <circle cx={x2} cy={y2} r="4.5" fill="currentColor" />
       </svg>
     );
   }
@@ -98,7 +157,7 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
     const pts: string[] = [];
     for (let i = 0; i <= 32; i++) {
       const x = 20 + i * 8.5;
-      const y = 70 + Math.sin(i * 0.55 - t * (aux.pace || 2)) * 22;
+      const y = 70 + Math.sin(i * 0.55 - t) * 22;
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     return (
@@ -108,8 +167,7 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
     );
   }
   if (kind === "creep") {
-    const pace = Math.max(0.35, aux.pace || 1);
-    const sag = 8 + (((t * pace) % 5) / 5) * 36;
+    const sag = 8 + ((t % 5) / 5) * 36;
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
         <path d={`M30 50 Q160 ${50 + sag} 290 50`} fill="none" stroke="currentColor" strokeWidth="3" />
@@ -137,48 +195,65 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
     );
   }
   if (kind === "gear") {
-    const ratio = Math.max(1, aux.ratio || 3);
-    const a = t * 1.4;
-    const x2 = 168 + Math.cos(-a / ratio) * 28;
-    const y2 = 70 + Math.sin(-a / ratio) * 28;
-    const x1 = 104 + Math.cos(a) * 16;
-    const y1 = 70 + Math.sin(a) * 16;
+    const { input, output } = aux;
+    const scale = 50 / Math.max(input, output);
+    const r1 = input * scale;
+    const r2 = output * scale;
+    const angle = t * 75;
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <circle cx="104" cy="70" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="168" cy="70" r="36" fill="none" stroke="currentColor" strokeWidth="2" />
-        <line x1="104" y1="70" x2={x1} y2={y1} stroke="currentColor" strokeWidth="2" />
-        <line x1="168" y1="70" x2={x2} y2={y2} stroke="currentColor" strokeWidth="2" />
+        <Gear teeth={input} radius={r1} x={160 - r2} angle={angle} />
+        <Gear teeth={output} radius={r2} x={160 + r1} angle={180 + 180 / output - angle * input / output} />
+        <g fontSize="14" fill="currentColor" textAnchor="middle">
+          <text x={160 - r2} y="136">Input</text>
+          <text x={160 + r1} y="136">Output</text>
+        </g>
       </svg>
     );
   }
   if (kind === "roll") {
-    const h = 18 + (aux.thin || 0.4) * 28;
-    const ang = t * 3;
-    const spoke = (cx: number, cy: number, r: number, dir: number) => {
-      const x2 = cx + Math.cos(ang * dir) * r;
-      const y2 = cy + Math.sin(ang * dir) * r;
-      return <line x1={cx} y1={cy} x2={x2} y2={y2} stroke="currentColor" strokeWidth="2" />;
-    };
+    // Draw the stock tangent to both 25-unit rollers at the exit.
+    const halfExit = 16 * aux.thin;
+    const draft = 16 - halfExit;
+    const start = 160 - Math.sqrt(25 ** 2 - (25 - draft) ** 2);
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <circle cx="150" cy="46" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="150" cy="96" r="22" fill="none" stroke="currentColor" strokeWidth="2" />
-        {spoke(150, 46, 14, 1)}
-        {spoke(150, 96, 14, -1)}
-        <rect x="20" y={70 - h / 2} width="110" height={h} fill="none" stroke="currentColor" strokeWidth="2" />
-        <rect x="170" y={78 - h * 0.35} width="120" height={h * 0.7} fill="none" stroke="currentColor" strokeWidth="2" />
+        <path
+          d={`M24 54 H${start} A25 25 0 0 0 160 ${70 - halfExit} H296 V${70 + halfExit}
+              H160 A25 25 0 0 0 ${start} 86 H24 Z`}
+          fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.5"
+        />
+        <path d="M48 70 H106 M98 64 L106 70 L98 76" fill="none" stroke="currentColor" strokeWidth="2" />
+        {[-1, 1].map((side) => (
+          <g key={side} transform={`translate(160 ${70 + side * (25 + halfExit)}) rotate(${side * t * 160})`}>
+            <circle r="25" fill="none" stroke="currentColor" strokeWidth="2" />
+            <circle r="3" fill="currentColor" />
+            <line x2="19" stroke="currentColor" strokeWidth="2" />
+          </g>
+        ))}
       </svg>
     );
   }
   if (kind === "whirl") {
-    const amp = Math.max(2, Math.min(36, aux.amp || 4));
-    const rate = Math.max(1.5, aux.pace || 6);
-    const y = 70 + Math.sin(t * rate) * amp;
+    const half = aux.halfSpan ?? 120;
+    const displacement = Math.sin(t) * aux.amp;
+    const points = Array.from({ length: 33 }, (_, i) => {
+      const u = 1 - Math.abs(i - 16) / 16;
+      // Midspan disk on a light shaft, or first mode of a uniform pinned beam.
+      const shape = aux.disk ? (3 * u - u ** 3) / 2 : Math.sin(u * Math.PI / 2);
+      return `${160 + ((i - 16) * half) / 16},${70 + shape * displacement}`;
+    });
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <line x1="40" y1="70" x2="280" y2={y} stroke="currentColor" strokeWidth="3" />
-        <circle cx="160" cy={(70 + y) / 2} r="8" fill="currentColor" />
+        <line x1={160 - half} y1="70" x2={160 + half} y2="70" stroke="currentColor" strokeDasharray="4 4" opacity="0.5" />
+        <polyline points={points.join(" ")} fill="none" stroke="currentColor" strokeWidth="3" />
+        {[160 - half, 160 + half].map((x) => (
+          <g key={x} transform={`translate(${x} 70)`}>
+            <path d="M0 0 L-8 13 H8 Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle r="3.5" fill="currentColor" />
+          </g>
+        ))}
+        {aux.disk ? <circle cx="160" cy={70 + displacement} r="8" fill="currentColor" /> : null}
       </svg>
     );
   }
@@ -242,84 +317,92 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
     );
   }
   if (kind === "flow") {
-    const speed = 0.25 + Math.max(0, aux.speed || 0) * 2.4;
-    const level = Math.max(0, Math.min(1, aux.level ?? 1));
-    const dots = [0, 1, 2, 3, 4, 5].map((i) => {
-      let u = (t * speed * 0.22 + i / 6) % 1;
-      if (u > 0.38 && u < 0.62) u = 0.38 + (u - 0.38) * (0.55 + speed * 0.25);
-      const x = 28 + Math.min(0.98, u) * 264;
-      const narrow = x > 118 && x < 202 ? 10 : 22;
-      return { x, narrow };
+    const { area, taperVolume, halfVolume } = aux;
+    const halfHeight = 26 * area;
+    const dots = Array.from({ length: 10 }, (_, i) => {
+      const phase = (t + i / 10) % 1;
+      const volume = 2 * halfVolume * Math.min(phase, 1 - phase);
+      const v = volume - 72;
+      let x = 32 + volume;
+      if (v > taperVolume) x = 144 + (v - taperVolume) / area;
+      else if (v > 0) x = 104 + (2 * v) / (1 + Math.sqrt(1 - (2 * v * (1 - area)) / 40));
+      return phase <= 0.5 ? x : 320 - x;
     });
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <path d="M24 48 H118 L150 62 H170 L202 48 H296 V92 H202 L170 78 H150 L118 92 H24 Z" fill="none" stroke="currentColor" strokeWidth="2" />
-        {dots.map((dot, index) => (
-          <circle key={index} cx={dot.x} cy="70" r="3.5" fill="currentColor" />
-        ))}
-        <rect x="24" y="108" width="120" height="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <rect x="24" y="108" width={120 * level} height="8" fill="currentColor" />
+        <path
+          d={`M24 44 H104 L144 ${70 - halfHeight} H176 L216 44 H296 V96 H216 L176 ${70 + halfHeight} H144 L104 96 H24 Z`}
+          fill="currentColor" fillOpacity="0.1" stroke="currentColor" strokeWidth="2"
+        />
+        <g fontSize="14" fill="currentColor" textAnchor="middle">
+          <text x="67" y="32">Inlet</text>
+          <text x="160" y="32">Throat</text>
+        </g>
+        {dots.map((x, i) => <circle key={i} cx={x} cy="70" r="3.5" fill="currentColor" />)}
+        {aux.level !== undefined && (
+          <>
+            <text x="24" y="127" fontSize="14" fill="currentColor">Pressure</text>
+            <rect x="100" y="118" width="196" height="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <rect x="100" y="118" width={196 * aux.level} height="8" fill="currentColor" />
+          </>
+        )}
       </svg>
     );
   }
   if (kind === "drop") {
-    const h = Math.max(0.15, Math.min(1, aux.drop || 0.5));
-    const cycle = 2.2;
-    const phase = (t % cycle) / cycle;
-    let y = 24;
-    let squash = 4;
-    if (phase < 0.58) {
-      const f = phase / 0.58;
-      y = 24 + f * f * 62 * h;
-      squash = 4;
-    } else if (phase < 0.78) {
-      const f = (phase - 0.58) / 0.2;
-      y = 24 + 62 * h;
-      squash = 4 + Math.sin(f * Math.PI) * (8 + 16 * h);
-    } else {
-      y = 24 + 62 * h;
-      squash = 4;
-    }
+    // Free flight on either side of a magnified half-cycle of spring compression.
+    const { height } = aux;
+    const fall = 1.2 * Math.sqrt(height);
+    const contact = 0.42;
+    const cycle = 2 * fall + contact;
+    const phase = t % cycle;
+    const progress = Math.min(phase, cycle - phase, fall) / fall;
+    const compression = Math.sin(Math.PI * Math.min(1, Math.max(0, (phase - fall) / contact)));
+    const padY = 94 + 18 * Math.sqrt(height) * compression;
+    const y = padY - 10 - 70 * height * (1 - progress ** 2);
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <rect x="108" y={108 - squash} width="104" height={squash} fill="currentColor" opacity="0.85" />
-        <line x1="96" y1="112" x2="224" y2="112" stroke="currentColor" strokeWidth="2" />
+        <circle cx="160" cy={84 - 70 * height} r="10" fill="none" stroke="currentColor" strokeDasharray="3 3" opacity="0.5" />
+        <rect x="108" y={padY} width="104" height={120 - padY} fill="currentColor" opacity="0.3" />
+        <line x1="108" y1={padY} x2="212" y2={padY} stroke="currentColor" strokeWidth="2" />
+        <line x1="96" y1="120" x2="224" y2="120" stroke="currentColor" strokeWidth="2" />
         <circle cx="160" cy={y} r="10" fill="currentColor" />
       </svg>
     );
   }
   if (kind === "rim") {
+    const radius = aux.radius * 110;
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <circle cx="96" cy="70" r="36" fill="currentColor" opacity="0.85" />
-        <circle cx="96" cy="70" r="4" fill="none" stroke="currentColor" strokeWidth="0" />
-        <circle cx="224" cy="70" r="36" fill="none" stroke="currentColor" strokeWidth="8" />
+        <circle cx="96" cy="70" r={radius} fill="currentColor" opacity="0.85" />
+        <circle cx="224" cy="70" r={radius} fill="none" stroke="currentColor" strokeWidth="5" />
       </svg>
     );
   }
   if (kind === "lever") {
-    const th = ((aux.twist || 0) * Math.PI) / 180;
-    const x2 = 78 + Math.sin(th) * 92;
-    const y2 = 108 - Math.cos(th) * 78;
+    const th = (aux.twist * Math.PI) / 180;
+    const x2 = 110 + Math.sin(th) * aux.arm * 140;
+    const y2 = 96 - Math.cos(th) * aux.arm * 140;
+    const tip = y2 + 10 + aux.force * 0.35;
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        <circle cx="78" cy="108" r="5" fill="currentColor" />
-        <line x1="78" y1="108" x2={x2} y2={y2} stroke="currentColor" strokeWidth="3" />
-        <line x1={x2} y1={y2} x2={x2} y2={y2 + 28} stroke="currentColor" strokeWidth="2" />
-        <path d={`M${x2 - 5} ${y2 + 20} L${x2} ${y2 + 28} L${x2 + 5} ${y2 + 20}`} fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d={`M110 96 H${x2} V${y2}`} fill="none" stroke="currentColor" strokeDasharray="3 4" opacity="0.5" />
+        <circle cx="110" cy="96" r="5" fill="currentColor" />
+        <line x1="110" y1="96" x2={x2} y2={y2} stroke="currentColor" strokeWidth="4" opacity="0.65" />
+        <path d={`M${x2} ${y2} V${tip} m-5 -8 l5 8 5 -8`} fill="none" stroke="currentColor" strokeWidth="2" />
       </svg>
     );
   }
   if (kind === "seam") {
     const frac = Math.max(0, aux.frac || 0);
-    const reach = Math.min(1, frac) * 200;
+    const reach = Math.min(1, frac) * 220;
     const leak = frac > 1;
-    const drip = 78 + ((t * 36) % 40);
+    const drip = 62 + ((t * 36) % 56);
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
         <rect x="50" y="48" width="220" height="28" fill="none" stroke="currentColor" strokeWidth="2" />
         <line x1="50" y1="62" x2={50 + reach} y2="62" stroke="currentColor" strokeWidth="3" />
-        {leak ? <circle cx={250} cy={drip} r="3" fill="currentColor" /> : null}
+        {leak ? <circle cx={270} cy={drip} r="3" fill="currentColor" /> : null}
       </svg>
     );
   }
@@ -352,21 +435,16 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
     );
   }
   if (kind === "fibers") {
-    const th = ((aux.twist || 0) * Math.PI) / 180;
-    const lines = [-28, -14, 0, 14, 28].map((offset) => {
-      const cx = 150;
-      const cy = 78 + offset * Math.cos(th);
-      const dx = Math.cos(th) * 70;
-      const dy = Math.sin(th) * 28;
-      return `M${cx - dx} ${cy - dy} L${cx + dx} ${cy + dy}`;
-    });
+    const count = aux.fraction === undefined ? 5 : Math.round(aux.fraction * 20);
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
-        {lines.map((d) => (
-          <path key={d} d={d} fill="none" stroke="currentColor" strokeWidth="2" />
-        ))}
-        <line x1="250" y1="18" x2="250" y2="52" stroke="currentColor" strokeWidth="2" />
-        <path d="M245 44 L250 54 L255 44" fill="none" stroke="currentColor" strokeWidth="2" />
+        <g transform={`rotate(${-aux.twist} 160 70)`}>
+          <rect x="104" y="39" width="112" height="62" fill="currentColor" fillOpacity="0.12" stroke="currentColor" />
+          {Array.from({ length: count }, (_, i) => (
+            <path key={i} d={`M106 ${40 + ((i + 0.5) * 60) / count} H214`} stroke="currentColor" strokeWidth="2" />
+          ))}
+        </g>
+        <path d="M84 70 H40 m10 -6 l-10 6 10 6 M236 70 H280 m-10 -6 l10 6 -10 6" fill="none" stroke="currentColor" strokeWidth="2" />
       </svg>
     );
   }
@@ -439,7 +517,7 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
     const dots: Array<[number, number]> = [];
     for (let i = 0; i < base; i++) dots.push([108 + i * 26, 112]);
     for (let i = 0; i < side; i++) dots.push([78, 46 + i * 24]);
-    for (let i = 0; i < end; i++) dots.push([248, 78]);
+    for (let i = 0; i < end; i++) dots.push([248, 60 + i * 24]);
     return (
       <svg viewBox="0 0 320 140" className="h-32 w-full" aria-hidden>
         <rect x="96" y="36" width="128" height="68" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -509,11 +587,8 @@ function Sketch({ kind, t, aux }: { kind: SketchKind; t: number; aux: Record<str
 
 function FormulaBench({ spec }: { spec: LabSpec }) {
   const [values, setValues] = useState(spec.initial);
-  const [t, setT] = useState(0);
-  const reduce = useReducedMotion();
-  useTicker(spec.animate && !reduce, (dt) => setT((s) => s + dt));
   const view = spec.view(values);
-  const shownT = spec.animate && reduce ? 1.7 : t;
+  const draw = (t: number) => <Sketch kind={spec.sketch} t={t} aux={view.aux} />;
   return (
     <BenchShell
       prompt={spec.prompt}
@@ -556,7 +631,9 @@ function FormulaBench({ spec }: { spec: LabSpec }) {
       }
     >
       <Readouts items={view.readouts} />
-      <Sketch kind={spec.sketch} t={shownT} aux={view.aux} />
+      {spec.animate ? (
+        <BenchMotion rate={view.aux.rate} still={view.aux.still}>{draw}</BenchMotion>
+      ) : draw(0)}
       <p className="mt-3 text-sm leading-relaxed text-well-dim">{view.sentence}</p>
     </BenchShell>
   );
@@ -565,112 +642,109 @@ function FormulaBench({ spec }: { spec: LabSpec }) {
 const sortJobs = {
   duty: {
     prompt:
-      "Read the service, then pick the damage that is impatient. || The note names the one that arrives first. Room-temperature yield is not always that one.",
-    note: "Another mechanism can still be in the room. The question is which one you have to calculate before the others are worth arguing about.",
-    doneGood: "The impatient mechanism is separating from the one you happen to know how to calculate.",
-    doneBad: "Read the condition that cannot be ignored — time, a returning stress, a crack, or a slenderness — and match that.",
+      "Which type of damage would you check first? || Look for clues in the load, the temperature and how long the part is in service.",
+    note: "A part can fail in several ways. These examples give you enough information to choose a first check. A full assessment also needs dimensions, loads and material data.",
+    doneGood: "You connected the service conditions to the likely failure modes. What measurement would you need for each check?",
+    doneBad: "Try again. For each part, find the clue that matters most. Is the load repeated? Is the part hot, cracked, unusually slender or exposed to weather?",
     jobs: [
       {
-        job: "A bolt held at 600°C for a thousand hours.",
+        job: "A steel bolt carries a steady tensile load at 600°C for a thousand hours.",
         answer: "Creep",
-        why: "The temperature is high and the clock is long. The yield strength from a room-temperature datasheet has left the problem.",
+        why: "Under sustained load at high temperature, the bolt can slowly stretch. Check creep data for this temperature and service time.",
       },
       {
-        job: "A polished steel rod, fully reversed, a million cycles, in room air.",
+        job: "A polished steel rod cycles between equal tension and compression a million times at room temperature.",
         answer: "Fatigue",
-        why: "The stress returns. Surviving one pull is a different sentence from surviving the millionth.",
+        why: "Repeated stress can start and grow a crack even if any single pull is below yield.",
       },
       {
-        job: "A thin wall, a scratch, a steady load, and a modest toughness.",
+        job: "A thin wall with a known surface crack carries a steady tensile load. The material has low fracture toughness.",
         answer: "Fracture",
-        why: "The scratch is already a crack. Stress intensity against toughness decides, not the average stress across the wall.",
+        why: "The crack concentrates stress at its tip. Compare the stress intensity there with the material’s fracture toughness.",
       },
       {
         job: "A steel bracket outdoors for ten years. The load never changes.",
         answer: "Corrosion",
-        why: "The force stays. The area does not. Stress climbs because the denominator rusts away.",
+        why: "As rust reduces the load-bearing area, the same force produces more stress. Measure the remaining thickness.",
       },
     ],
     acts: ["Creep", "Fatigue", "Fracture", "Corrosion"],
   },
   review: {
     prompt:
-      "Name the impatient mechanism for each part. || Buckling, fatigue, fracture, or creep. The material can be strong and still lose.",
-    note: "A real review writes the one that arrives first, then checks the others. This sort only asks for the first.",
-    doneGood: "The impatient mechanism is separating from the one you happen to know how to calculate.",
-    doneBad: "Read the condition that cannot be ignored — time, a returning stress, a crack, or a slenderness — and match that.",
+      "Choose the first failure mode to investigate for each part. || Look at the shape, loading history and temperature. Even below yield, a part can still fail.",
+    note: "This exercise asks which check to run first. You’d still check the other plausible failure modes before accepting a design.",
+    doneGood: "You connected the service conditions to the likely failure modes. What measurement would you need for each check?",
+    doneBad: "Try again. For each part, find the clue that matters most. Is the load repeated? Is the part hot, cracked, unusually slender or exposed to weather?",
     jobs: [
       {
         job: "A long thin strut in compression. Yield strength is generous.",
         answer: "Buckling",
-        why: "Euler does not consult the yield strength until the strut is stocky. Length and the second moment get there first.",
+        why: "A slender strut can buckle while the material is still elastic. Check its unsupported length, end restraints and bending stiffness.",
       },
       {
-        job: "A rotating shaft with a shoulder. The nominal stress is under yield.",
+        job: "A rotating shaft carries a steady sideways load. The nominal bending stress at a shoulder is below yield.",
         answer: "Fatigue",
-        why: "The shoulder is a notch, and the stress returns every revolution. Below yield is not a life.",
+        why: "The shoulder concentrates stress. Each point on the surface cycles between tension and compression as the shaft turns.",
       },
       {
         job: "A pressure shell with a long crack and a low toughness.",
         answer: "Fracture",
-        why: "The crack can be unstable while the average hoop stress still looks calm. K is the check.",
+        why: "The crack may grow suddenly even at low average stress. Compare the crack-tip stress intensity K with the fracture toughness.",
       },
       {
-        job: "A hanger near 0.6 of the melting temperature, loaded for a year.",
+        job: "A metal hanger carries a steady load for a year at 60% of its melting temperature, measured in kelvin.",
         answer: "Creep",
-        why: "A year at that temperature is not a statics problem. The part keeps moving.",
+        why: "Over a year at this temperature, gradual stretching can become significant. Check how quickly the material creeps under load.",
       },
     ],
     acts: ["Buckling", "Fatigue", "Fracture", "Creep"],
   },
   face: {
     prompt:
-      "Read the face, then name the mode. || Dimples, a flat chevron face, beach marks, or grains. The last dull patch does not rename the marks behind it.",
-    note: "A diagram of the description, not a micrograph. Real faces mix. Name the mode that ran for the life, not the tear that finished it.",
-    doneGood: "The face is naming the mode. The calculation comes after the name.",
-    doneBad: "Match the marks. Dimples tear. A flat bright face cleaves. Beach marks fatigue. Grains are intergranular.",
+      "Read the description of each broken surface and identify the failure mode. || Look for dimples, chevrons, curved bands or exposed grain boundaries.",
+    note: "These sketches simplify the surface features. A real fracture may show several mechanisms, including a final overload after a long period of crack growth.",
+    doneGood: "You’ve identified the main features. A real investigation would also consider the loads and material history.",
+    doneBad: "Try matching one clue at a time. Dimples suggest ductile tearing, chevrons can suggest cleavage, beach marks suggest fatigue, and exposed grain boundaries suggest intergranular cracking.",
     jobs: [
       {
         job: "The break is a cup and cone. The surface is dull and full of tiny dimples.",
         answer: "Ductile",
-        why: "Each dimple was a void that grew and joined. The metal used its ductility. This is overload.",
+        why: "Small voids grow and join as the metal stretches. They leave dimples on the fracture surface.",
       },
       {
         job: "The break is flat and bright, with chevron marks pointing back to one origin. Almost no neck.",
         answer: "Cleavage",
-        why: "It parted on crystal planes. Little plasticity. Cold, a high rate, or a coarse grain pushes a steel here.",
+        why: "The crack spread along crystal planes with little plastic deformation. Low temperature or rapid loading can favor cleavage in some steels.",
       },
       {
         job: "A thumbnail sits at the surface. Curved beach marks bow out from it. The last patch is dull.",
         answer: "Fatigue",
-        why: "The thumbnail is the origin and the bands are cycles. The dull patch is only how it finished.",
+        why: "The curved bands mark earlier positions of the fatigue crack. Each band can span many cycles. The dull patch records the final overload.",
       },
       {
         job: "The face looks like rock candy. The crack followed the grain boundaries.",
         answer: "Intergranular",
-        why: "The boundary was the weak path. That can be embrittlement or a chemical film. The grains themselves did not tear.",
+        why: "The crack traveled along the interfaces between grains. Embrittlement or a film at the grain boundaries can weaken those interfaces.",
       },
     ],
     acts: ["Ductile", "Cleavage", "Fatigue", "Intergranular"],
   },
 } as const;
 
-function DamageFilm({ kind }: { kind: string }) {
-  const [t, setT] = useState(0);
-  const reduce = useReducedMotion();
-  useTicker(!reduce, (dt) => setT((s) => s + dt));
-  const p = reduce ? 1 : (t % 2.8) / 2.8;
+function DamageFilm({ kind, t }: { kind: string; t: number }) {
+  const p = (t % 2.8) / 2.8;
   const grow = Math.min(1, p / 0.72);
   const caption =
     kind === "Creep"
-      ? "Creep: the load stays. The bar keeps sagging."
+      ? "The bar keeps sagging under a steady load."
       : kind === "Fatigue"
-        ? "Fatigue: the load reverses. The nick advances."
+        ? "Each load reversal can help a fatigue crack grow."
         : kind === "Fracture"
-          ? "Fracture: the crack runs while the average can still look calm."
+          ? "A crack can spread suddenly even when the average stress is low."
           : kind === "Corrosion"
-            ? "Corrosion: the force stays. The wall gets thinner."
-            : "Buckling: the ends are pushed. The strut bows before it yields.";
+            ? "Corrosion thins the wall while the load stays the same."
+            : "Compression can make a slender strut bow before it yields.";
   return (
     <div className="mt-5">
       <svg viewBox="0 0 320 72" className="h-16 w-full" aria-hidden>
@@ -687,7 +761,9 @@ function DamageFilm({ kind }: { kind: string }) {
             <rect x="70" y="24" width="180" height="22" fill="none" stroke="currentColor" strokeWidth="2" />
             <line x1="160" y1="24" x2="160" y2={24 + 4 + grow * 18} stroke="currentColor" strokeWidth="2" />
             <path
-              d={Math.floor(t / 0.45) % 2 === 0 ? "M262 35 H292 M284 29 L292 35 L284 41" : "M58 35 H28 M36 29 L28 35 L36 41"}
+              d={Math.floor(t / 0.45) % 2 === 0
+                ? "M262 35 H292 M284 29 L292 35 L284 41 M58 35 H28 M36 29 L28 35 L36 41"
+                : "M292 35 H262 M270 29 L262 35 L270 41 M28 35 H58 M50 29 L58 35 L50 41"}
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
@@ -698,7 +774,7 @@ function DamageFilm({ kind }: { kind: string }) {
           grow < 0.78 ? (
             <>
               <rect x="36" y="26" width="248" height="20" fill="none" stroke="currentColor" strokeWidth="2" />
-              <line x1="36" y1="36" x2={36 + grow * 200} y2="36" stroke="currentColor" strokeWidth="2" />
+              <line x1="160" y1="26" x2="160" y2={30 + grow * 20} stroke="currentColor" strokeWidth="2" />
             </>
           ) : (
             <>
@@ -735,44 +811,48 @@ function DamageFilm({ kind }: { kind: string }) {
 function FaceFilm({ kind }: { kind: string }) {
   return (
     <div className="mt-5">
-      <svg viewBox="0 0 320 72" className="h-16 w-full" aria-hidden>
+      <svg viewBox="0 0 320 108" className="h-24 w-full" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         {kind === "Ductile" ? (
           <>
-            <path d="M36 22 H120 Q160 58 200 22 H284" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M36 50 H110 Q160 18 210 50 H284" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 24 H54 Q82 24 92 35 L80 47 V61 L92 73 Q82 84 54 84 H16 Z" />
+            <path d="M188 24 H150 Q122 24 112 35 L100 47 V61 L112 73 Q122 84 150 84 H188 Z" />
+            <circle cx="254" cy="54" r="42" />
+            {[[233, 37, 9], [259, 29, 11], [275, 49, 8], [249, 54, 12], [226, 58, 6], [244, 79, 8], [269, 72, 11]]
+              .map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} />)}
           </>
         ) : null}
         {kind === "Cleavage" ? (
           <>
-            <path d="M40 16 H150 L168 36 L150 56 H40" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M280 16 H170 L152 36 L170 56 H280" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M168 36 L210 28 M168 36 L214 36 M168 36 L210 44" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <rect x="36" y="16" width="248" height="76" />
+            <circle cx="36" cy="54" r="4" fill="currentColor" />
+            {[54, 94, 134, 174, 214].map((x) => <path key={x} d={`M${x + 52} 20 L${x} 54 l52 34`} />)}
           </>
         ) : null}
         {kind === "Fatigue" ? (
           <>
-            <rect x="36" y="16" width="248" height="40" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M36 36 Q90 20 110 36 Q90 52 36 36" fill="currentColor" opacity="0.35" />
-            <path d="M36 36 Q140 14 160 36 M36 36 Q180 10 210 36" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <rect x="36" y="16" width="248" height="76" />
+            <circle cx="36" cy="54" r="4" fill="currentColor" />
+            <path d="M36 30 A28 24 0 0 1 36 78" />
+            {[42, 76, 112, 151].map((x) => <path key={x} d={`M${x} 16 q58 38 0 76`} />)}
+            <path d="M192 16 q58 38 0 76 H284 V16 Z" fill="currentColor" opacity="0.3" />
           </>
         ) : null}
         {kind === "Intergranular" ? (
-          <path
-            d="M40 36 L70 18 L100 40 L130 16 L160 44 L190 20 L220 40 L250 18 L284 36"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          />
+          <>
+            <rect x="36" y="16" width="248" height="76" />
+            <path d="M36 36 L62 33 L81 16 M62 33 L69 57 M95 43 L108 16 M135 68 L143 92 M162 36 L153 16 M192 56 L213 92 M220 40 L217 16 M258 66 L245 92 M69 57 L53 92 M95 43 L88 92 M192 56 L170 92" opacity="0.6" />
+            <path d="M36 70 L69 57 L95 43 L135 68 L162 36 L192 56 L220 40 L258 66 L284 37" strokeWidth="4" />
+          </>
         ) : null}
       </svg>
       <p className="mt-2 text-sm leading-relaxed text-well-dim">
         {kind === "Ductile"
-          ? "Ductile: a neck, then a dull face of dimples."
+          ? "The bar narrows before it breaks. The circle shows the dimples up close."
           : kind === "Cleavage"
-            ? "Cleavage: flat, bright, chevrons back to the origin."
+            ? "The tips of the chevrons point back toward the crack origin on the left."
             : kind === "Fatigue"
-              ? "Fatigue: a thumbnail origin and beach marks. The last patch can still be dull."
-              : "Intergranular: the crack followed the boundaries."}
+              ? "The crack grew from the dot on the left. The shaded patch on the right broke last."
+              : "The heavy line traces the crack along the edges of the grains."}
       </p>
     </div>
   );
@@ -859,7 +939,11 @@ function SortBench({ id }: { id: "duty" | "review" | "face" }) {
           </div>
           {picked ? (
             <>
-              {id === "face" ? <FaceFilm kind={item.answer} /> : <DamageFilm kind={item.answer} />}
+              {id === "face" ? (
+                <FaceFilm kind={item.answer} />
+              ) : (
+                <BenchMotion still={2.4}>{(t) => <DamageFilm kind={item.answer} t={t} />}</BenchMotion>
+              )}
               <p className="mt-4 text-sm leading-relaxed text-well-dim">{item.why}</p>
             </>
           ) : null}
@@ -891,7 +975,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Force", value: `${fmt(n(v, "force"), 0)} N` },
         ],
         sentence: `Torque is lever times force times sin of the angle. At ${fmt(n(v, "angle"), 0)}° that product is ${fmt(tau, 2)} N·m.`,
-        aux: { twist: n(v, "angle") },
+        aux: { twist: n(v, "angle"), arm: n(v, "arm"), force: n(v, "force") },
       };
     },
   },
@@ -914,13 +998,13 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Hoop / disk", value: fmt(hoop / disk, 2) },
         ],
         sentence: "Same mass, same radius. The hoop is twice the disk because none of its mass sits near the axis.",
-        aux: { level: disk / hoop },
+        aux: { radius: r },
       };
     },
   },
   spin: {
     prompt:
-      "Set inertia to 1.2, then to 0.6. || Spin doubles. Nothing pushed. The mass moved closer in, and angular momentum stayed.",
+      "Reduce the moment of inertia from 1.2 to 0.6 kg·m². || The mass moves closer to the axis. With angular momentum conserved, it spins twice as fast.",
     note: "No external torque, so Iω is constant. The drawing spins at the new rate. Friction is left out.",
     animate: true,
     sketch: "spin",
@@ -936,13 +1020,13 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Inertia", value: fmt(inertia, 1) },
         ],
         sentence: `Spin is 4.8 divided by the inertia. At ${fmt(inertia, 1)} that is ${fmt(omega, 2)} rad/s. Halve the inertia and the spin doubles.`,
-        aux: { omega },
+        aux: { rate: omega, reach: 55 * Math.sqrt(inertia / 2) },
       };
     },
   },
   period: {
     prompt:
-      "Set mass to 1 kg and stiffness to 100 N/m. Then set mass to 2 kg. || The period rises by about 1.41, not by 2.",
+      "Set mass to 1 kg and stiffness to 100 N/m. Then set mass to 2 kg. || The time for one full cycle increases by about 41%.",
     note: "Undamped spring and mass. T = 2π√(m/k). The bob moves at that period. Air and the spring's own mass are left out.",
     animate: true,
     sketch: "spring",
@@ -959,14 +1043,14 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "√(m/k)", value: fmt(Math.sqrt(n(v, "mass") / n(v, "stiff")), 3) },
           { label: "Mass", value: `${fmt(n(v, "mass"), 1)} kg` },
         ],
-        sentence: `Period is 2π times the square root of mass over stiffness. Doubling the mass multiplies the period by √2, about 1.41, not by 2.`,
-        aux: { period },
+        sentence: `The period depends on the square root of mass divided by stiffness. Doubling the mass multiplies the period by √2, about 1.41.`,
+        aux: { rate: (2 * Math.PI) / period },
       };
     },
   },
   depth: {
     prompt:
-      "Move from the surface to 10 m. || Gauge pressure is about 98 kPa. That is the water's extra. The atmosphere was already there at the surface.",
+      "Move from the surface to a depth of 10 m. || The water adds about 98 kPa to the atmospheric pressure at the surface. That increase is the gauge pressure.",
     note: "Fresh water, 1000 kg/m³, g = 9.81. Gauge pressure is ρgh. Absolute pressure is this plus the air.",
     animate: false,
     sketch: "meter",
@@ -987,8 +1071,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   bernoulli: {
     prompt:
-      "Raise speed from 0 to 10 m/s. || Pressure falls by 50 kPa. Height did not change. The energy moved into motion.",
-    note: "Same height, water density 1000 kg/m³, loss-free. P + ½ρv² stays at 200 kPa. Real pipes lose some of that to friction. The dots speed up in the throat. The short bar is the pressure left, not a second measurement.",
+      "Raise the speed at the throat from 0 to 10 m/s. || The water speeds up as it enters the narrow section. The static pressure at the throat falls by 50 kPa.",
+    note: "For steady flow in a level pipe with no friction, P + ½ρv² stays at 200 kPa. Water density is 1000 kg/m³. The bar shows the fraction of total pressure that remains as static pressure at the throat.",
     animate: true,
     sketch: "flow",
     sliders: [{ key: "speed", label: "Speed", min: 0, max: 16, step: 1, digits: 0, suffix: " m/s" }],
@@ -1002,11 +1086,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "½ρv²", value: `${fmt(dynamic, 1)} kPa` },
           { label: "Speed", value: `${fmt(n(v, "speed"), 0)} m/s` },
         ],
-        sentence:
-          pressure > 0
-            ? `Dynamic pressure is ½ρv². It is subtracted from 200 kPa. At ${fmt(n(v, "speed"), 0)} m/s the remainder is ${fmt(pressure, 1)} kPa.`
-            : "The ideal sum has gone negative. A real stream would have cavitated or the assumption would have broken before this.",
-        aux: { speed: n(v, "speed") / 16, level: Math.max(0, pressure / 200) },
+        sentence: `Subtract the dynamic pressure from the total pressure. At ${fmt(n(v, "speed"), 0)} m/s, that gives 200 − ${fmt(dynamic, 1)} = ${fmt(pressure, 1)} kPa of static pressure.`,
+        aux: { ...flowSketch(1 / 3, n(v, "speed") * 3), level: pressure / L.water.totalPressureKPa },
       };
     },
   },
@@ -1095,14 +1176,14 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Density", value: `${fmt(mat.rho, 0)} kg/m³` },
         ],
         sentence: `${mat.name}: √(E/ρ) is ${fmt(speed, 0)} m/s. A lighter metal is not automatically slower. Both E and ρ moved.`,
-        aux: { pace: Math.max(0.45, speed / 2600) },
+        aux: { rate: speed / 2600 },
       };
     },
   },
   modeshape: {
     prompt:
-      "Set the span to 0.60 m, then to 1.20 m. || Frequency falls by four. The bar did not get softer. Span is squared.",
-    note: "Pinned-pinned first mode, steel square bar 20 mm, ω = (π/L)² √(EI/μ). The drawing shakes at a slowed stand-in for that frequency.",
+      "Double the span from 0.60 m to 1.20 m. || Both ends stay in place as the middle vibrates. The longer beam completes one cycle in the time the shorter beam takes to complete four.",
+    note: "This 20 mm square steel beam is pinned at both ends. For the first bending mode, ω = (π/L)² √(EI/μ). The drawing exaggerates the deflection and slows the motion by a factor of 125.",
     animate: true,
     sketch: "whirl",
     sliders: [{ key: "span", label: "Span", min: 0.4, max: 1.6, step: 0.2, digits: 2, suffix: " m" }],
@@ -1114,17 +1195,17 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
         readouts: [
           { label: "Frequency", value: `${fmt(freq, 1)} Hz` },
           { label: "Span", value: `${fmt(span, 2)} m` },
-          { label: "Versus 0.60 m", value: fmt(127.6 / freq, 2) },
+          { label: "Period vs. 0.60 m", value: `${fmt(ladderModeHz(0.6) / freq, 2)}×` },
         ],
         sentence: `First-mode frequency scales as 1/L². At ${fmt(span, 2)} m it is ${fmt(freq, 1)} Hz. Double the span and it falls by four.`,
-        aux: { amp: 16, pace: Math.max(2, Math.min(14, freq / 12)) },
+        aux: { amp: 16, rate: 2 * Math.PI * freq / 125, halfSpan: 82 * span, still: Math.PI / 2 },
       };
     },
   },
   impact: {
     prompt:
-      "Drop from 0.50 m, then from 0.10 m. || Peak force falls by about 2.2, the square root of five, not by five. The weight is about 20 N either way.",
-    note: "2 kg onto a spring of stiffness 1 MN/m. Energy mgh becomes ½kδ². No bounce loss, no mass in the target. The mass drops on a short loop. Peak force is the readout. The squash is only so you can see a hit, not the weight.",
+      "Drop the mass from 0.50 m, then from 0.10 m. || The weight stays close to 20 N. The higher drop produces about 2.2 times the peak force.",
+    note: "A 2 kg mass lands on a spring with stiffness 1 MN/m. The estimate mgh = ½kδ² neglects the spring’s mass, energy losses and the small extra work gravity does during compression. The drawing slows the impact and exaggerates the compression.",
     animate: true,
     sketch: "drop",
     sliders: [{ key: "height", label: "Drop height", min: 0.1, max: 1, step: 0.1, digits: 2, suffix: " m" }],
@@ -1139,14 +1220,14 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Peak / weight", value: fmt(force / 19.62, 0) },
         ],
         sentence: `mgh = ½kδ², and force is kδ, so force scales with the square root of height. From ${fmt(n(v, "height"), 2)} m the peak is ${fmt(force / 1000, 2)} kN.`,
-        aux: { drop: n(v, "height") },
+        aux: { height: n(v, "height"), still: 1.2 * Math.sqrt(n(v, "height")) + 0.21 },
       };
     },
   },
   resonance: {
     prompt:
       "Set damping to 0.05 and the frequency ratio to 1. || The amplitude is about 10 times the static sag. Move the ratio to 1.5. || It falls below the static sag.",
-    note: "One degree of freedom. Amplitude over static sag is 1/√((1−r²)²+(2ζr)²). r is drive frequency over natural frequency. The clip shows a beam growing; this bench is the number.",
+    note: "The sketch shows the steady motion after the initial vibration dies away. For one degree of freedom, amplitude divided by static deflection is 1/√((1−r²)²+(2ζr)²). The ratio r is drive frequency divided by natural frequency.",
     animate: true,
     sketch: "whirl",
     sliders: [
@@ -1166,9 +1247,9 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
         ],
         sentence:
           Math.abs(r - 1) < 0.05
-            ? `On resonance the magnification is about 1/(2ζ) = ${fmt(1 / (2 * z), 1)}. Damping is the only thing standing between you and a large motion.`
-            : `Off resonance, at r = ${fmt(r, 1)}, the magnification is ${fmt(amp, 2)}. Leaving the natural frequency is often a bigger fix than a small change in stiffness.`,
-        aux: { amp: Math.min(36, 4 + amp) },
+            ? `At r = 1, the magnification is 1/(2ζ) = ${fmt(1 / (2 * z), 1)}. Try doubling the damping to see the amplitude halve.`
+            : `At r = ${fmt(r, 1)}, the amplitude is ${fmt(amp, 2)} times the static deflection. Keep the damping fixed and compare this with r = 1.`,
+        aux: { amp: 2 * amp, rate: 6 * r, still: Math.PI / 2 },
       };
     },
   },
@@ -1192,7 +1273,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Temperature", value: `${fmt(n(v, "temp"), 0)} K` },
         ],
         sentence: `The stress enters to the fifth power, so doubling it divides the time by 32. Temperature is inside an exponential, so 50 K is not a small change.`,
-        aux: { pace: Math.min(3.2, Math.max(0.4, 400 / Math.max(hours, 40))) },
+        aux: { rate: Math.min(3.2, Math.max(0.4, 400 / Math.max(hours, 40))) },
       };
     },
   },
@@ -1238,7 +1319,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
         sentence: leak
           ? `Critical length ${fmt(aCrit, 1)} mm is past the ${fmt(n(v, "wall"), 0)} mm wall. The wall opens through while the crack is still stable. That is leak before break, in this model.`
           : `Critical length ${fmt(aCrit, 1)} mm is inside the wall. A part-through crack can go unstable before it weeps.`,
-        aux: { frac: aCrit / n(v, "wall") },
+        aux: { frac: aCrit / n(v, "wall"), rate: leak ? 1 : 0 },
       };
     },
   },
@@ -1333,8 +1414,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   fiber: {
     prompt:
-      "Set the load along the fiber, then at 30°. || Strength falls from 900 MPa to about 140. The fiber did not weaken. The load left its direction.",
-    note: "Teaching directional strength: 1 / (cos²θ / 900 + sin²θ / 40), in MPa. It is not a full Tsai-Wu check. Transverse strength is 40 MPa. The lines are the fiber. The arrow is the load, and it stays put.",
+      "Start with the fibers parallel to the pull. Turn them through 30°. || The predicted strength falls from 900 MPa to about 140 MPa because the load now acts partly across the fibers.",
+    note: "The arrows show the direction of pull. The lines show the fibers. This simplified estimate uses 1 / (cos²θ / 900 + sin²θ / 40) in MPa. A full composite failure analysis would also consider shear and interactions between stresses.",
     animate: false,
     sketch: "fibers",
     sliders: [{ key: "angle", label: "Load angle", min: 0, max: 90, step: 5, digits: 0, suffix: "°" }],
@@ -1541,8 +1622,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   whirl: {
     prompt:
-      "Set the length to 0.40 m, then to 0.80 m. || Critical speed falls by about 2.8. The disk did not get heavier. Length is cubed inside the stiffness, then square-rooted.",
-    note: "Light steel shaft, 20 mm diameter, disk of 2 kg at midspan. k = 48EI/L³, critical speed √(k/m). No gyroscopic terms. The drawing exaggerates the whirl.",
+      "Double the shaft length from 0.40 m to 0.80 m. || The shaft bends more easily, so the critical speed falls to about 35% of its original value.",
+    note: "A 2 kg disk sits halfway along a 20 mm steel shaft. Treat the shaft as massless, with stiffness k = 48EI/L³. The critical angular speed is √(k/m). The drawing slows the motion by a factor of 100 and exaggerates the deflection. This model ignores gyroscopic effects.",
     animate: true,
     sketch: "whirl",
     sliders: [{ key: "length", label: "Length", min: 0.3, max: 1, step: 0.1, digits: 2, suffix: " m" }],
@@ -1556,15 +1637,15 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Length", value: `${fmt(length, 2)} m` },
           { label: "Disk", value: "2 kg" },
         ],
-        sentence: `Stiffness falls with L³ and critical speed follows the square root, so speed scales as 1/L^1.5. At ${fmt(length, 2)} m this shaft wants to whirl near ${fmt(rpm, 0)} rpm.`,
-        aux: { amp: 14, pace: Math.max(2, Math.min(14, rpm / 800)) },
+        sentence: `Doubling the length divides the stiffness by eight, so the critical speed falls by a factor of √8. At ${fmt(length, 2)} m the estimate is ${fmt(rpm, 0)} rpm.`,
+        aux: { amp: 14, rate: 2 * Math.PI * rpm / 6000, halfSpan: 132 * length, disk: 1, still: Math.PI / 2 },
       };
     },
   },
   gears: {
     prompt:
-      "Drive 20 teeth into 60. || Output torque is about 29 N·m, not 30, because 2% is lost. Output speed is one third. Power does not multiply.",
-    note: "Input torque fixed at 10 N·m. Efficiency 0.98, constant. The clip shows the small gear turning faster. The teeth count that sets the ratio is this bench.",
+      "Set the input gear to 20 teeth and the output gear to 60. Watch the marks on the two gears. || For every three turns of the input, the output turns once in the opposite direction. With 98% efficiency, the output torque is 29.4 N·m.",
+    note: "The input torque is 10 N·m and the efficiency stays at 98%. The sketch shows the tooth counts and rotation rates. The tooth profiles are simplified.",
     animate: true,
     sketch: "gear",
     sliders: [
@@ -1581,8 +1662,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Speed ratio", value: fmt(1 / ratio, 2) },
           { label: "Teeth ratio", value: fmt(ratio, 2) },
         ],
-        sentence: `Torque scales with the teeth ratio and then with 0.98. Speed scales with the inverse. Power out is 98% of power in, not the teeth ratio times power in.`,
-        aux: { ratio },
+        sentence: `Output torque is 10 × ${n(v, "outTeeth")} / ${n(v, "inTeeth")} × 0.98 = ${fmt(torque, 1)} N·m. The output turns ${fmt(1 / ratio, 2)} times as fast as the input.`,
+        aux: { input: n(v, "inTeeth"), output: n(v, "outTeeth") },
       };
     },
   },
@@ -1703,8 +1784,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   rolling: {
     prompt:
-      "Reduce 10 mm stock to 8 mm, then to 5 mm. || Force rises from about 520 kN to about 820. Draft more than doubled. Contact length only follows the square root.",
-    note: "Flow stress 300 MPa, width 100 mm, roll radius 150 mm. Contact length √(R × draft). Force is flow stress times width times that length. No friction hill.",
+      "Reduce 10 mm stock to 8 mm, then to 5 mm. || The rollers move closer together. The rolling force rises from about 520 kN to 820 kN as the length of contact increases.",
+    note: "The strip is 100 mm wide, the flow stress is 300 MPa and the roll radius is 150 mm. The contact length is approximately √(R × draft). The drawing exaggerates the thickness. This estimate ignores the pressure rise from friction.",
     animate: true,
     sketch: "roll",
     sliders: [{ key: "hf", label: "Exit thickness", min: 4, max: 9, step: 1, digits: 0, suffix: " mm" }],
@@ -1858,7 +1939,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Current", value: "150 A" },
         ],
         sentence: `20 V times 150 A, spread over ${fmt(n(v, "travel"), 0)} mm each minute, is ${fmt(heat, 2)} kJ/mm. Slow the travel and every millimeter gets more heat.`,
-        aux: {},
+        aux: { rate: n(v, "travel") / 300 },
       };
     },
   },
@@ -2003,8 +2084,8 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   pipe: {
     prompt:
-      "The flow stays 0.010 m³/s. Find the speed after the pipe narrows. Set the area to 0.010 m², then to 0.005 m². || Speed goes from 1 m/s to 2 m/s. The cubic meters per second did not change. This is not a pressure.",
-    note: "Q is 0.010 m³/s. Nothing is stored and nothing leaks. Speed is Q divided by area. Pressure is not on this page.",
+      "Set the throat area to 0.010 m², then to 0.005 m². Compare the dots at the inlet with the dots at the throat. || Halving the throat area doubles the speed there, from 1 m/s to 2 m/s. The inlet speed stays the same.",
+    note: "The flow rate is 0.010 m³/s and the inlet area is 0.020 m². The width of the passage represents area. With steady, incompressible flow and no leaks, the same volume passes each section every second.",
     animate: true,
     sketch: "flow",
     sliders: [{ key: "area", label: "Area", min: 0.004, max: 0.02, step: 0.001, digits: 3, suffix: " m²" }],
@@ -2018,14 +2099,14 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Area", value: `${fmt(n(v, "area"), 3)} m²` },
         ],
         sentence: `0.010 divided by ${fmt(n(v, "area"), 3)} is ${fmt(speed, 2)} m/s. Halve the area and the speed doubles.`,
-        aux: { speed, level: Math.min(1, n(v, "area") / 0.02) },
+        aux: flowSketch(n(v, "area") / 0.02, 36),
       };
     },
   },
   turn: {
     prompt:
       "Speed stays 10 m/s. Find the inward acceleration on the tighter curve. Set the radius to 2 m, then to 1 m. || Acceleration goes from 50 to 100 m/s², toward the center. The speed did not change. A steady speed is not zero acceleration.",
-    note: "a = v² / r with v fixed at 10 m/s. The number is the inward acceleration. The arm length in the drawing is the radius.",
+    note: "The speed stays at 10 m/s. The distance from the pivot to the moving dot is the radius r. Inward acceleration is v²/r. The animation runs at half speed.",
     animate: true,
     sketch: "spin",
     sliders: [{ key: "radius", label: "Radius", min: 0.5, max: 4, step: 0.5, digits: 1, suffix: " m" }],
@@ -2039,7 +2120,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Radius", value: `${fmt(n(v, "radius"), 1)} m` },
         ],
         sentence: `100 divided by ${fmt(n(v, "radius"), 1)} is ${fmt(a, 0)} m/s². Half the radius, same speed, double the acceleration.`,
-        aux: { omega: 2.2, reach: 28 + n(v, "radius") * 16 },
+        aux: { rate: 5 / n(v, "radius"), reach: 15 * n(v, "radius") },
       };
     },
   },
@@ -2066,7 +2147,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   mixture: {
     prompt:
-      "The pull is along the fibers. Find the modulus with no fiber, then at 0.60, and say which term did the work. || Modulus goes from 3.5 GPa to 139.4 GPa. Almost all of the 139 is the fiber. Across the fibers, do not use it.",
+      "Compare pure epoxy with a composite containing 60% fiber by volume. Which material contributes more to the stiffness? || Along the fibers, the modulus rises from 3.5 GPa to 139.4 GPa. The fibers contribute 138 GPa of that total.",
     note: "E = 230 Vf + 3.5 (1 − Vf), in GPa. Longitudinal rule of mixtures. The transverse modulus is not drawn and not reported.",
     animate: false,
     sketch: "fibers",
@@ -2082,7 +2163,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
           { label: "Epoxy term", value: `${fmt(3.5 * (1 - vf), 1)}` },
         ],
         sentence: `At a fiber fraction of ${fmt(vf, 2)} the modulus along the fibers is ${fmt(e, 1)} GPa. ${fmt(230 * vf, 1)} of that is the fiber and ${fmt(3.5 * (1 - vf), 1)} is the epoxy. Across the fibers, do not use this.`,
-        aux: { twist: 0 },
+        aux: { twist: 0, fraction: vf },
       };
     },
   },
@@ -2132,7 +2213,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
   },
   locate: {
     prompt:
-      "Locate the part. Then try to locate it more. Set 3 on the base, 2 on the side, and 1 on the end. Then set the base to 4. || At 3, 2, and 1, no motion is left. The fourth contact removes nothing. A face that is already full cannot stop a new motion.",
+      "Start with three contacts on the base, two on the side and one at the end. Add a fourth base contact. || The first six contacts already constrain all six rigid-body motions. The extra contact adds no independent constraint.",
     note: "A free part has 6 motions. The base caps at 3, the side at 2, the end at 1. Contacts past a cap are wasted. The picture shows every contact you placed, including the wasted ones.",
     animate: false,
     sketch: "nest",
@@ -2265,7 +2346,7 @@ const specs: Record<Exclude<LadderBenchId, "duty" | "review" | "face">, LabSpec>
             : wet
               ? `The chemical is here, but ${fmt(stress, 0)} MPa is not over the 120 MPa threshold. The rate is zero.`
               : "Dry air. The stress has no chemical partner, so this crack does not grow.",
-        aux: { hold: rate > 0 ? 0 : 1 },
+        aux: { hold: rate > 0 ? 0 : 1, rate: rate > 0 ? 1 : 0 },
       };
     },
   },

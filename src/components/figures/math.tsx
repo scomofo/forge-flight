@@ -11,24 +11,24 @@ function RatiosUnits() {
     <AnimatedFigure
       height={260}
       duration={5}
-      alt="A 240 mm bar dimensioned above in millimeters and below as 9.4 inches, with the factor-label chain 240 mm times 1 in over 25.4 mm equals 9.4 in, millimeters struck out."
+      alt="A bar measures 240 mm, or about 9.45 inches. Multiplying by 1 inch per 25.4 millimeters cancels the millimeters."
       steps={[
         { at: 0, label: "Drawing", caption: "The drawing says 240 mm, and the stock list is in inches." },
         {
           at: 1.2,
           label: "Factor",
-          caption: "Write the conversion as a fraction, 1 in / 25.4 mm: top and bottom are the same length, so it changes only the unit.",
+          caption: "One inch is exactly 25.4 mm. The fraction 1 in / 25.4 mm equals one, so you can multiply by it without changing the length.",
         },
         {
           at: 2.5,
           label: "Cancel",
-          caption: "Cancel the units like algebraic factors: the mm on top strikes out against the mm on the bottom.",
+          caption: "Cross out mm in the original length and mm in the denominator. That leaves inches.",
         },
         {
           at: 3.8,
           label: "Answer",
           caption:
-            "Same bar, two labels. Put the unit you want gone on the bottom of the factor; it cancels, and the unit left over is your answer's unit.",
+            "Dividing 240 by 25.4 gives about 9.45 inches. A 10-inch bar leaves about 0.55 inches to spare before cutting.",
         },
       ]}
     >
@@ -46,10 +46,10 @@ function RatiosUnits() {
             <circle cx={x1 + 30} cy={71} r={6} fill={C.surface} stroke={C.ink} strokeWidth={1.5} />
             <circle cx={x2 - 30} cy={71} r={6} fill={C.surface} stroke={C.ink} strokeWidth={1.5} />
             <g opacity={op(seg(t, 4.1, 4.6))}>
-              <DimH x1={x1} x2={x2} y={120} label="9.4 in on the DRO" tone="accent" />
+              <DimH x1={x1} x2={x2} y={120} label="≈ 9.45 in on the stock list" tone="accent" />
             </g>
 
-            <g transform="translate(0,170)">
+            <g transform="translate(0,158)">
               <Label x={62} y={32} size={20} serif opacity={op(seg(t, 1.2, 1.7))}>240 mm</Label>
               {strike1 > 0.02 ? (
                 <line x1={77} y1={43} x2={lerp(77, 101, strike1)} y2={lerp(43, 21, strike1)} stroke={C.alarm} strokeWidth={2.5} />
@@ -61,10 +61,10 @@ function RatiosUnits() {
               {strike2 > 0.02 ? (
                 <line x1={210} y1={65} x2={lerp(210, 234, strike2)} y2={lerp(65, 43, strike2)} stroke={C.alarm} strokeWidth={2.5} />
               ) : null}
-              <Label x={270} y={32} size={20} opacity={answer}>=</Label>
-              <Label x={330} y={32} size={21} serif tone="accent" weight={600} opacity={answer}>9.4 in</Label>
+              <Label x={270} y={32} size={20} opacity={answer}>≈</Label>
+              <Label x={330} y={32} size={21} serif tone="accent" weight={600} opacity={answer}>9.45 in</Label>
               <GrowArrow p={seg(t, 4.4, 4.9)} x1={440} y1={70} x2={360} y2={50} tone="muted" width={1.5} />
-              <Label x={440} y={84} anchor="end" tone="muted" size={15} opacity={op(seg(t, 4.3, 4.8))}>mm cancels, in survives</Label>
+              <Label x={440} y={84} anchor="end" tone="muted" size={15} opacity={op(seg(t, 4.3, 4.8))}>Only inches remain</Label>
             </g>
           </>
         );
@@ -187,7 +187,7 @@ function Powers() {
 
           <Label x={240} y={228} size={18} serif opacity={op(seg(t, 2.8, 3.3))}>V = 2.4 × 10⁴ mm³ = 2.4 × 10⁻⁵ m³</Label>
           <Label x={240} y={264} size={18} serif tone="accent" opacity={op(seg(t, 4.1, 4.6))}>ρ(aluminum) ≈ 2700 kg/m³</Label>
-          <Label x={240} y={289} size={14} tone="muted" opacity={op(seg(t, 4.1, 4.6))}>Given · typical material-table value</Label>
+          <Label x={240} y={289} size={15} tone="muted" opacity={op(seg(t, 4.1, 4.6))}>Given · typical material-table value</Label>
           <Label x={240} y={323} size={18} serif tone="accent" weight={600} opacity={op(seg(t, 6.1, 6.6))}>m = ρV = 0.0648 kg ≈ 65 g</Label>
         </>
       )}
@@ -238,11 +238,11 @@ function Graphs() {
             {rise > 0 ? (
               <line x1={b.px(50)} y1={b.py(2.1)} x2={b.px(50)} y2={lerp(b.py(2.1), b.py(10.5), rise)} stroke={C.muted} strokeWidth={1.5} strokeDasharray="5 4" />
             ) : null}
-            <Label x={b.px(30)} y={b.py(2.1) + 16} tone="muted" size={15} opacity={op(seg(t, 1.8, 2.3))}>run = 50 − 10 = 40 kg</Label>
+            <Label x={b.px(21)} y={b.py(2.1) + 16} tone="muted" size={15} opacity={op(seg(t, 1.8, 2.3))}>run 40 kg</Label>
             <Label x={b.px(50) + 8} y={b.py(6.3)} tone="muted" size={15} anchor="start" opacity={op(seg(t, 2.4, 2.9))}>rise 8.4 mV</Label>
             <circle cx={b.px(10)} cy={b.py(2.1)} r={5} fill={C.ink} opacity={first} />
             <circle cx={b.px(50)} cy={b.py(10.5)} r={5} fill={C.ink} opacity={second} />
-            <Label x={b.px(10) - 6} y={b.py(2.1) - 18} size={15} anchor="end" opacity={first}>(10, 2.1)</Label>
+            <Label x={b.px(10) - 15} y={b.py(2.1) - 28} size={15} anchor="middle" opacity={first}>(10, 2.1)</Label>
             <Label x={b.px(50) + 10} y={b.py(10.5) + 16} size={15} anchor="start" opacity={second}>(50, 10.5)</Label>
 
             {across > 0 ? (
