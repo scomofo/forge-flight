@@ -21,12 +21,13 @@ export function Quiz({
 }: {
   lesson: Lesson;
   next?: { track: string; id: string; title: string };
-  onResult: (correct: number) => void;
+  onResult: (correct: number) => void | Promise<void>;
 }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
   const [done, setDone] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const question = lesson.checks[index];
   const order = shuffledOrder(
@@ -120,12 +121,18 @@ export function Quiz({
           ) : null}
           <Button
             className="mt-5"
-            onClick={() => {
+            disabled={saving}
+            onClick={async () => {
               const nextCorrect = correct + (picked === question.answer ? 1 : 0);
               if (index === lesson.checks.length - 1) {
+                setSaving(true);
+                try {
+                  await onResult(nextCorrect);
+                } finally {
+                  setSaving(false);
+                }
                 setCorrect(nextCorrect);
                 setDone(true);
-                onResult(nextCorrect);
                 return;
               }
               setCorrect(nextCorrect);
