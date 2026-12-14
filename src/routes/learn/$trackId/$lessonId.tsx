@@ -7,7 +7,7 @@ export const Route = createFileRoute("/learn/$trackId/$lessonId")({
   component: LessonPage,
   head: ({ params }) => {
     const lesson = getLesson(params.trackId, params.lessonId);
-    return { meta: [{ title: lesson ? `${lesson.title} · Axiom` : "Axiom" }] };
+    return { meta: [{ title: lesson ? `${lesson.title} · Forge & Flight` : "Forge & Flight" }] };
   },
 });
 
@@ -21,9 +21,9 @@ function LessonPage() {
       <div className="min-h-screen bg-bg">
         <SiteHeader />
         <main className="mx-auto max-w-3xl px-5 py-16">
-          <h1 className="font-serif text-4xl">That lesson isn’t on the bench.</h1>
+          <h1 className="font-serif text-4xl">Lesson not found</h1>
           <Link to="/learn" className="mt-6 inline-flex min-h-11 items-center text-accent">
-            Back to Axiom
+            Browse all courses
           </Link>
         </main>
       </div>

@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 
 export const Route = createFileRoute("/learn/diagnostic")({
   component: DiagnosticPage,
-  head: () => ({ meta: [{ title: "Placement diagnostic · Axiom" }] }),
+  head: () => ({ meta: [{ title: "Placement diagnostic · Forge & Flight" }] }),
 });
 
 function DiagnosticPage() {

@@ -1,7 +1,8 @@
 import { ResultSummary, VirtualTestLimit } from "./result-summary";
 import { requiredChecksPass } from "@/forge/sim/result-messages";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useReducedMotion, useTicker } from "@/components/bench/ui";
 import { concepts, materialById, materials, missionById, processById, processes } from "@/forge/content/catalog";
 import { notebookMarkdown } from "@/forge/ledger";
 import { analysisInputHash, evaluate, type Evaluation } from "@/forge/sim/evaluate";
@@ -28,11 +29,11 @@ const phaseLabel: Record<Phase, string> = {
 const conceptClips: Record<string, { src: string; caption: string }> = {
   stall: {
     src: "/clips/stall.mp4",
-    caption: "The lines leave the wing. This is a picture of the idea. Your stall is still the 12° teaching limit.",
+    caption: "Watch the airflow separate from the wing. This model uses 12° as its stall threshold. Real wings can stall at different angles.",
   },
   buckling: {
     src: "/clips/buckle.mp4",
-    caption: "The column bows. In the model the load is along the column. The picture only shows the bow.",
+    caption: "The load pushes along the column, but the column bows sideways. That sideways movement is buckling.",
   },
   yield: {
     src: "/clips/yield.mp4",
@@ -50,11 +51,11 @@ const conceptClips: Record<string, { src: string; caption: string }> = {
 
 const nudges: Record<string, string> = {
   yield: "How does calculated stress compare with the supplied strength limit and the required safety factor?",
-  inertia: "Thickness changed. What happened to the second moment, not just the area?",
+  inertia: "How did changing thickness affect the area and the second moment of area?",
   buckling: "This load is compression. Is yield the first thing a slender column does?",
   stall: "The angle is past the teaching stall. What happens to lift after the flow lets go?",
-  dfm: "The shape solved. Can the tool still reach it?",
-  tooling: "Quantity changed the winner. Which cost was divided, and which was not?",
+  dfm: "Can the cutting tool reach every feature?",
+  tooling: "Which costs can you spread across a larger batch?",
   margin: "Where is the center of gravity relative to the neutral point?",
   lift: "Speed is squared. What happens to lift if speed falls by half?",
   resonance: "The supplied excitation and first bending-frequency estimate are close. What additional evidence would establish the vibration response?",
@@ -62,57 +63,75 @@ const nudges: Record<string, string> = {
 
 function ConceptFilm({ id }: { id: string }) {
   const clip = conceptClips[id];
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) ref.current?.pause();
-  }, [id]);
+  const [unavailable, setUnavailable] = useState(false);
   if (!clip) return null;
   return (
     <figure className="mt-3">
-      <video ref={ref} className="aspect-video w-full rounded-lg bg-hangar" src={clip.src} muted playsInline loop autoPlay aria-label={clip.caption} />
-      <figcaption className="mt-2 text-xs leading-relaxed text-dust">{clip.caption}</figcaption>
+      {unavailable ? (
+        <p role="status" className="text-sm text-dust">The clip is unavailable.</p>
+      ) : (
+        <video
+          className="aspect-video w-full rounded-lg bg-hangar"
+          src={clip.src}
+          poster={clip.src.replace(/\.mp4$/, ".jpg")}
+          controls
+          muted
+          playsInline
+          preload="none"
+          aria-label={clip.caption}
+          onError={() => setUnavailable(true)}
+        />
+      )}
+      <figcaption className="mt-2 text-sm leading-relaxed text-dust">{clip.caption}</figcaption>
     </figure>
   );
 }
 
 function GlidePlay({ points }: { points: { x_m: number; h_m: number }[] }) {
-  const dot = useRef<SVGCircleElement>(null);
-  const maxX = Math.max(...points.map((p) => p.x_m), 1);
-  const maxH = Math.max(...points.map((p) => p.h_m), 1);
-  const X = (x: number) => 12 + (x / maxX) * 300;
-  const Y = (h: number) => 132 - (h / maxH) * 112;
-  const d = points.map((p, i) => `${i === 0 ? "M" : "L"}${X(p.x_m).toFixed(1)} ${Y(p.h_m).toFixed(1)}`).join(" ");
-  useEffect(() => {
-    const X = (x: number) => 12 + (x / maxX) * 300;
-    const Y = (h: number) => 132 - (h / maxH) * 112;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const place = (u: number) => {
-      const i = Math.min(points.length - 1, Math.floor(u * Math.max(points.length - 1, 1)));
-      const p = points[i];
-      if (!p || !dot.current) return;
-      dot.current.setAttribute("cx", X(p.x_m).toFixed(1));
-      dot.current.setAttribute("cy", Y(p.h_m).toFixed(1));
-    };
-    place(reduce ? 1 : 0);
-    if (reduce) return;
-    let frame = 0;
-    let start = 0;
-    const loop = (now: number) => {
-      if (!start) start = now;
-      place(((now - start) / 5000) % 1);
-      frame = requestAnimationFrame(loop);
-    };
-    frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
-  }, [points, maxX, maxH]);
+  const reduced = useReducedMotion();
+  const [progress, setProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useTicker(!paused && !reduced && progress < 1, (dt) => setProgress((p) => Math.min(1, p + dt / 5)));
+  const minX = Math.min(0, ...points.map((p) => p.x_m));
+  const maxX = Math.max(1, ...points.map((p) => p.x_m));
+  const maxH = Math.max(1, ...points.map((p) => p.h_m));
+  const X = (x: number) => 34 + ((x - minX) / (maxX - minX)) * 270;
+  const Y = (h: number) => 128 - (h / maxH) * 104;
+  if (!points.length) return null;
+  const index = (reduced ? 1 : progress) * (points.length - 1);
+  const a = points[Math.floor(index)];
+  const b = points[Math.ceil(index)];
+  const t = index - Math.floor(index);
+  const distance = a.x_m + (b.x_m - a.x_m) * t;
+  const height = a.h_m + (b.h_m - a.h_m) * t;
   return (
-    <div>
-      <svg viewBox="0 0 328 148" className="h-40 w-full text-bone" role="img" aria-label="Glide path from 8 meters">
-        <path d={d} fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle ref={dot} r="4" className="fill-brass" cx={X(points[0]?.x_m ?? 0)} cy={Y(points[0]?.h_m ?? 0)} />
+    <figure className="rounded-lg border border-line-forge p-3">
+      <svg viewBox="0 0 340 160" className="max-h-64 w-full text-bone" role="img" aria-label="Glide path from 8 meters">
+        <g fill="currentColor" fontSize="11">
+          <text x="34" y="13">Height (m)</text>
+          <text x="28" y="28" textAnchor="end">{num(maxH)}</text>
+          <text x="28" y="132" textAnchor="end">0</text>
+          <text x="34" y="145" textAnchor="middle">{num(minX)}</text>
+          <text x="304" y="145" textAnchor="middle">{num(maxX)}</text>
+          <text x="169" y="145" textAnchor="middle">Horizontal distance (m)</text>
+        </g>
+        <path d="M34 24V128H304" stroke="currentColor" opacity="0.45" fill="none" />
+        <polyline points={points.map((p) => `${X(p.x_m)},${Y(p.h_m)}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle r="4" className="fill-brass" cx={X(distance)} cy={Y(height)} />
       </svg>
-      <p className="text-xs text-dust">The dot follows the path this model computed. Distance is across. Height is up. It is not a filmed flight.</p>
-    </div>
+      <figcaption className="flex flex-wrap items-center justify-between gap-3 text-sm text-dust">
+        <span className="tabular-nums">Distance {num(distance)} m · Height {num(height)} m</span>
+        {!reduced && (
+          <button type="button" className="min-h-11 rounded-lg bg-panel px-4 text-bone" onClick={() => {
+            if (progress === 1) setProgress(0);
+            setPaused(!paused && progress < 1);
+          }}>
+            {progress === 1 ? "Replay glide" : paused ? "Resume glide" : "Pause glide"}
+          </button>
+        )}
+      </figcaption>
+      <p className="mt-1 text-xs text-dust">The plot uses different scales for height and distance. Playback time is illustrative.</p>
+    </figure>
   );
 }
 
@@ -131,6 +150,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
   const seen = useForge((s) => s.seen);
   const ensure = useForge((s) => s.ensure);
   const [hydrated, setHydrated] = useState(false);
+  const reduced = useReducedMotion();
   const [exaggerate, setExaggerate] = useState(8);
   const [ortho, setOrtho] = useState(false);
   const [cut, setCut] = useState(0);
@@ -184,9 +204,9 @@ export function MissionBench({ missionId }: { missionId: string }) {
   if (!mission || mission.locked) {
     return (
       <main className="forge min-h-dvh bg-hangar px-5 py-8 text-bone">
-        <p className="font-forge text-2xl">That mission is still locked.</p>
+        <p className="font-forge text-2xl">This mission is unavailable.</p>
         <Link to="/" className="mt-4 inline-flex min-h-11 items-center text-brass">
-          Back to the bay
+          Back to the Hangar
         </Link>
       </main>
     );
@@ -201,12 +221,12 @@ export function MissionBench({ missionId }: { missionId: string }) {
   if (!unlocked(runs, mission) && mission.unlockAfter.length > 0) {
     return (
       <main className="forge min-h-dvh bg-hangar px-5 py-8 text-bone">
-        <p className="font-forge text-2xl">{mission.title} stays shut.</p>
+        <p className="font-forge text-2xl">Unlock {mission.title}</p>
         <p className="mt-3 max-w-prose text-dust">
           Complete three distinct iterations of {mission.unlockAfter.map(id => missionById(id)?.title ?? id).join(" and ")}, with a best reflection score of at least 70%, to open this module.
         </p>
         <Link to="/mission/$missionId" params={{ missionId: mission.unlockAfter[0] ?? "glider" }} className="mt-4 inline-flex min-h-11 items-center text-brass">
-          Return to the prerequisite module
+          Open {missionById(mission.unlockAfter[0])?.title ?? "the previous mission"}
         </Link>
       </main>
     );
@@ -214,6 +234,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
 
   const ready = exitReady(run.phase, run, evaluation, mission.requiredAnalyses);
   const hot = evaluation.failures[0];
+  const plate = mission.artifactType === "water_rocket" || mission.artifactType === "payload";
 
   return (
     <main className="forge min-h-dvh bg-hangar text-bone">
@@ -254,7 +275,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
           </div> : null}
         </aside>
         <section className="order-1 min-w-0 space-y-4 lg:order-2">
-          <div className="relative h-56 overflow-hidden rounded-lg border border-line-forge lg:h-[28rem]">
+          <div className="relative h-72 overflow-hidden rounded-lg border border-line-forge lg:h-[28rem]">
             <ForgeViewport
               artifact={mission.artifactType}
               parts={run.parts}
@@ -265,35 +286,48 @@ export function MissionBench({ missionId }: { missionId: string }) {
               ortho={ortho}
               cut={cut}
             />
-            <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center gap-2 text-xs text-dust">
-              <span>Low</span>
+            {!plate && <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center gap-2 text-xs text-dust">
+              <span>Low stress</span>
               <span className="h-2 flex-1 rounded-full" style={{ background: `linear-gradient(90deg, ${palette.bone}, ${palette.alarm})` }} />
-              <span>At model allowable</span>
-            </div>
+              <span>Strength limit</span>
+            </div>}
           </div>
           <div className="flex flex-wrap gap-2">
             <label className="flex min-h-11 items-center gap-2 text-sm text-dust">
               Exaggeration {exaggerate}×
               <input type="range" min={1} max={40} value={exaggerate} onChange={(e) => setExaggerate(Number(e.target.value))} />
             </label>
-            <button type="button" className="min-h-11 rounded-lg bg-panel px-3 text-sm" onClick={() => setReplay((n) => n + 1)}>
-              Play the sag
-            </button>
-            <button type="button" className="min-h-11 rounded-lg bg-panel px-3 text-sm" onClick={() => setOrtho((v) => !v)}>
-              {ortho ? "Perspective" : "Orthographic"}
-            </button>
-            <label className="flex min-h-11 items-center gap-2 text-sm text-dust">
-              Section
-              <input type="range" min={0} max={1} step={0.05} value={cut} onChange={(e) => setCut(Number(e.target.value))} />
-            </label>
+            {!reduced && (
+              <button type="button" className="min-h-11 rounded-lg bg-panel px-3 text-sm" onClick={() => setReplay((n) => n + 1)}>
+                Replay bending
+              </button>
+            )}
+            {!plate && (
+              <>
+                <button type="button" className="min-h-11 rounded-lg bg-panel px-3 text-sm" onClick={() => setOrtho((v) => !v)}>
+                  {ortho ? "Perspective" : "Orthographic"}
+                </button>
+                <label className="flex min-h-11 items-center gap-2 text-sm text-dust">
+                  Cutaway
+                  <input type="range" min={0} max={1} step={0.05} value={cut} onChange={(e) => setCut(Number(e.target.value))} />
+                </label>
+              </>
+            )}
           </div>
-          <p className="text-xs text-dust">The shape is schematic and deflection is exaggerated. Read numerical sag together with any model-validity warning. The supported plate has its greatest bending moment at midspan; a cantilever has its greatest at the root.</p>
+          <p className="text-sm leading-relaxed text-dust">
+            {plate
+              ? mission.artifactType === "payload"
+                ? "Look for the greatest sag midway between the rails. "
+                : "The fin bends most at its free tip. "
+              : "Drag to rotate the model. Use Cutaway to see inside. "}
+            The display magnifies bending and caps large movements. Use the sag value in Constraints and check any model warnings.
+          </p>
           <Hud evaluation={evaluation} missionId={mission.id} why={why} setWhy={setWhy} />
           {concept ? (
             <aside className="rounded-lg border border-line-forge bg-panel p-4">
               <p className="font-forge text-xl">{concepts[concept]?.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-dust">{concepts[concept]?.body}</p>
-              <ConceptFilm id={concept} />
+              <ConceptFilm key={concept} id={concept} />
               {nudge ? <p className="mt-3 text-sm">{nudge}</p> : null}
               <button
                 type="button"
@@ -317,7 +351,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
                   : `${hot.mode.replaceAll("_", " ")} at ${hot.location}. ${["strength_limit_exceeded", "strength_margin_shortfall"].includes(hot.mode) ? `Stress / supplied limit: ${num(hot.utilization, 2)}.` : ""}`}
             </p>
           ) : (
-            <p className="text-sm text-dust">No named failure on the current numbers.</p>
+            <p className="text-sm text-dust">Check the current design against each limit in Constraints.</p>
           )}
           <PhaseBody
             missionId={mission.id}
@@ -325,17 +359,20 @@ export function MissionBench({ missionId }: { missionId: string }) {
             workerNote={workerNote}
             setWorkerNote={setWorkerNote}
           />
-          <button
-            type="button"
-            disabled={!ready || run.phase === "review"}
-            onClick={() => {
-              playClick();
-              useForge.getState().advance(missionId);
-            }}
-            className="min-h-11 rounded-lg bg-brass px-4 text-sm font-medium text-brass-ink hover:brightness-110 transition-all disabled:opacity-40"
-          >
-            {run.phase === "brief" ? "Accept brief" : run.phase === "review" ? "Sealed above" : "Continue"}
-          </button>
+          {(run.phase !== "review" || run.sealed) && (
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => {
+                playClick();
+                if (run.phase === "review") useForge.getState().go(missionId, "design");
+                else useForge.getState().advance(missionId);
+              }}
+              className="min-h-11 rounded-lg bg-brass px-4 text-sm font-medium text-brass-ink hover:brightness-110 transition-all disabled:opacity-40"
+            >
+              {run.phase === "brief" ? "Accept brief" : run.phase === "review" ? "Start another design" : "Continue"}
+            </button>
+          )}
         </section>
         <aside className="order-3 space-y-4">
           <Inspector missionId={mission.id} />
@@ -440,7 +477,7 @@ function chipState(id: string, ev: Evaluation) {
 }
 
 function explain(id: string, ev: Evaluation) {
-  if (id === "mass") return `Mass is density times volume of every part. ${ev.mass_g.toFixed(1)} g. Classroom densities, not a weigh-in.`;
+  if (id === "mass") return `Multiply each part’s volume by its density, then add the results. The estimated total is ${ev.mass_g.toFixed(1)} g.`;
   if (id === "cost") return "The primary-part quote adds material, machine time, setup and tooling divided by quantity, labor, and finishing. Scrap multiplies material only. Other parts, assembly and real supplier qualification are not included.";
   if (id === "sf") return `Safety factor is allowable divided by the stress in the model. The smallest one is ${ev.minSafetyFactor.toFixed(2)}.`;
   if (id === "dfm") return "Design for manufacture (DFM) is a classroom rule score, not fabrication approval. A passing rule earns full credit, a failed warning earns half, and a failed blocking rule earns zero.";
@@ -450,8 +487,9 @@ function explain(id: string, ev: Evaluation) {
 
 function stabilityDescription(sm: number) {
   if (sm < 0) return "The CG is behind the neutral point. Static margin is negative and the glider is statically unstable.";
-  if (sm < 0.05) return "The CG is only slightly ahead of the neutral point. Restoring margin is weak; move the CG forward to reach the target band.";
-  if (sm > 0.25) return "The nose is heavy. The CG sits too far ahead of the neutral point; move it aft to reduce the margin.";
+  if (sm === 0) return "The CG is at the neutral point. Move it forward for a positive static margin.";
+  if (sm < 0.05) return "The CG is just ahead of the neutral point. Move it forward to reach the target range.";
+  if (sm > 0.25) return "The CG sits too far ahead of the neutral point. Move it toward the tail to reduce the margin.";
   return "The CG is ahead of the neutral point within the target static-margin band.";
 }
 
@@ -498,10 +536,21 @@ function PhaseBody({
     );
   }
   if (run.phase === "design") {
-    return <div className="space-y-4 text-sm leading-relaxed"><p>Change a dimension. Mass, sag, and stress come from the same model as the checks. A marked number is outside the brief.</p>{missionId === "glider" ? <><p>{stabilityDescription(evaluation.aero?.sm ?? 0)}</p><p>Predict which number will move before changing a slider, then compare. Moving the CG aft reduces static margin; changing tail size or fuselage length also moves the neutral point.</p><GliderCalculations /></> : null}</div>;
+    return (
+      <div className="space-y-4 text-sm leading-relaxed">
+        <p>Change one dimension at a time. Watch the mass, sag and stress readings. A highlighted value falls outside the limits in the brief.</p>
+        {missionId === "glider" && (
+          <>
+            <p>{stabilityDescription(evaluation.aero?.sm ?? 0)}</p>
+            <p>Predict which number will move before changing a slider, then compare. Moving the center of gravity toward the tail reduces the static margin. Changing the tail size or fuselage length also moves the neutral point.</p>
+            <GliderCalculations />
+          </>
+        )}
+      </div>
+    );
   }
   if (run.phase === "materials") {
-    return <p className="text-sm leading-relaxed">Choose a material compatible with a process in this classroom shop. Read the teaching-input note beneath its name; an overview reference is not a grade-specific data certificate. The manufacturing step flags incompatible choices.</p>;
+    return <p className="text-sm leading-relaxed">Pick a material and a process the shop can use with it. The note below each material explains which properties the model assumes. For a real part, check the supplier’s data for the exact grade. The Make step flags incompatible choices.</p>;
   }
   if (run.phase === "simulate") {
     const kinds = mission.requiredAnalyses.filter((k) => k !== "dfm" && k !== "cost") as AnalysisKind[];
@@ -629,7 +678,7 @@ function PhaseBody({
           Run the virtual test
         </button>
         {run.dfmOverride ? <p>You recorded a manufacturing override. This test does not erase it.</p> : null}
-        {run.testDone && evaluation.aero ? <GlidePlay points={evaluation.aero.points} /> : null}
+        {run.testDone && evaluation.aero ? <GlidePlay key={evaluation.inputHash} points={evaluation.aero.points} /> : null}
         {run.testDone && <ResultSummary evaluation={evaluation} limits={mission.constraints} />}
         <VirtualTestLimit glider={mission.artifactType === "glider"} />
       </div>
@@ -642,23 +691,35 @@ function PhaseBody({
         <p key={prompt}>{prompt}</p>
       ))}
       <textarea
+        aria-label="Design reflection"
+        readOnly={run.sealed}
         value={run.reflection}
         onChange={(e) => useForge.getState().patch(missionId, { reflection: e.target.value })}
         className="min-h-32 w-full rounded-lg border border-line-forge bg-panel p-3 text-bone"
-        placeholder="What you changed, what it cost you, and what the model is pretending."
+        placeholder="What did you change? Explain the tradeoff and one assumption you’d test."
       />
-      <button
-        type="button"
-        className="min-h-11 rounded-lg bg-brass px-4 text-brass-ink disabled:opacity-40"
-        disabled={run.reflection.trim().length < 30 || run.sealed}
-        onClick={() => {
-          const met = requiredChecksPass(evaluation);
-          useForge.getState().submit(missionId, met);
-        }}
-      >
-        Seal this iteration
-      </button>
-      {pct !== null ? <p>Rubric {pct.toFixed(0)}%. {run.sealedCount} sealed. Complete three distinct sealed iterations and achieve a best reflection score of at least 70% to unlock modules that depend on this one.</p> : null}
+      {!run.sealed && (
+        <>
+          <p className="text-dust">Write at least 30 characters. Sealing saves this version and locks your reflection.</p>
+          <button
+            type="button"
+            className="min-h-11 rounded-lg bg-brass px-4 text-brass-ink disabled:opacity-40"
+            disabled={run.reflection.trim().length < 30}
+            onClick={() => {
+              const met = requiredChecksPass(evaluation);
+              useForge.getState().submit(missionId, met);
+            }}
+          >
+            Seal this iteration
+          </button>
+        </>
+      )}
+      {pct !== null && (
+        <p>
+          Reflection score {pct.toFixed(0)}%. You’ve sealed {run.sealedCount} {run.sealedCount === 1 ? "design" : "designs"}.
+          {" "}For missions with a prerequisite, you’ll need three sealed designs and a best reflection score of at least 70% in the earlier mission.
+        </p>
+      )}
       {run.rubric?.map((item) => (
         <p key={item.rubricItemId} className="text-dust">
           {item.rubricItemId}: {item.score}/2. {item.feedback}

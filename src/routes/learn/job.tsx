@@ -8,7 +8,7 @@ import { isPassed } from "@/course/types";
 
 export const Route = createFileRoute("/learn/job")({
   component: JobPage,
-  head: () => ({ meta: [{ title: "The shelf · Axiom" }] }),
+  head: () => ({ meta: [{ title: "The shelf · Forge & Flight" }] }),
 });
 
 function JobPage() {

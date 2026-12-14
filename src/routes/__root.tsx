@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content: "Carry one part from a brief through materials, a check, a process, and a test.",
+        content: "Explore engineering with worked examples, interactive lessons and virtual design tests.",
       },
       { name: "theme-color", content: "#121410" },
     ],

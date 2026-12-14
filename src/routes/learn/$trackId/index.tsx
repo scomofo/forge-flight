@@ -8,7 +8,7 @@ export const Route = createFileRoute("/learn/$trackId/")({
   component: TrackPage,
   head: ({ params }) => {
     const track = getTrack(params.trackId);
-    return { meta: [{ title: track ? `${track.course} · Axiom` : "Axiom" }] };
+    return { meta: [{ title: track ? `${track.course} · Forge & Flight` : "Forge & Flight" }] };
   },
 });
 
@@ -23,9 +23,9 @@ function TrackPage() {
       <div className="min-h-screen bg-bg">
         <SiteHeader />
         <main className="mx-auto max-w-3xl px-5 py-16">
-          <h1 className="font-serif text-4xl">That track isn’t on the bench.</h1>
-          <Link to="/" className="mt-6 inline-flex min-h-11 items-center text-accent">
-            Back to Axiom
+          <h1 className="font-serif text-4xl">Course not found</h1>
+          <Link to="/learn" className="mt-6 inline-flex min-h-11 items-center text-accent">
+            Browse all courses
           </Link>
         </main>
       </div>
@@ -52,10 +52,10 @@ function TrackPage() {
             to="/learn/diagnostic"
             className="mt-6 block rounded-lg border border-line bg-surface px-4 py-4 sm:px-5"
           >
-            <p className="text-sm font-medium text-accent">Start here: the placement diagnostic</p>
+            <p className="text-sm font-medium text-accent">Find out which math lessons to review</p>
             <p className="mt-1 max-w-prose leading-relaxed text-ink">
-              45 minutes, open-resource, 24 questions across six topics. It assigns only the modules
-              you need — test out of the rest. It never assigns a pass/fail label.
+              The optional diagnostic has 24 questions and takes about 45 minutes. Use your notes.
+              Score 4 out of 4 on a topic and you can skip that review.
             </p>
           </Link>
         ) : null}

@@ -44,8 +44,13 @@ they change as content is added.
   201, 301 and 401 level: shorter applied extensions (torque, inertia,
   spin, and onward) for topics you want to take further.
 
-Lesson support material:
+Lesson support material
 
+- **Practice** — 163 of 166 lessons include an ungraded exercise with
+  worked reasoning in Try. The three closed-book reviews have their own
+  correction workflow. `src/course/lesson-practice.ts` combines 107 exercises
+  from the enrichment pass with seven introductory exercises and 49
+  applied exercises in `src/course/ladder-practice.ts`.
 - **Enrichment** — the September 30, 2026 enrichment pass added 228 visible
   additions, 150 contextual explanations and 107 ungraded practice
   exercises across 110 lessons, placed beside the related reading or in
@@ -59,7 +64,8 @@ Lesson support material:
   (stall, yield, creep, quench, resonance, gears, pitch, buckle), and a
   pack of twelve equation-driven animations in `public/learn-media/`
   (GIF, MP4 and PNG still for each), built by the Python pipeline in
-  `tools/lesson-animations/`.
+  `tools/lesson-animations/`. The animations appear beside the relevant
+  reading. Each opens on a still and plays on request.
 - **Achievements, analytics and a capstone** — a self-assessed written
   capstone package: sections have to contain real text before they earn a
   self-score, and completion comes from the saved package, never from a
@@ -76,7 +82,7 @@ classroom limits:
 
 | Mission | Parts | Notes |
 | --- | --- | --- |
-| Balsa glider | Wing, fuselage, tail | Opens the Hangar. The drone arm opens after three sealed glider iterations scoring 70 or better |
+| Balsa glider | Wing, fuselage, tail | Opens the Hangar. The drone arm opens after three sealed glider iterations with a best score of at least 70 |
 | Drone arm | Arm | Bending tip load (thrust) and axial load (landing) |
 | Water rocket | Fin | Gust load only — launch pressure and thrust are not simulated, and the brief says so |
 | RC half-spar | Spar | Full stated span is used for standalone parts (see the audit note below) |
@@ -169,12 +175,19 @@ public/clips/, public/learn-media/   # lesson video and animation assets
 
 ## Checks
 
-`npm test` runs the Node suites under `scripts/` plus the TypeScript tests:
-one test file per course week (physics W1–W10, materials W11–W20,
-engineering W21–W30), the math runway, figures coverage, capstone package,
-scientific consistency, lesson givens, density, trig and pendulum clarity,
-graph reasoning, materials rendering and walkthroughs, the Hangar model and
-the forge simulation's golden and hangar-audit tests.
+`npm test` runs the Node suites under `scripts/` and the TypeScript tests
+listed in `package.json`. The curriculum audit workflow also discovers
+the full set of course and Hangar tests under `src/course/` and
+`src/forge/`.
+
+With the app running locally and Playwright Chromium installed, run these
+checks for the media players and the three closed-book reviews. Set
+`ACCEPTANCE_URL` if the app uses a different loopback port from 8092.
+
+```sh
+node --experimental-strip-types scripts/browser-lesson-media.mjs
+node --experimental-strip-types scripts/browser-mastery-corrections.mjs
+```
 
 Five GitHub Actions workflows run browser-level regressions against the
 built app:

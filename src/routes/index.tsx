@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Lock, Rocket, Award } from "lucide-react";
-import { missions } from "@/forge/content/catalog";
+import { ArrowRight, Lock } from "lucide-react";
+import { missions, missionById, type Mission } from "@/forge/content/catalog";
 import { unlocked, useForge } from "@/forge/store";
 import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
-import { SkillRadar } from "@/components/analytics";
+import { CourseProgress } from "@/components/analytics";
 import { BadgesShelf, AchievementToast } from "@/components/achievements";
+import { GliderDrawing } from "@/components/forge/glider-drawing";
 import { playClick } from "@/lib/audio";
 
 export const Route = createFileRoute("/")({
@@ -15,11 +16,20 @@ export const Route = createFileRoute("/")({
       { title: "Forge & Flight" },
       {
         name: "description",
-        content: "Carry one part from the brief through materials, a check, a process, and a test. Then change it.",
+        content:
+          "Design a glider, test it in a simulation and explore the math, physics and materials behind each decision.",
       },
     ],
   }),
 });
+
+const challenges: Record<Mission["artifactType"], string> = {
+  glider: "Move the center of gravity to bring the glider into balance.",
+  drone_arm: "Choose a tube stiff enough to support the motor.",
+  water_rocket: "Check how far a fin bends in a gust.",
+  rc_aircraft: "Size a wing spar without exceeding the mass limit.",
+  payload: "Keep a loaded plate from sagging between its rails.",
+};
 
 function Bay() {
   const runs = useForge((s) => s.runs);
@@ -36,80 +46,97 @@ function Bay() {
   return (
     <div className="forge min-h-dvh bg-hangar text-bone">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-5 py-8">
-        <header className="border-b border-line-forge/80 pb-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="font-forge text-xs uppercase tracking-widest text-brass">Aviation Laboratory & Workbench</p>
-              <h1 className="font-forge mt-1 text-4xl sm:text-5xl tracking-tight text-bone">Forge & Flight</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-dust">
-                Design and virtual flight testing environment. Shape artifacts, evaluate material properties, simulate structural & aerodynamic loads, pick shop processes, and run real-time virtual flight tests.
-              </p>
-            </div>
+      <main className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
+        <header className="grid items-center gap-5 border-b border-line-forge py-7 sm:grid-cols-2 sm:py-10">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-brass">The Hangar</p>
+            <h1 className="mt-2 text-4xl font-medium tracking-tight sm:text-5xl">
+              Forge &amp; Flight
+            </h1>
+            <p className="mt-4 max-w-md leading-relaxed text-bone/80">
+              Start with a balsa glider. Change one thing, predict the effect, then run a virtual
+              test. Can you keep the glider light and stable at the same time?
+            </p>
             <Link
               to="/learn"
               onClick={playClick}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-brass/40 bg-panel px-4 text-sm font-forge text-brass hover:bg-brass hover:text-brass-ink transition-all shadow-sm"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brass hover:underline"
             >
-              <Award className="size-4" />
-              <span>Full Curriculum</span>
+              Explore the courses <ArrowRight className="size-4" />
             </Link>
+          </div>
+          <div className="mx-auto w-full max-w-[31rem]">
+            <GliderDrawing />
           </div>
         </header>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_20rem]">
-          <div className="space-y-8">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_19rem]">
+          <div className="min-w-0 space-y-8">
             <section>
-              <h2 className="font-forge text-xl text-bone mb-4 flex items-center gap-2">
-                <Rocket className="size-5 text-brass" />
-                <span>Active Mission Hangar Bays</span>
-              </h2>
-              <ul className="space-y-4">
-                {missions.map((mission) => {
-                  const open = ready && unlocked(runs, mission);
-                  const run = runs[mission.id];
+              <h2 className="mb-4 text-2xl font-medium">Design missions</h2>
+              <ul className="space-y-3">
+                {missions.map((mission, i) => {
+                  const open = (!mission.unlockAfter.length || ready) && unlocked(runs, mission);
+                  const run = ready && runs[mission.id];
+                  const prerequisites = mission.unlockAfter
+                    .map((id) => missionById(id)?.title ?? id)
+                    .join(" and ");
                   return (
-                    <li key={mission.id} className="rounded-xl border border-line-forge bg-panel p-5 shadow-lg transition-all hover:border-brass/30">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <h3 className="font-forge text-2xl text-bone">{mission.title}</h3>
-                          <p className="mt-1 text-sm text-dust">
-                            {mission.locked
-                              ? "Not on the floor yet."
-                              : open
-                                ? run
-                                  ? `Iteration ${run.iteration}${run.sealedCount ? ` · ${run.sealedCount} sealed` : ""}`
-                                  : "Open"
-                                : "Opens after three sealed glider iterations at 70 or better."}
-                          </p>
+                    <li
+                      key={mission.id}
+                      className="rounded-xl border border-line-forge bg-panel p-4 sm:p-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-baseline gap-3">
+                          <span className="font-mono text-xs text-brass">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <h3 className="text-lg sm:text-xl">{mission.title}</h3>
                         </div>
                         {open ? (
                           <Link
                             to="/mission/$missionId"
                             params={{ missionId: mission.id }}
                             onClick={playClick}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brass px-5 text-sm font-medium text-brass-ink hover:brightness-110 transition-all shadow-md"
+                            aria-label={`Open bench for ${mission.title}`}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brass px-4 text-sm font-medium text-brass-ink hover:brightness-110"
                           >
-                            <span>Open Bench</span>
+                            Open bench <ArrowRight className="size-4" />
                           </Link>
                         ) : (
-                          <span className="inline-flex min-h-11 items-center gap-2 text-sm text-dust bg-panel-2 px-3 rounded-lg border border-line-forge/40">
-                            <Lock className="size-4" aria-hidden />
-                            Locked
+                          <span className="inline-flex items-center gap-2 text-sm text-dust">
+                            <Lock className="size-4" aria-hidden /> Locked
                           </span>
                         )}
                       </div>
+                      <p className="mt-2 text-sm leading-relaxed text-bone/85">
+                        {challenges[mission.artifactType]}
+                      </p>
+                      {open ? (
+                        run && (
+                          <p className="mt-1 text-xs text-dust">
+                            Iteration {run.iteration}
+                            {run.sealedCount
+                              ? ` · ${run.sealedCount} sealed · Best reflection ${Math.round(run.bestRubric)}%`
+                              : ""}
+                          </p>
+                        )
+                      ) : (
+                        <p className="mt-1 text-xs leading-relaxed text-dust">
+                          {mission.locked
+                            ? "Coming soon"
+                            : `Unlock after ${prerequisites} · 3 sealed designs, best reflection score of at least 70%`}
+                        </p>
+                      )}
                     </li>
                   );
                 })}
               </ul>
             </section>
-
             <BadgesShelf />
           </div>
-
-          <aside className="space-y-6">
-            <SkillRadar />
+          <aside>
+            <CourseProgress />
           </aside>
         </div>
       </main>
