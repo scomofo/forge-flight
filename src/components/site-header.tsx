@@ -1,84 +1,50 @@
 import { Link } from "@tanstack/react-router";
-import { Volume2, VolumeX, Award, Rocket, BookOpen } from "lucide-react";
+import { Award, Origami, Volume2, VolumeX } from "lucide-react";
 import { lessons } from "@/course/catalog";
-import { JOB_KEY } from "@/course/job";
 import { useProgress } from "@/course/progress";
-import { isPassed, lessonComplete, lessonKey } from "@/course/types";
+import { lessonComplete, lessonKey } from "@/course/types";
 import { useAudioStore, playClick } from "@/lib/audio";
-import { useAchievements } from "@/course/achievements";
-
-const intro = new Set(["physics", "materials", "engineering"]);
+import { useEarnedBadges } from "@/course/use-earned-badges";
 
 export function SiteHeader() {
   const completed = useProgress((s) => s.completed);
   const capstonePass = useProgress((s) => s.capstonePass);
-  const hydrated = useProgress((s) => s.hydrated);
-  const core = lessons.filter((lesson) => intro.has(lesson.track));
-  const making = lessons.filter((lesson) => lesson.track === "manufacturing");
-  const upper = lessons.filter((lesson) => lesson.track !== "manufacturing" && !intro.has(lesson.track));
-  const coreDone = core.filter((lesson) => lessonComplete(lesson, completed[lessonKey(lesson.track, lesson.id)], capstonePass)).length;
-  const makingDone = making.filter((lesson) => lessonComplete(lesson, completed[lessonKey(lesson.track, lesson.id)], capstonePass)).length;
-  const upperDone = upper.filter((lesson) => lessonComplete(lesson, completed[lessonKey(lesson.track, lesson.id)], capstonePass)).length;
-  const jobPassed = isPassed(completed[JOB_KEY]);
-  const label = !hydrated
-    ? "—"
-    : coreDone === 0 && makingDone === 0 && upperDone === 0 && !jobPassed
-      ? `${core.length} lessons`
-      : jobPassed && coreDone === core.length && makingDone === making.length && upperDone === upper.length
-        ? "All passed"
-        : jobPassed && coreDone === core.length
-          ? `Shelf specified · ${makingDone} of ${making.length} making · ${upperDone} of ${upper.length} upper`
-          : `${coreDone} of ${core.length}${makingDone ? ` · ${makingDone} making` : ""}${upperDone ? ` · ${upperDone} upper` : ""}${jobPassed ? " · shelf passed" : ""}`;
-
+  const done = lessons.filter((l) => lessonComplete(l, completed[lessonKey(l.track, l.id)], capstonePass)).length;
   const audioEnabled = useAudioStore((s) => s.enabled);
   const toggleSound = useAudioStore((s) => s.toggleSound);
-  const unlockedBadges = useAchievements((s) => s.unlockedBadges);
+  const unlockedBadges = useEarnedBadges();
+  const linkStyle = "flex min-h-11 items-center border-b-2 border-transparent px-1 text-dust hover:text-bone aria-[current=page]:border-brass aria-[current=page]:text-bone";
 
   return (
-    <header className="border-b border-line bg-panel/80 backdrop-blur-md sticky top-0 z-30">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2 font-serif text-xl text-ink hover:opacity-80 transition-opacity">
-            <span className="inline-block size-2.5 rounded-sm bg-accent" aria-hidden />
-            Forge & Flight · Axiom
-          </Link>
-          <nav className="hidden sm:flex items-center gap-3 text-xs font-medium">
-            <Link
-              to="/"
-              className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted hover:text-ink hover:bg-panel-2 transition-all"
-            >
-              <Rocket className="size-3.5" />
-              <span>Hangar Bay</span>
-            </Link>
-            <Link
-              to="/learn"
-              className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted hover:text-ink hover:bg-panel-2 transition-all"
-            >
-              <BookOpen className="size-3.5" />
-              <span>Course Catalog</span>
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <p className="hidden md:block text-xs tabular-nums text-muted">
-            {label}
-          </p>
-          <div className="flex items-center gap-1.5 rounded-full bg-brass/10 px-2.5 py-1 text-xs text-brass font-mono border border-brass/20">
-            <Award className="size-3.5" />
-            <span>{unlockedBadges.length}</span>
-          </div>
+    <header className="border-b border-line-forge bg-panel text-bone">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 px-4 sm:px-8">
+        <Link to="/" className="flex min-h-14 items-center gap-2 font-forge text-sm font-semibold sm:text-lg">
+          <Origami className="size-5 text-brass" aria-hidden />
+          Forge &amp; Flight
+        </Link>
+        <nav aria-label="Main" className="flex items-center gap-2 text-sm font-medium sm:mr-auto sm:gap-5 sm:pl-6">
+          <Link to="/" activeOptions={{ exact: true }} className={linkStyle}>Hangar</Link>
+          <Link to="/learn" className={linkStyle}>Courses</Link>
+        </nav>
+        <div className="flex items-center gap-4">
+          <span className="hidden text-xs tabular-nums text-dust md:block">
+            {done ? `${done} of ${lessons.length} lessons complete` : `${lessons.length} lessons`}
+          </span>
+          <span className="hidden items-center gap-1.5 text-sm text-brass sm:flex">
+            <Award className="size-4" aria-hidden />
+            {unlockedBadges.length}<span className="sr-only"> badges earned</span>
+          </span>
           <button
             type="button"
             onClick={() => {
               toggleSound();
               playClick();
             }}
-            className="flex size-8 items-center justify-center rounded-md border border-line text-muted hover:text-ink hover:bg-panel-2 transition-all"
+            className="flex size-11 items-center justify-center rounded-lg text-bone hover:bg-panel-2"
             aria-label={audioEnabled ? "Mute audio" : "Unmute audio"}
-            title={audioEnabled ? "Sound enabled" : "Sound muted"}
+            title={audioEnabled ? "Mute audio" : "Unmute audio"}
           >
-            {audioEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4 text-alarm" />}
+            {audioEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
           </button>
         </div>
       </div>

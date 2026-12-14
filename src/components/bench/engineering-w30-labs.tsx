@@ -1,3 +1,4 @@
+import { MasteryCorrection, type MasteryCorrections } from "./mastery-correction";
 import { useEffect, useState } from "react";
 import { BenchShell, fmt, Readouts, WellButton } from "./ui";
 import {
@@ -378,10 +379,9 @@ const CAP_TOPIC_LABEL: Record<CapMasteryItem["topic"], string> = {
   mixed: "cross-cutting",
 };
 
-type ReviewState = {
+type ReviewState = MasteryCorrections & {
   phase: "intro" | "running" | "results";
   answers: (number | null)[];
-  corrections: Record<string, string>;
 };
 
 function loadReview(): ReviewState {
@@ -425,8 +425,8 @@ export function CapReviewBench() {
 
   return (
     <BenchShell
-      prompt="Sit the final check: twelve questions, one sitting, closed book — four full-cycle, four integration, four cross-cutting. || 70% clears the score gate; then file a correction for every missed full-cycle item. The course closes on score plus repairs."
-      note="Closed book means derive, don't recall. Your answers, score, and filed corrections persist in this browser; the gate state is always visible."
+      prompt="Answer all twelve questions in one sitting without notes. There are four questions in each area, covering the full design cycle, integration and cross-cutting topics. || Aim for at least 9 correct answers. File a written correction for each full-cycle question you miss."
+      note="Your answers, drafts and filed corrections stay in this browser. The bench checks whether you filed a correction. Review your reasoning against the explanation."
       controls={
         state.phase === "intro" ? (
           <div className="sm:col-span-2">
@@ -459,13 +459,12 @@ export function CapReviewBench() {
       {state.phase === "intro" && (
         <div className="text-sm leading-relaxed text-well-dim">
           <p>
-            Twelve items, one sitting, no references. The bank is weighted on purpose: running the full
-            cycle and chaining the weeks&apos; tools are the load-bearing skills of Engineering 101.
+            For each design decision, connect the requirement to the model, test result and revision.
           </p>
           <Readouts
             items={[
               { label: "Questions", value: "12" },
-              { label: "Gate", value: `≥ ${CAP_MASTERY_GATE_PCT}% (9 of 12)` },
+              { label: "Pass mark", value: `≥ ${CAP_MASTERY_GATE_PCT}% (9 of 12)` },
               { label: "Corrections", value: "every missed full-cycle item" },
             ]}
           />
@@ -498,7 +497,7 @@ export function CapReviewBench() {
             })}
           </div>
           {qIndex === CAP_MASTERY_BANK.length - 1 && !state.answers.every((a) => a !== null) && (
-            <p className="mt-2 text-sm text-well-dim">Answer all twelve to score — unanswered items count as missed.</p>
+            <p className="mt-2 text-sm text-well-dim">Use Previous to fill in any missing answers before you score the check.</p>
           )}
         </div>
       )}
@@ -507,42 +506,17 @@ export function CapReviewBench() {
           <Readouts
             items={[
               { label: "Score", value: `${correct} / ${CAP_MASTERY_BANK.length} (${fmt(pct, 1)}%)` },
-              { label: "Score gate", value: passed ? "cleared ≥ 70%" : "below 70% — retake" },
+              { label: "Score target", value: passed ? "Met" : "Below 70%" },
               { label: "Corrections filed", value: `${filedCount} / ${required.length}` },
             ]}
           />
-          {gateOpen ? (
-            <p className="mt-3 rounded-lg bg-well-fg px-3 py-2 text-sm text-well">
-              Gate open. Score clears 70% and every missed full-cycle item has a filed correction — the
-              course is complete. Requirement, model, test, mismatch, justified revision: yours, from
-              memory.
-            </p>
-          ) : (
-            <div className="mt-3">
-              <p className="text-sm text-well-dim">
-                {!passed
-                  ? "The score gate is closed — retake the check."
-                  : "The score gate is clear. Now file the corrections: for each missed full-cycle item, write the right reasoning, where yours left the cycle, and the sentence you carry forward."}
-              </p>
-              <div className="mt-3 grid gap-3">
-                {required.map((m) => (
-                  <div key={m.id} className="rounded-lg ring-1 ring-white/15 p-3">
-                    <p className="text-sm text-well-fg">{m.prompt}</p>
-                    <p className="mt-1 text-xs text-well-dim">Correct: {m.options[m.answer]} — {m.why}</p>
-                    <textarea
-                      className={inputCls + " mt-2 min-h-20"}
-                      placeholder="The right reasoning was… Mine left the cycle at… The sentence I carry forward is…"
-                      value={state.corrections[m.id] ?? ""}
-                      onChange={(e) =>
-                        setState((s) => ({ ...s, corrections: { ...s.corrections, [m.id]: e.target.value } }))
-                      }
-                      aria-label={`Correction for ${m.id}`}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <p className="mt-3 text-sm text-well-fg" role="status">
+            {gateOpen
+              ? "Mastery check complete. You met the score target and filed all required corrections."
+              : passed
+                ? "You met the score target. File the remaining corrections below to finish this check."
+                : "Review the feedback and file any required corrections, then retake the check."}
+          </p>
           <div className="mt-4">
             <p className="text-sm font-medium text-well-fg">Review each item</p>
             <div className="mt-2 grid gap-2">
@@ -557,6 +531,9 @@ export function CapReviewBench() {
                     {state.answers[i] === m.answer ? " ✓" : ` ✗ (correct: ${m.options[m.answer]})`}
                   </p>
                   <p className="mt-1 text-xs text-well-dim">{m.why}</p>
+                  {required.includes(m) && (
+                    <MasteryCorrection item={m} state={state} setState={setState} />
+                  )}
                 </div>
               ))}
             </div>

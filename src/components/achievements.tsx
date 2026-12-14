@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BADGES, useAchievements } from "@/course/achievements";
+import { useEarnedBadges } from "@/course/use-earned-badges";
 import { Award, Cpu, Feather, Layers, PlaneTakeoff, Trophy, Wind, X } from "lucide-react";
 
 const ICON_MAP: Record<string, typeof Award> = {
@@ -42,7 +43,7 @@ export function AchievementToast() {
         <IconComponent className="size-6" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-forge text-xs uppercase tracking-wider text-brass">Achievement Unlocked!</p>
+        <p className="font-forge text-xs uppercase tracking-wider text-brass">Badge earned</p>
         <h4 className="font-forge text-base text-bone">{badge.title}</h4>
         <p className="line-clamp-2 text-xs text-dust">{badge.description}</p>
       </div>
@@ -59,20 +60,19 @@ export function AchievementToast() {
 }
 
 export function BadgesShelf() {
-  const unlockedBadges = useAchievements((s) => s.unlockedBadges);
+  const unlockedBadges = useEarnedBadges();
 
   return (
     <section className="rounded-xl border border-line-forge bg-panel p-5 shadow-lg">
       <div className="flex items-center justify-between border-b border-line-forge/60 pb-3">
         <div>
-          <p className="font-forge text-xs tracking-wider uppercase text-brass">Recognition & Badges</p>
-          <h3 className="font-forge text-xl text-bone">Engineering Milestones</h3>
+          <h3 className="font-forge text-xl text-bone">Badges</h3>
         </div>
         <div className="rounded-full bg-brass/10 px-3 py-1 font-mono text-xs text-brass border border-brass/30">
-          {unlockedBadges.length} / {BADGES.length} Unlocked
+          {unlockedBadges.length} of {BADGES.length} earned
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {BADGES.map((badge) => {
           const isUnlocked = unlockedBadges.includes(badge.id);
           const IconComponent = ICON_MAP[badge.iconName] || Award;
@@ -82,12 +82,14 @@ export function BadgesShelf() {
               className={`flex items-start gap-3 rounded-lg border p-3 transition-all ${
                 isUnlocked
                   ? "border-brass/40 bg-brass/5 text-bone shadow-sm"
-                  : "border-line-forge/50 bg-panel/40 text-dust/60 opacity-60"
+                  : "border-line-forge bg-panel text-dust"
               }`}
             >
               <div
                 className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${
-                  isUnlocked ? "bg-brass text-brass-ink shadow-md" : "bg-panel-2 text-dust/40 border border-line-forge"
+                  isUnlocked
+                    ? "bg-brass text-brass-ink shadow-md"
+                    : "bg-panel-2 text-dust border border-line-forge"
                 }`}
               >
                 <IconComponent className="size-5" />

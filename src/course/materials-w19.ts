@@ -17,7 +17,7 @@ export const materialsW19Lessons: Lesson[] = [
     index: 25,
     title: "Screen, then rank",
     minutes: 35,
-    lede: "Screening a material set on hard constraints, ranking the survivors by the property index the job actually needs, and writing the trade study that names what you rejected and why.",
+    lede: "Build a shortlist, rank candidates using a property index and explain why each rejected option fell short.",
     opening: { mode: "prose", heading: "Start with the physical situation" },
     readFlow: [
       { kind: "example", heading: "Work one case" },
@@ -28,13 +28,13 @@ export const materialsW19Lessons: Lesson[] = [
     ],
     start:
       "Material comparisons become much clearer when you separate screening from ranking. || First remove every option that violates a hard requirement such as strength, mass, temperature, or cost. Then rank only the survivors. || The ranking metric has to come from the actual design objective. Different jobs lead to different material indices, so choosing the index is part of the engineering.",
-    use: "Whenever you choose a material before you know the answer. || List the non-negotiables first — strength floor, density ceiling, temperature, corrosion, cost — and delete every candidate that fails any one of them. Then derive the index from the objective and the constraint: write mass as a function of the free variable, eliminate the free variable with the constraint, and read off the material group. || Stop when two or three survivors remain and the ranking is close. Close rankings are decided by the columns the index ignored: cost, corrosion, embodied energy, fatigue. That decision, written down with the rejects named, is the trade study.",
+    use: "You need to choose among several materials for a part. || Check each candidate against the required limits for strength, mass, temperature, environment and cost. Rank the ones that meet all limits. || If two options rank closely, look at the factors the index leaves out. Record which one influenced your final decision.",
     example:
-      "A 1 m tie rod must hit a stiffness target; cost ceiling $10/kg; outdoor, uncoated. || M = E/ρ: steel 200/7.85 = 25.5, aluminum 69/2.7 = 25.6, carbon fiber 140/1.55 = 90.3. For fixed stiffness, mass scales as 1/M — steel and aluminum land within 1% of each other, carbon far ahead. || The cost screen kills carbon at $80/kg against a $10 ceiling. The corrosion screen kills bare steel outdoors. The shortlist is one name: 6061 aluminum. The raw index favored carbon, then aluminum just ahead of steel; the stated cost and corrosion screens leave aluminum — which is why you screen first.",
+      "A 1 m tie rod must meet an axial stiffness target outdoors without a coating. The material budget is $10/kg. || Compare specific stiffness, M = E/ρ. Steel gives 200/7.85 ≈ 25.5, aluminum gives 69/2.7 ≈ 25.6 and carbon fiber composite gives 140/1.55 ≈ 90.3 along the fibers. For the same axial stiffness and length, the two metal rods would weigh nearly the same. || The index favored carbon fiber, but its assumed price of $80/kg exceeds the budget. Bare steel fails the corrosion requirement for this example. That leaves 6061 aluminum.",
     ideas: [
       {
         heading: "Hard screens remove nonviable materials",
-        body: "A constraint is a pass/fail gate, not a suggestion. Relaxing one is a design decision with a named cost — a coating budget, a maintenance schedule, a heavier section — never a quiet fudge to keep a favorite candidate alive. The shortlist is only as honest as the screens behind it.",
+        body: "A candidate either meets a required limit or it falls short. If a coating would make bare steel viable, you need to check that the job permits coatings and account for the extra maintenance and cost.",
       },
       {
         heading: "Derive the ranking index from the design objective",
@@ -67,7 +67,7 @@ export const materialsW19Lessons: Lesson[] = [
           "Pick it anyway; the index is king",
         ],
         answer: 0,
-        why: "Screens are binary and they run first. Folding a failed constraint into the ranking is how a favorite candidate survives a process designed to kill it.",
+        why: "If the cost limit is mandatory, a high index cannot offset the extra cost. Revisit that option only if the budget changes.",
       },
       {
         prompt: "On a log E versus log ρ chart, materials with equal E/ρ lie on…",
@@ -94,7 +94,7 @@ export const materialsW19Lessons: Lesson[] = [
     index: 26,
     title: "Corrosion is a design load",
     minutes: 35,
-    lede: "Reading a corrosion failure from its morphology, naming the mechanism, and choosing the protection that actually interrupts it.",
+    lede: "Use the location and appearance of corrosion to identify a likely cause and choose protection.",
     opening: { mode: "steps", heading: "Build the idea", labels: ["Situation", "Model", "Takeaway"] },
     readFlow: [
       { kind: "idea", idea: 0, label: "Start here" },
@@ -107,7 +107,7 @@ export const materialsW19Lessons: Lesson[] = [
       "Corrosion requires an electrochemical path: anodic dissolution, a cathodic reaction, and an electrolyte connecting them. Geometry and environment can make that process highly localized. || A material that passes a static strength check can still fail if corrosion, sustained stress, and cracking interact. Stress-corrosion cracking is one example where environment becomes part of the load case. || Include corrosion exposure and joint geometry in the design assumptions rather than treating them as maintenance details added later.",
     use: "Whenever metal meets environment — which is every part that leaves the building. || Identify the cell: the anode (the metal that dissolves — the more negative one in the galvanic series), the electrolyte (seawater, road salt, condensate), and the amplifier (small anode area, a crevice starved of oxygen, sustained tensile stress). Match the morphology to the mechanism: pits, crevice attack at joints, branched cracks under stress. || Stop treating when you have broken the cell — drained the electrolyte, isolated the couple, or removed the tensile stress — and named the inspection that watches the spot you could not protect.",
     example:
-      "A steel bolt fastens an aluminum cleat on a boat. Salt spray is a given. || In the galvanic series for seawater, aluminum sits near −0.75 V and carbon steel near −0.60 V: aluminum is the anode by 0.15 V, and it will dissolve to protect the bolt. Here the area ratio helps: a small steel cathode on a large aluminum anode spreads the attack. Flip it (aluminum rivets in steel plate) and the rivets die fast. The crevice is the real threat: the bolt head forms one, and chloride pits aluminum's passive film where it cannot heal. || A stronger bolt would not help. Isolate the couple with a nylon washer and sleeve, or bed the joint in sealant so the electrolyte never arrives — or accept the maintenance and inspect the cleat every season. The cheapest fix is the one drawn before the parts exist.",
+      "A carbon steel bolt fastens an aluminum cleat on a boat. Salt spray reaches both parts. Which material is more likely to corrode where they touch? || Use representative seawater potentials of −0.75 V for aluminum and −0.60 V for steel. The aluminum is 0.15 V more negative and acts as the anode. A small steel bolt on a large cleat spreads that attack over a large area. Reversing the areas can concentrate damage on a small aluminum fastener. || Check for a crevice beneath the bolt head as well. An insulating washer and sleeve can separate the metals electrically, while a suitable seal can keep salt water out. Inspect both barriers for damage over time.",
     ideas: [
       {
         heading: "The galvanic series helps predict which metal becomes anodic",
@@ -149,7 +149,7 @@ export const materialsW19Lessons: Lesson[] = [
           "The cathode dissolves instead",
         ],
         answer: 0,
-        why: "The total galvanic current is set by the cathode area; forcing it through a small anode means extreme current density there. Small anode, large cathode is the geometry that kills fasteners.",
+        why: "A small anode connected to a large cathode can carry a high current per unit area. This concentrates metal loss in the smaller part.",
       },
       {
         prompt: "Branched cracks in a stainless bolt under tension in chloride service point to…",
@@ -160,7 +160,7 @@ export const materialsW19Lessons: Lesson[] = [
           "Pure mechanical overload",
         ],
         answer: 0,
-        why: "Tensile stress plus chloride plus a susceptible stainless is the textbook SCC triad, and branching cracks with little metal loss are its signature. Overload leaves dimples, not branches.",
+        why: "The combination of a susceptible alloy, tensile stress and chloride exposure makes stress-corrosion cracking a likely cause. The branched cracks support that diagnosis.",
       },
       {
         prompt: "The most reliable protection is the one that…",
@@ -181,7 +181,7 @@ export const materialsW19Lessons: Lesson[] = [
     index: 27,
     title: "Embodied impacts and repair",
     minutes: 35,
-    lede: "Putting embodied energy and CO₂ on the selection table next to stiffness and cost, and arguing repair against replace with numbers.",
+    lede: "Compare the energy and emissions of making, using and repairing a part over its service life.",
     opening: { mode: "prose", heading: "Get the rule on the table first" },
     readFlow: [
       { kind: "idea", idea: 0, label: "Rule" },

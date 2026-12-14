@@ -17,7 +17,7 @@ export const materialsW18Lessons: Lesson[] = [
     index: 22,
     title: "Four families, four property packs",
     minutes: 35,
-    lede: "Comparing metals, ceramics, polymers, and composites as property packs — not brand names — and which demand forces each choice, and what it costs.",
+    lede: "Compare stiffness, density and service temperature across metals, ceramics, polymers and composites.",
     opening: { mode: "prose", heading: "Start with the physical situation" },
     readFlow: [
       { kind: "example", heading: "Work one case" },
@@ -27,31 +27,31 @@ export const materialsW18Lessons: Lesson[] = [
       { kind: "move", heading: "When to use it" },
     ],
     start:
-      "Material families come with characteristic combinations of stiffness, density, temperature capability, and failure mode. || Metals, ceramics, polymers, and composites occupy different parts of that property space because their bonding and structure differ. Processing can move a material within its family's range, but it cannot erase the family's basic limits. || Start selection with the job's non-negotiable requirements. Those usually narrow the family before you ever choose a specific grade.",
-    use: "When a job names its demands — conduct, stay hot, take a hit, be light, be stiff in one direction. || Read each family's envelope at its best edge, and ask which demand kills which family. The survivor is your starting point, not your answer. || Stop when you can name the winner and its price in one sentence: the family, the demand that forced it, and the property you sacrificed. If every family fails a demand, the demand itself is what needs renegotiating.",
+      "Aluminum is about a third as dense as steel. Would an aluminum tie rod weigh a third as much if it had to stretch just as little under the same load? || Aluminum has a lower elastic modulus, so a rod of the same length needs a larger cross section to match the steel rod’s stiffness. The extra volume can offset the lower density. || A useful comparison for this job is specific stiffness, the elastic modulus divided by density. A different job, such as carrying current or resisting heat, calls for different evidence.",
+    use: "You need to narrow a long list of materials. || Write down the required performance and check the range of each property in a family. Keep families whose ranges could meet the requirements. || Check whether a single grade can meet all the requirements at once. The highest strength and lowest density in a family may belong to different materials.",
     example:
-      "The property table below supplies E (elastic modulus) in GPa and ρ (density) in g/cm³; each fraction is E divided by ρ. The CFRP value is along the fibers. These are selected teaching properties, not values derived from the tie-rod length. A tie rod must be stiff in tension, and mass is the budget. Candidates: steel, aluminum, carbon-fiber composite. || Specific stiffness E/ρ: steel 200/7.85 ≈ 25.5, aluminum 69/2.7 ≈ 25.6, CFRP along the fiber 140/1.55 ≈ 90 GPa per g/cm³. || The two metals tie — aluminum is not stiffer per mass than steel, which surprises everyone once — and the composite wins by 3.5×, but only along the fiber and only if the temperature stays below the matrix's ceiling.",
+      "Compare equal-length tie rods that must have the same axial stiffness. Use E (GPa) for elastic modulus and ρ (g/cm³) for density. The carbon-fiber reinforced polymer (CFRP) is loaded along the fibers. || Divide E by ρ. Steel gives 200/7.85 ≈ 25.5, aluminum gives 69/2.7 ≈ 25.6 and CFRP gives 140/1.55 ≈ 90 GPa per g/cm³. || The two metal rods would weigh almost the same. With a specific stiffness about 3.5 times as high, the composite rod could weigh about 28% as much in this simple comparison. Check joint strength and the service temperature before choosing a grade.",
     ideas: [
       {
         heading: "Bonding helps define each material family's property range",
-        body: "Metallic bonding gives mobile electrons and slip planes: conduction plus ductility, in one deal. Ionic and covalent networks give hardness and heat resistance with almost no plasticity: the kiln shelf and the shattered plate are the same physics. Long polymer chains, held to each other by weak secondary bonds, give lightness and stretch at the cost of an early softening temperature. Fiber plus matrix gives a designed direction — strength aimed where the load goes, weakness everywhere else.",
-        formula: "metal: ductile + conductive; ceramic: hard + hot + brittle; polymer: light + soft; composite: directional",
+        body: "Copper can be drawn into wire and conducts electricity well. Many ceramics withstand high temperatures but tolerate little stretching. Many polymers are light and easy to shape. In a composite, the direction of the fibers can matter as much as their composition.",
+        formula: "A family is a group of related materials. A grade identifies a particular composition or specification.",
       },
       {
         heading: "Improving one property usually affects others",
-        body: "Selection errors almost always come from shopping for one property. The stiffness you wanted arrives with the density you didn't; the temperature ceiling arrives with the brittleness. Read the envelope as a bundle — density, modulus, strength, service temperature, failure mode — and distrust any comparison that quotes a single number. A strength quoted without a temperature and a direction is a rumor, not a datum.",
-        formula: "specific stiffness E/ρ decides a mass-limited tie; a beam uses E^(1/2)/ρ; never E alone",
+        body: "The rod has axial stiffness EA/L, where A is cross-sectional area and L is length. To keep stiffness and length fixed, doubling E lets you halve A. Since mass is ρAL, choose a high E/ρ to reduce mass. If the rod must also resist yielding, check its strength separately.",
+        formula: "At fixed length and axial stiffness, mass is proportional to ρ/E.",
       },
       {
         heading: "Processing moves properties within a family",
-        body: "Quenching and tempering, cold work, drawing, sintering, layup schedule — processing moves a material around inside its family's envelope, sometimes by factors of two or three. It never moves the envelope itself. That is why the selection order matters: family first (the envelope), processing second (the point). Choosing a grade before the family is choosing a point on the wrong chart.",
-        formula: "selection: family → grade → processing; never the reverse",
+        body: "A heat treatment can change the yield strength of a steel without changing its density very much. Changing the orientation of composite layers can improve stiffness in one direction while reducing it in another. Compare values for the process you plan to use.",
+        formula: "Check the grade, processing history, test direction and temperature together.",
       },
     ],
     bench: "famcompare",
     prompt:
-      "Open the family explorer and put the four envelopes on one axis at a time. || Find the axis where the metals tie and the composite runs away — and the axis where the ceramic stands alone. || Write the one-sentence rule for when you would start with each family.",
-    note: "Envelopes use best-edge values: each family is shown at its most flattering. A family that still loses at its best edge has honestly lost.",
+      "Compare the four families on one axis at a time. || Find two families whose stiffness ranges overlap. Do their service temperature ranges overlap too? || Answer the three questions and name one other property you’d check before choosing a grade.",
+    note: "These ranges describe selected examples. For composites, the stiffness values apply along the fibers.",
     checks: [
       {
         prompt: "Why do aluminum and steel tie on specific stiffness?",
@@ -62,13 +62,13 @@ export const materialsW18Lessons: Lesson[] = [
           "Specific stiffness is not a real quantity",
         ],
         answer: 1,
-        why: "E/ρ ≈ 25 GPa per g/cm³ for both: 200/7.85 for steel, 69/2.7 for aluminum. So in tension, aluminum neither saves nor costs mass at equal stiffness; it wins only in bending, where thicker sections pay.",
+        why: "Steel gives 200/7.85 ≈ 25.5 and aluminum gives 69/2.7 ≈ 25.6. These rods have nearly identical mass at equal length and axial stiffness.",
       },
       {
         prompt: "A part must conduct electricity and be drawn into thin wire. The family is…",
         options: ["Ceramic", "Polymer", "Metal", "Composite"],
         answer: 2,
-        why: "Metallic bonding is the pack that contains both mobile electrons and slip systems. Ceramics crack instead of drawing; polymers insulate; composites are built for directional stiffness, not conduction.",
+        why: "Copper is a good example. It conducts electricity readily and can deform enough to be drawn into wire. Conductivity alone would tell you little about whether the wire can be drawn.",
       },
       {
         prompt: "Processing (heat treatment, layup, drawing) can…",
@@ -79,7 +79,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Remove the family's characteristic failure mode",
         ],
         answer: 1,
-        why: "Processing picks the point, not the pack: it can double a strength or aim stiffness in a direction, but steel stays dense and hot-limited, and a composite stays matrix-limited in temperature. The envelope is set by bonding.",
+        why: "Heat treatment changes the strength of a steel, but it remains a metal. The range for the family includes different grades and processing conditions.",
       },
       {
         prompt: "A quoted strength of 1500 MPa, with no temperature or direction given, is…",
@@ -90,7 +90,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Only meaningful for metals",
         ],
         answer: 1,
-        why: "That number could be CFRP along the fiber at room temperature — across the fiber or at 200°C it is a different material. Strength without its conditions is how selection errors start.",
+        why: "A composite might reach 1500 MPa along the fibers at room temperature. Its strength across the fibers or at another temperature could be much lower.",
       },
     ],
   },
@@ -100,7 +100,7 @@ export const materialsW18Lessons: Lesson[] = [
     index: 23,
     title: "Direction and temperature",
     minutes: 35,
-    lede: "Quantifying anisotropy with the rule of mixtures, the three mechanisms by which temperature kills a material, and designing to the weak direction and the hot limit.",
+    lede: "Estimate a composite’s stiffness along and across the fibers, then check how service temperature affects material choice.",
     opening: { mode: "steps", heading: "Build the idea", labels: ["Situation", "Model", "Takeaway"] },
     readFlow: [
       { kind: "idea", idea: 0, label: "Start here" },
@@ -111,38 +111,38 @@ export const materialsW18Lessons: Lesson[] = [
     ],
     start:
       "A material property quoted in a datasheet is only meaningful for the direction and temperature at which it applies. || Composites can be very stiff along the fibers and much less stiff across them. Temperature changes can soften polymers, accelerate creep in metals, or create thermal-shock problems in ceramics. || Check the weak direction and the actual service temperature before using a headline property value.",
-    use: "When a part carries load in a known direction or sees sustained heat. || Compute the mixture bounds for the direction you actually load; compare the service temperature against the family's killing mechanism — Tg for polymers, 0.4·Tm for metals under load, thermal shock for ceramics. || Stop when the weak-direction stiffness and the hot-limit strength both clear the demand with margin. If only the brochure direction clears it, you do not have a design.",
+    use: "You need stiffness in more than one direction or expect sustained heat. || List the directions in which the part carries load. Estimate the stiffness in each direction and check the service temperature against data for the material. || Identify which direction and temperature give the smallest margin. Check for sudden temperature changes separately.",
     example:
-      "A unidirectional CFRP, 60% carbon fiber (Ef = 230 GPa) in epoxy (Em = 3 GPa). It will also see a sudden 500 K temperature drop in service; the backup ceramic option is alumina (E = 300 GPa, α = 8×10⁻⁶/K, tensile strength ≈ 300 MPa). || Voigt: 0.6×230 + 0.4×3 = 139.2 GPa along the fiber. Reuss: 1/(0.6/230 + 0.4/3) ≈ 7.4 GPa across it — a 19:1 ratio. Thermal shock on the alumina, as the one-axis constrained estimate: σ ≈ E·α·ΔT = 300×10³×8×10⁻⁶×500 = 1200 MPa, four times its tensile strength. || The composite is superb in exactly one direction and must never see that drop across its matrix; the ceramic survives steady heat and would not survive the shock at all. Each family names its killing condition.",
+      "A unidirectional composite contains 60% carbon fiber by volume with modulus 230 GPa and 40% epoxy with modulus 3 GPa. A second option, alumina, may cool by 500 K. For alumina use E = 300 GPa, thermal expansion coefficient α = 8 × 10⁻⁶/K and tensile strength 300 MPa. || Along the fibers, the Voigt estimate is 0.6 × 230 + 0.4 × 3 = 139.2 GPa. Across them, the Reuss estimate is 1/(0.6/230 + 0.4/3) ≈ 7.4 GPa. For alumina fully restrained in one direction, the estimated tensile stress on cooling is Eα|ΔT| = 300,000 × 8 × 10⁻⁶ × 500 = 1200 MPa. || The composite estimates differ by a factor of about 19. Check measured properties for the actual layup. The alumina stress estimate is four times the supplied strength, so we need to know how much restraint the part experiences. Free, uniform contraction would produce no thermal stress.",
     ideas: [
       {
         heading: "Rule-of-mixtures bounds depend on loading direction",
-        body: "Voigt (parallel): both phases share the same strain, so the stiff phase carries most of the load and the composite approaches the fiber. Reuss (series): the soft phase takes the strain, so the composite approaches the matrix. Real layups live between the bounds, and the ratio between them — 19:1 in the example — is the honest measure of anisotropy. Wood, drawn wire, rolled sheet, and every composite share this structure: processing aims the strong direction, and the weak direction is the design value.",
-        formula: "E∥ = Vf·Ef + Vm·Em;  1/E⊥ = Vf/Ef + Vm/Em",
+        body: "In the Voigt model, the fibers and matrix stretch by the same fraction. The stiffer fibers carry most of the load. In the Reuss model, both experience the same stress and the softer matrix stretches more. These models give idealized estimates. Actual transverse stiffness depends on the fiber arrangement and bonding.",
+        formula: "E∥ ≈ Vf·Ef + Vm·Em    1/E⊥ ≈ Vf/Ef + Vm/Em",
       },
       {
         heading: "Different families lose performance by different high-temperature mechanisms",
-        body: "Polymers: past the glass transition the chains unlock and the modulus collapses — that is the service ceiling, not the melting point. Metals: sustained load above ~0.4·Tm (kelvin) brings creep, slow permanent flow — aluminum sags near 150°C, steels near 450°C. Ceramics: the network holds to white heat, but E·α·ΔT from a sudden temperature change exceeds the flaw-limited strength and the part cracks. Three families, three different ways to die of temperature.",
-        formula: "σ_thermal ≈ E·α·ΔT (one-axis constrained estimate);  T_creep ≈ 0.4·T_melt (K)",
+        body: "Heating can soften a polymer matrix. Metals can deform slowly under sustained load, a process called creep. Around 40% of the melting temperature in kelvin is a useful reminder to check for creep. Actual rates depend on stress, temperature and grade. Uneven cooling can crack a ceramic even below its temperature limit.",
+        formula: "For a fully restrained bar, the magnitude of thermal stress is approximately Eα|ΔT|.",
       },
       {
-        heading: "The envelope edge is the design value",
-        body: "Selection uses best-edge envelopes to be fair; design uses worst-case values to survive. The composite's design stiffness is the transverse one unless the load direction is guaranteed. The polymer's design temperature is below Tg with margin, not at it. The metal's design temperature under sustained load is below the creep onset. Margin covers the difference between the test coupon and the part.",
+        heading: "Check the weakest loading direction",
+        body: "A panel may carry most of its load along the fibers but also see transverse stress around a fastener. A single value for stiffness along the fibers misses that second load. Check both directions at the temperatures the joint will experience.",
       },
     ],
     bench: "templim",
     prompt:
-      "Drag the service temperature from −50°C to 1600°C and watch families die. || Note the temperature and the mechanism for each death — softening, creep, shock. || Write down which family you would trust at 900°C continuous, and what would still kill it.",
-    note: "The slider uses continuous-service ceilings. Short excursions buy a little room; sustained load buys none.",
+      "Raise the temperature from −50 °C to 1600 °C and record where each family exceeds its limit. || At 900 °C, which ordinary materials are still candidates? Check whether a specialty metal could also work. || Explain why the slider alone cannot tell you whether a ceramic will crack during rapid cooling.",
+    note: "These example limits cover continuous service. The slider doesn’t model a sudden temperature change, restraint, or how long a load acts.",
     checks: [
       {
-        prompt: "A 60% carbon/epoxy composite is 139 GPa along the fiber. Across the fiber it is about…",
+        prompt: "Using the Reuss estimate for the 60% carbon and 40% epoxy example, what modulus do you get across the fibers?",
         options: ["139 GPa", "70 GPa", "7 GPa", "230 GPa"],
         answer: 2,
-        why: "Reuss bound: 1/(0.6/230 + 0.4/3) ≈ 7.4 GPa. Across the fiber the soft epoxy takes the strain, so the composite is matrix-dominated — a 19:1 anisotropy ratio.",
+        why: "In this series model, both phases see equal stress. The softer epoxy dominates the strain. The estimate is 1/(0.6/230 + 0.4/3) ≈ 7.4 GPa.",
       },
       {
-        prompt: "Alumina taking a sudden 500 K temperature drop sees roughly E·α·ΔT = 1200 MPa of thermal stress (the one-axis constrained estimate). It cracks because…",
+        prompt: "The fully restrained alumina model predicts fracture after cooling by 500 K. Why?",
         options: [
           "Ceramics cannot survive any temperature change",
           "1200 MPa exceeds its flaw-limited tensile strength (~300 MPa)",
@@ -150,7 +150,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Thermal stress only affects metals",
         ],
         answer: 1,
-        why: "The network is fine at steady high temperature; the killer is the stress from constrained expansion. With tensile strength near 300 MPa, a 1200 MPa shock stress finds a flaw and runs with it.",
+        why: "The estimate of 1200 MPa in tension exceeds the supplied 300 MPa strength. If the part can contract freely, the stress may be much lower.",
       },
       {
         prompt: "A steel part under sustained load at 500°C is a creep concern because…",
@@ -161,10 +161,10 @@ export const materialsW18Lessons: Lesson[] = [
           "Creep only happens in polymers",
         ],
         answer: 1,
-        why: "Steel melts near 1540°C (1811 K); 0.4×1811 ≈ 724 K ≈ 451°C. Sustained load above that brings slow permanent flow. Below it, creep is negligible on engineering timescales.",
+        why: "Using a representative melting point of 1811 K, the guideline gives 0.4 × 1811 ≈ 724 K, or 451 °C. At 500 °C, look up creep data for the actual steel, load and duration.",
       },
       {
-        prompt: "The honest design stiffness of a unidirectional composite is…",
+        prompt: "For a first stiffness check on a unidirectional composite that may be loaded across the fibers, which value would you use?",
         options: [
           "The fiber-direction value, since fibers carry the load",
           "The transverse (matrix-dominated) value, unless load direction is guaranteed",
@@ -172,7 +172,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Whatever the supplier's datasheet headlines",
         ],
         answer: 1,
-        why: "Loads rarely arrive exactly along the fiber, and off-axis the matrix dominates. Designing to the brochure direction is how composite parts delaminate in service.",
+        why: "The lower transverse estimate is a useful first check when the loading direction may vary. A full analysis also considers off-axis loads and shear.",
       },
     ],
   },
@@ -182,7 +182,7 @@ export const materialsW18Lessons: Lesson[] = [
     index: 24,
     title: "Choosing under constraints",
     minutes: 35,
-    lede: "Separating hard screens from soft tradeoffs, killing families against the screens, ranking the survivors — and stating the price of the winner out loud.",
+    lede: "Separate requirements from preferences, compare the candidates that meet the requirements and explain your recommendation.",
     opening: { mode: "prose", heading: "Get the rule on the table first" },
     readFlow: [
       { kind: "idea", idea: 0, label: "Rule" },
@@ -193,28 +193,28 @@ export const materialsW18Lessons: Lesson[] = [
     ],
     start:
       "Material selection works best when hard constraints are separated from preferences. || A hard constraint is a requirement the material must meet: service temperature, minimum stiffness, corrosion resistance, or some other non-negotiable limit. Materials that fail a hard screen are removed before ranking. || After screening, rank the survivors on softer tradeoffs such as mass, cost, manufacturability, or repairability, and state the downside of the final choice.",
-    use: "When a part needs a family. || List every constraint — temperature, load, environment, shape, volume, cost. Mark each as screen (violating it kills the part) or tradeoff (it ranks survivors). Apply screens at the families' best envelope edges, so a kill is honest. || Stop when one family stands and you can state its price. If none stand, a constraint must move — and relaxing a screen is a decision someone signs off on, with the consequences named.",
+    use: "You have several candidates and more than one requirement. || Mark each requirement as essential or preferred. Remove a candidate if it fails any essential requirement. Rank the remaining choices on cost, mass or other preferences. || Record what ruled out the closest alternative. If nothing qualifies, check assumptions and consider another geometry, material or process before proposing a change to a requirement.",
     example:
-      "A bracket must hold 50 MPa at 900°C continuous, in air, bolted to a steel frame. || Screens: service temperature ≥ 900°C kills polymers (done by ~250°C), composites (matrix done by ~250°C), and ordinary steels and aluminum (creep by ~450°C) — at their best edges, honestly dead. Strength ≥ 50 MPa at temperature and air-oxidation resistance leave two standing: nickel superalloys and the ceramics, alumina or silicon carbide. || The superalloy survives but costs ~20× steel; ceramic wins on cost and oxidation. Winner: ceramic — and the stated price is brittleness plus thermal-expansion mismatch with the steel frame, so the bracket gets compliant mounts and generous radii. The temperature did the deciding; the design pays the price the family charges.",
+      "A bracket bolted to a steel frame carries 50 MPa continuously at 900 °C in air. The surface must remain uncoated. || In the bench data, ordinary metals, polymers and polymer composites have temperature limits below 900 °C. Ceramics and nickel superalloys remain candidates. The superalloy carries an assumed cost penalty of about 20 times the cost of ordinary steel. || The exercise favors a ceramic on cost. A ceramic bracket can crack if the frame expands more than the bracket. Check the mounting arrangement and verify the chosen grade’s strength at 900 °C before accepting the recommendation.",
     ideas: [
       {
         heading: "Use hard screens before soft tradeoffs",
-        body: "A screen is a constraint whose violation is failure: service temperature, a corrosion environment with no coating allowed, a hard mass cap. A tradeoff is a preference among survivors: cost, machinability, supplier base. Apply screens first and tradeoffs second — ranking families before screening them is how a cheap, familiar, wrong material wins. And judge each family at its best envelope edge: if its champion cannot clear the bar, the kill is honest.",
+        body: "A bracket with a temperature limit of 400 °C falls short at 900 °C, whatever it costs. Once you’ve removed unsuitable candidates, cost can help you decide between the remaining ones.",
       },
       {
         heading: "State the compromise that comes with the selected material",
-        body: "Ceramic buys temperature with brittleness. Composite buys specific stiffness with directionality and a matrix temperature ceiling. Polymer buys cheapness and corrosion resistance with softness and creep. Metal buys ductility and familiarity with mass. The decision document is not finished at the winner's name — it is finished at the sentence that names what was sacrificed and how the design compensates.",
-        formula: "decision = winner + the demand that forced it + the price, stated",
+        body: "A ceramic may tolerate high temperatures but crack at a sharp corner. A composite may meet a mass target only when its fibers line up with the load. Explain how the design would address the drawback and what you would test.",
+        formula: "Which requirement decided the choice? What still needs checking?",
       },
       {
         heading: "Process and environment are constraints too",
-        body: "A family that cannot be made into the shape, at the volume, on the schedule, is screened out regardless of its properties — ceramics do not take threads well, composites do not take rush orders. And service is a constraint: UV embrittles polymers, salt water pits unprotected metals, thermal cycling loosens everything. The O-ring's cold limit was written down and overridden. Write constraints down, and make waiving one a signed decision.",
+        body: "For a fastener in salt water, check corrosion, thread manufacture and impact loads. A simple strength comparison misses two of those requirements. Service conditions matter, too. In the Challenger accident, low temperatures reduced the resilience of rubber O-rings, contributing to a joint sealing failure.",
       },
     ],
     bench: "famdecision",
     prompt:
-      "Take three constrained briefs — a hot bracket, a light stiff panel, a saltwater fastener. || For each: apply the hard screens, watch families die honestly, pick the survivor, and survive its two challenges. || Then write the decision memo: winner, the demand that forced it, and the price — in your own words.",
-    note: "The screener judges families at their best envelope edge. If you disagree with a kill, say which constraint you would renegotiate — that is the engineering decision.",
+      "Compare three jobs, a hot bracket, a lightweight panel and a saltwater fastener. || Toggle one requirement at a time to see which options change. Select a family and answer both questions for each job. || Write a short memo explaining what you chose, which requirement mattered most and how you’d address the main drawback.",
+    note: "The animation uses example limits for the bracket. The bench uses broader family data with different cutoffs, including 150 °C for its polymer group and 400 °C for ordinary metals. Both comparisons give the same shortlist at 900 °C. Check any real grade at its actual temperature and load.",
     checks: [
       {
         prompt: "The Challenger O-ring failure is presented here as…",
@@ -225,7 +225,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Unavoidable — no material could have sealed that joint",
         ],
         answer: 1,
-        why: "The elastomer lost resilience in the cold. The engineers had flagged that temperature limit, and it was overridden. The material was fine inside its envelope; the launch decision put it outside.",
+        why: "The cold slowed the O-rings’ response as the joint moved. Service temperature is one part of this failure. Joint design and the launch decision also mattered.",
       },
       {
         prompt: "A hard screen differs from a tradeoff in that…",
@@ -236,7 +236,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Tradeoffs are decided before screens",
         ],
         answer: 1,
-        why: "Service temperature, corrosion with no coating, a mass cap — violate these and the part fails. Cost and machinability choose among the families that survived. Ranking before screening lets a cheap wrong answer win.",
+        why: "A hard screen removes candidates that fail an essential requirement. A tradeoff helps compare acceptable options. Cost can play either role, depending on the brief.",
       },
       {
         prompt: "A 900°C continuous bracket in air screens out ordinary steels and aluminum because…",
@@ -247,7 +247,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Ceramics are cheaper",
         ],
         answer: 1,
-        why: "Steels creep above ~450°C sustained; aluminum sags near 150°C. Refractory metals oxidize catastrophically in air. Nickel superalloys do clear 900°C — turbine blades live there — but at ~20× the cost of steel, so they pass the screen and lose on the tradeoff.",
+        why: "Aluminum would already be molten at 900 °C. The ordinary steels in this comparison cannot sustain the required load at that temperature. The example nickel superalloys are a separate option.",
       },
       {
         prompt: "A material decision is finished when…",
@@ -258,7 +258,7 @@ export const materialsW18Lessons: Lesson[] = [
           "Three families have been screened out",
         ],
         answer: 1,
-        why: "Naming the winner without the price — brittleness, directionality, the matrix ceiling — leaves the compensation undone. The decision document ends at the sentence that says what was sacrificed and how the design pays for it.",
+        why: "State the requirement that drove your decision and explain how you’ll handle the main compromise. For instance, choosing a ceramic makes the thermal expansion of its mounting frame important.",
       },
     ],
   },

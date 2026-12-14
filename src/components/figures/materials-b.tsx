@@ -325,7 +325,7 @@ function Creep() {
 
 /** Cu–Ni lens (linearized), Cu–30 Ni cooled through it, tie line at 1190°C. */
 function PhaseDiagram() {
-  const b = plotBox({ x: 70, y: 36, w: 370, h: 214, xMin: 22, xMax: 40, yMin: 1150, yMax: 1225 });
+  const b = plotBox({ x: 70, y: 36, w: 370, h: 262, xMin: 22, xMax: 40, yMin: 1150, yMax: 1225 });
   const liq = (c: number) => 1085 + 3.7 * c;
   const sol = (c: number) => 1085 + 3.2 * c;
   const base = b.y + b.h;
@@ -334,14 +334,14 @@ function PhaseDiagram() {
   const ang = (-Math.atan2(3.7 * (b.h / 75), b.w / 18) * 180) / Math.PI;
   return (
     <AnimatedFigure
-      height={320}
+      height={344}
       duration={5.6}
       alt="Close-up of the copper–nickel phase diagram with liquidus and solidus as straight lines; the Cu–30 wt% Ni alloy's vertical line crosses the liquidus at 1196°C and the solidus at 1181°C, and the tie line at 1190°C runs from 28.4 wt% Ni in the liquid to 32.8 wt% Ni in the solid."
       steps={[
         {
           at: 0,
           label: "Cool",
-          caption: "A Cu–30 wt% Ni alloy cools slowly: nothing happens until its vertical line meets the liquidus.",
+          caption: "Follow the dashed line down as the alloy cools. The overall composition stays at 30 wt% nickel.",
         },
         {
           at: 1.2,
@@ -357,7 +357,7 @@ function PhaseDiagram() {
           at: 3.8,
           label: "Tie line",
           caption:
-            "Drop a vertical at 30 wt% Ni: freezing starts at 1196°C and ends at 1181°C. At 1190°C the tie line's ends, 28.4 and 32.8, are the real phase compositions — neither is 30.",
+            "Read across at 1190 °C. The left endpoint gives 28.4 wt% nickel in the liquid. The right endpoint gives 32.8 wt% in the solid.",
         },
       ]}
     >
@@ -807,7 +807,7 @@ function DirTemp() {
     <AnimatedFigure
       height={270}
       duration={4.5}
-      alt="A unidirectional carbon-fiber block with fibers running left to right; pulling along the fibers gives 139.2 GPa, pulling across them gives 7.4 GPa, a ratio of 19 to 1."
+      alt="A carbon-fiber block with fibers running left to right. The stiffness estimates are 139.2 GPa along the fibers and 7.4 GPa across them."
       steps={[
         {
           at: 0,
@@ -828,7 +828,7 @@ function DirTemp() {
           at: 3.6,
           label: "Ratio",
           caption:
-            "Same block, two directions: along the fibers the stiff fiber carries the load; across them the soft epoxy does. Design to the weak one.",
+            "These two estimates differ by a factor of 19. Use measured properties for the actual fiber arrangement when checking a part.",
         },
       ]}
     >
@@ -878,22 +878,22 @@ function DirTemp() {
 /** Temperature screen at 900°C: families die at their ceilings; two survive. */
 function ChooseFam() {
   const x0 = 130;
-  const sx = (t: number) => x0 + (t / 1100) * 320;
+  const sx = (t: number) => x0 + (t / 1000) * 320;
   const rows: Array<{ name: string; t: number; note: string; kind: "dead" | "alive" | "win" }> = [
     { name: "polymers", t: 250, note: "~250°C", kind: "dead" },
     { name: "composites", t: 250, note: "~250°C matrix", kind: "dead" },
     { name: "steel, Al", t: 450, note: "~450°C creep", kind: "dead" },
-    { name: "superalloy", t: 1100, note: "~20× steel cost", kind: "alive" },
-    { name: "ceramic", t: 1100, note: "winner: brittle", kind: "win" },
+    { name: "superalloy", t: 1000, note: "~20× steel cost", kind: "alive" },
+    { name: "ceramic", t: 1000, note: "check brittleness", kind: "win" },
   ];
   const screen = sx(900);
-  // Raise the temperature steadily, 0 → 1100°C over 1.0–3.2 s; each bar stops at its family's ceiling.
-  const reach = (temp: number) => 1 + (2.2 * temp) / 1100;
+  // Stop at 1000°C. A bar reaching the plot edge meets the screen.
+  const reach = (temp: number) => 1 + (2.2 * temp) / 1000;
   return (
     <AnimatedFigure
       height={290}
       duration={4.7}
-      alt="Bar chart of continuous-service temperature ceilings for five families against a 900°C screen line: polymers and composites stop near 250°C, steel and aluminum near 450°C, while nickel superalloys and ceramics pass; the ceramic is marked the winner at the price of brittleness."
+      alt="For this bracket, the polymer and composite candidates stop near 250 °C and ordinary metals by 450 °C. Only nickel superalloys and ceramics reach the 900 °C requirement."
       steps={[
         {
           at: 0,
@@ -902,24 +902,24 @@ function ChooseFam() {
         },
         {
           at: 1,
-          label: "Kill",
-          caption: "At their best edges, polymers and composites are done by ~250°C, and steel and aluminum creep by ~450°C.",
+          label: "Limits",
+          caption: "In this example the polymer and composite limits are around 250 °C. The ordinary metal candidates fall short by 450 °C.",
         },
         {
           at: reach(900),
           label: "Survivors",
-          caption: "Nickel superalloys and ceramics clear 900°C; the superalloy survives but costs ~20× steel.",
+          caption: "Nickel superalloys and ceramics reach the 900 °C line. This example sets the superalloy price at about 20 times that of steel.",
         },
         {
           at: 3.9,
           label: "Winner",
           caption:
-            "The 900°C screen kills three families at their best edge. Of the two survivors, cost ranks ceramic first — and its price, brittleness, is stated.",
+            "The comparison favors a ceramic on cost. Check how it would handle the expansion of the steel frame without cracking.",
         },
       ]}
     >
       {({ t }) => {
-        const temp = 1100 * clamp((t - 1) / 2.2);
+        const temp = 1000 * clamp((t - 1) / 2.2);
         const drop = seg(t, 0.3, 0.9);
         return (
           <>
@@ -959,7 +959,7 @@ function ChooseFam() {
                 </g>
               );
             })}
-            <line x1={x0} y1={250} x2={sx(1100)} y2={250} stroke={C.muted} strokeWidth={1.5} />
+            <line x1={x0} y1={250} x2={sx(1000)} y2={250} stroke={C.muted} strokeWidth={1.5} />
             {[0, 450, 900].map((v) => (
               <XTick key={v} x={sx(v)} y={250} label={`${v}°C`} tone={v === 900 ? "alarm" : "muted"} />
             ))}
@@ -1005,7 +1005,7 @@ function ScreenRank() {
         {
           at: 2.4,
           label: "Screens",
-          caption: "The cost screen kills carbon at $80/kg against a $10 ceiling; the corrosion screen kills bare steel outdoors.",
+          caption: "Carbon fiber costs $80/kg against a $10/kg budget. Bare steel fails the corrosion requirement for this outdoor tie rod.",
         },
         {
           at: 3.9,
@@ -1403,7 +1403,7 @@ function SparSynth() {
         {
           at: 3.4,
           label: "Mass",
-          caption: "Every candidate is far from yielding; the 5 mm deflection limit kills balsa, and mass then picks carbon over aluminum.",
+          caption: "Balsa exceeds the 5 mm deflection limit. Carbon and aluminum both pass, and the carbon spar weighs less.",
         },
       ]}
     >
@@ -1476,27 +1476,27 @@ function MatMastery() {
     <AnimatedFigure
       height={280}
       duration={4.9}
-      alt="Twelve question tiles in three groups of four — chain, failure, mixed — with one miss in each group; the chain and failure misses each lead to a filed correction, and the gate reads 9 of 12 = 75%, at least 70%, plus corrections, so it opens."
+      alt="In a sample attempt, nine of twelve answers are correct. The two missed chain and failure questions need corrections. The missed mixed question needs none."
       steps={[
         {
           at: 0,
           label: "Sit",
-          caption: "Twelve questions in one closed-book sitting: four chain, four failure, four mixed.",
+          caption: "The twelve questions fall into three groups. In this example, one answer in each group is wrong.",
         },
         {
           at: 1.9,
           label: "Score",
-          caption: "Nine of twelve is 75%, which clears the 70% score gate.",
+          caption: "Nine correct answers out of twelve gives 75%, above the 70% target.",
         },
         {
           at: 2.9,
-          label: "Repairs",
-          caption: "Every missed chain or failure item needs a filed correction: name the error, re-derive the answer, identify the failed instinct.",
+          label: "Corrections",
+          caption: "Write a correction for the missed chain question and the missed failure question. Select File correction below each one.",
         },
         {
           at: 4.1,
-          label: "Gate",
-          caption: "Nine of twelve clears the score; the gate also wants a filed correction for every missed chain or failure item.",
+          label: "Result",
+          caption: "With nine correct answers and two required corrections filed, this attempt meets both requirements.",
         },
       ]}
     >
@@ -1537,7 +1537,7 @@ function MatMastery() {
                       )}
                       {missed && !g.needsFix && (
                         <Label x={x + t} y={ty + t + 22} anchor="end" size={15} tone="muted" opacity={op(seg(time, 3.2, 3.7))}>
-                          no repair needed
+                          review only
                         </Label>
                       )}
                     </g>
@@ -1554,7 +1554,7 @@ function MatMastery() {
             9 / 12 = 75% ≥ 70%
           </Label>
           <Label x={240} y={254} size={16} tone="accent" weight={600} opacity={op(seg(time, 4.2, 4.7))}>
-            + repairs filed → gate opens
+            Mastery check complete
           </Label>
         </>
       )}

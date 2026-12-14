@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lessons, tracks } from '../src/course/catalog.ts';
+import { getLessonPractice } from '../src/course/lesson-practice.ts';
 import { getLessonEnrichment } from '../src/course/lesson-enrichment.ts';
 import { getExampleContext } from '../src/course/example-context.ts';
 import { missions, materials, processes } from '../src/forge/content/catalog.ts';
@@ -69,9 +70,10 @@ async function main() {
     keys.add(key);
     const source = [...contents].filter(([p, s]) => p.startsWith('src/course/') && !p.includes('.test.') && s.includes(`title: ${JSON.stringify(l.title)}`)).map(([p]) => p);
     const enrichment = getLessonEnrichment(l), context = getExampleContext(l.track, l.id);
-    const allText = JSON.stringify({ lesson: l, enrichment, context });
+    const practice = getLessonPractice(l, enrichment);
+    const allText = JSON.stringify({ lesson: l, enrichment, context, practice });
     return { key, title: l.title, track: l.track, bench: l.bench, source, checks,
-      questionCount: l.checks.length, enriched: !!enrichment, practice: !!enrichment?.practice,
+      questionCount: l.checks.length, enriched: !!enrichment, practice: !!practice,
       visibleFormulaCount: l.ideas.filter(i => i.formula).length,
       citedUrls: [...new Set(allText.match(/https?:\/\/[^\s"\\]+/g) ?? [])],
       automatedScope: 'Schema, reachability and supplied-answer wiring only; see browser results for execution.',

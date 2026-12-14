@@ -917,7 +917,7 @@ function Duty() {
 
 /** Stress corrosion: zero in dry air; wet, zero under 120 MPa and 0.04 mm/yr at 200 MPa. */
 function Scc() {
-  const b = plotBox({ x: 80, y: 40, w: 330, h: 170, xMin: 0, xMax: 240, yMin: 0, yMax: 0.07 });
+  const b = plotBox({ x: 80, y: 40, w: 330, h: 170, xMin: 0, xMax: 240, yMin: -0.006, yMax: 0.07 });
   const wet = (s: number) => (s <= 120 ? 0 : (0.04 * (s - 120)) / 80);
   const wetPts = sample(wet, 0, 240, 240);
   /** Stress on the wet tube, MPa: 200, then dropped under the threshold to 80. */
@@ -926,19 +926,19 @@ function Scc() {
     <AnimatedFigure
       height={280}
       duration={5.4}
-      alt="Crack growth rate against stress: in dry air the rate is zero everywhere; with the corrodent it is zero below a 120 MPa threshold and climbs to 0.04 mm per year at 200 MPa."
+      alt="This model predicts no stress corrosion cracking in dry air. In a corrosive environment, growth begins above 120 MPa and reaches 0.04 mm per year at 200 MPa."
       steps={[
-        { at: 0, label: "Dry air", caption: "In dry air the crack growth on this page is 0, whatever the stress." },
+        { at: 0, label: "Dry air", caption: "In this simplified model, stress corrosion causes no crack growth in dry air." },
         {
           at: 1.6,
           label: "Wet",
-          caption: "With the corrodent present, the stainless tube at 200 MPa grows its crack 0.04 mm per year.",
+          caption: "In the corrosive environment, the crack grows by 0.04 mm per year at a tensile stress of 200 MPa.",
         },
-        { at: 3.4, label: "Unload", caption: "Drop the stress under 120 MPa and the wet tube stops as well." },
+        { at: 3.4, label: "Unload", caption: "Reduce the stress to 80 MPa. That’s below the 120 MPa threshold, so the model predicts no further growth." },
         {
           at: 4.8,
           label: "Both",
-          caption: "Growth needs both the tension over the threshold and the chemical. Take either away and the rate is zero.",
+          caption: "For this tube, the model predicts stress corrosion cracking only when the corrosive chemical is present and the tensile stress exceeds 120 MPa.",
         },
       ]}
       readouts={(t) => {
@@ -956,28 +956,29 @@ function Scc() {
         const w = seg(t, 1.6, 2.8);
         const at200 = op(seg(t, 2.5, 3));
         const s = stress(t);
-        const asleep = seg(t, 4.2, 4.7); // the tube has dropped under 120
+        const belowThreshold = seg(t, 4.2, 4.7); // the tube has dropped under 120
         const at80 = op(seg(t, 4.8, 5.3));
         return (
           <>
-            <rect x={b.px(0)} y={b.y} width={b.px(120) - b.px(0)} height={b.h} fill={C.soft} opacity={0.5 * asleep} />
+            <rect x={b.px(0)} y={b.y} width={b.px(120) - b.px(0)} height={b.h} fill={C.soft} opacity={0.5 * belowThreshold} />
             <Frame
               b={b}
               xLabel="stress, MPa"
               yLabel="crack growth, mm/yr"
+              yTicks={[[0, "0"], [0.04, "0.04"]]}
               xTicks={[
                 [80, "80", undefined, at80],
-                [120, "120", undefined, op(asleep)],
+                [120, "120", undefined, op(belowThreshold)],
                 [200, "200", "accent", at200],
               ]}
             />
-            <Label x={b.px(60)} y={b.y + 20} tone="muted" size={15} opacity={op(asleep)}>under 120: asleep</Label>
+            <Label x={b.px(60)} y={b.y + 20} tone="muted" size={15} opacity={op(belowThreshold)}>no growth</Label>
             {w > 0 ? <Curve d={b.path(partial(wetPts, w))} /> : null}
             {dry > 0 ? (
               <Curve
                 d={b.path([
-                  [0, 0.002],
-                  [lerp(0, 240, dry), 0.002],
+                  [0, 0],
+                  [lerp(0, 240, dry), 0],
                 ])}
                 tone="ink"
                 width={2}
@@ -1544,17 +1545,17 @@ function Gears() {
       duration={duration}
       alt="A 20-tooth gear driving a 60-tooth gear: 10 N·m in on the small fast gear, 30 N·m out on the large gear at one third the speed, turning the opposite way."
       steps={[
-        { at: 0, label: "Mesh", caption: "A 20-tooth gear drives a 60-tooth gear, lossless for a moment." },
+        { at: 0, label: "Mesh", caption: "The small gear has 20 teeth and the large one has 60. Assume no friction or other losses." },
         {
           at: 1.2,
           label: "Speed",
           caption: "Speed out is one third: the small gear turns faster, and the big one turns the opposite way.",
         },
-        { at: 2.4, label: "Torque in", caption: "10 N·m goes in on the small, fast gear." },
+        { at: 2.4, label: "Torque in", caption: "The small gear supplies 10 N·m of torque." },
         {
           at: 3.4,
           label: "Torque out",
-          caption: "Three times the torque, one third the speed. Power is not tripled, and a real mesh gives a little under 30.",
+          caption: "For every three turns of the small gear, the large gear turns once in the opposite direction. Ideally, its torque triples to 30 N·m and power stays the same.",
         },
       ]}
     >

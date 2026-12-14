@@ -6,12 +6,12 @@ export const mathTrack: Track = {
   index: "00",
   title: "Math",
   course: "Math Runway",
-  lede: "A short runway for the math the rest of the course expects: units, algebra, powers, graphs, and triangles. Take the diagnostic first and work only the modules you actually need.",
+  lede: "Practice the math you’ll use in the workshop, from converting a drawing to inches to finding the force in a cable. The optional diagnostic can help you choose where to start.",
 };
 
 /**
- * The math runway gates the core course at full marks: 4 of 4 on its
- * four-question check. Existing tracks keep the default PASS_AT (3 of 4).
+ * Each Math Runway check takes 4 of 4 to pass. Other tracks default to
+ * 3 of 4. Every lesson stays open regardless of the score.
  */
 const RUNWAY_PASS_AT = 4;
 
@@ -22,26 +22,26 @@ export const mathLessons: Lesson[] = [
     index: 1,
     title: "Ratios, units, and the factor-label method",
     minutes: 35,
-    lede: "Convert units without dropping factors of ten, scale quantities by ratio, and use the units to check your own work.",
-    opening: { mode: "prose", heading: "Before the calculator" },
+    lede: "Convert measurements, check your answer against an estimate, and work out how a change in scale affects a model’s size and mass.",
+    opening: { mode: "prose", heading: "Will the stock fit?" },
     readFlow: [
-      { kind: "example", heading: "Work one first" },
-      { kind: "idea", idea: 0, label: "Rule" },
-      { kind: "aside", heading: "Common mistake", body: "If the unit you meant to remove is still present after multiplying by a conversion factor, stop. The factor is upside down or incomplete." },
-      { kind: "idea", idea: 2, label: "Sanity check" },
+      { kind: "example", heading: "Reading a drawing and pricing a part" },
+      { kind: "idea", idea: 0, label: "Conversion factors" },
+      { kind: "aside", heading: "What if the unit is already on the bottom?", body: "At 60 km/h, the hour is in the denominator. Put hours on top of the next fraction so they cancel. Now 60 km/h × (1 h / 60 min) = 1 km/min. Multiply by (1000 m / 1 km) and (1 min / 60 s) to get about 16.7 m/s." },
+      { kind: "idea", idea: 2, label: "Estimation" },
       { kind: "idea", idea: 1, label: "Scaling" },
-      { kind: "move", heading: "Use it this way" },
+      { kind: "move", heading: "Checking another conversion" },
     ],
     start:
-      "The drawing says 240 mm. The stock list is in inches. This is the kind of conversion that seems trivial right up until a factor gets flipped. || Write the conversion as a fraction: 1 in / 25.4 mm. The numerator and denominator represent the same length, so multiplying by the fraction changes the unit without changing the quantity. || Keep the units on the page and cancel them just like algebraic factors. If the unit you are trying to remove is still there at the end, the setup is wrong. Fix that before you calculate.",
-    use: "Use this whenever you convert units or scale a quantity by a ratio. || Start with the number and its unit. Multiply by conversion factors arranged so the unwanted units cancel. Keep the units visible on every line. || When only the target unit remains, do a rough size check. For 240 mm, something near 10 inches makes sense. Something near 100 or 6000 does not.",
+      "The drawing calls for a 240 mm bar. The stock list gives lengths in inches. Is a 10 in piece long enough before cutting? || An inch is exactly 25.4 mm. Since the two lengths are equal, the fraction 1 in / 25.4 mm is worth one. Multiplying by it lets you change units and keep the same length. || Write 240 mm × (1 in / 25.4 mm). The millimetres cancel, leaving about 9.45 in. So 10 in is long enough, with about 0.55 in to spare.",
+    use: "You need a measurement in a different unit. || Write the starting value with its unit. Arrange each conversion fraction so the unit you want to remove appears once above and once below the line. || Check the unit you have left. If you switched to a larger unit, like inches in place of millimetres, expect a smaller number.",
     example:
-      "Supplied reference factors: 1 in = 25.4 mm exactly; 1 kg ≈ 2.20462 lb (rounded). The price is a given for this exercise, not a current quote. Convert 240 mm to inches, then price a 3.2 kg bracket at $4.10 a pound. || 240 mm × (1 in / 25.4 mm) = 9.449 in. And 3.2 kg × (2.20462 lb / 1 kg) = 7.055 lb, so 7.055 lb × ($4.10 / 1 lb) = $28.92. Keep the extra digits until the last line; round only the answer. || Call it 9.4 in and $29. The 3.2 kg only has two digits, so two or three digits is all any answer can honestly claim. In every line the starting unit cancelled and the target unit survived. Flip the factor to (25.4 mm / 1 in) and you get 6096 mm²/in. That still has the dimension of length (L²/L = L), but it is not an answer in inches — do not strip the units and label 6096 as inches. The leftover unit is the giveaway that the factor was upside down, and you'll spot it before any money is involved.",
+      "Convert 240 mm to inches. Then find the price of a 3.2 kg bracket at $4.10 per pound. Use 1 in = 25.4 mm and 1 kg ≈ 2.20462 lb. || The length is 240 mm × (1 in / 25.4 mm) ≈ 9.45 in. For the price, keep both conversions together. 3.2 kg × (2.20462 lb / 1 kg) × ($4.10 / 1 lb) ≈ $28.92. || The length rounds to 9.45 in to two decimal places. In the cost calculation, kilograms and pounds both cancel, leaving dollars. Round once at the end. For a rough budget, allow about $29.",
     ideas: [
       {
-        heading: "Keep the unit attached",
-        body: "A number without a unit is incomplete. 9.4 inches and 9.4 millimetres are not close to the same thing. Carry the unit through the working so it can act as a check on the setup. In the factor-label method, the unwanted units should cancel and the target unit should be left behind.",
-        formula: "240 mm × (1 in / 25.4 mm) = 9.4 in",
+        heading: "Which way up does the fraction go?",
+        body: "Check which units cancel before you multiply. If you flip the fraction here, you get 6096 mm²/in. That still describes a length, but the number 6096 is in mm²/in. Calling it 6096 inches would give you a very different bar.",
+        formula: "240 mm × (1 in / 25.4 mm) ≈ 9.45 in",
         help: [
           {
             trigger: "Why do the units cancel?",
@@ -70,27 +70,27 @@ export const mathLessons: Lesson[] = [
         ],
       },
       {
-        heading: "Ratios preserve shape",
-        body: "A scale ratio multiplies every length by the same factor k, and that's all it touches directly. Area is length times length, so it picks up k². Volume picks up k³. A 1:8 glider isn't “eight times smaller” in any single sense: its span is 1/8, its wing area 1/64, its mass at the same density 1/512. If the full-size wing is 1.6 m², the model's is 1.6 m² × (1/8)² = 1.6 / 64 = 0.025 m². Forget the exponent and the model comes out impossibly heavy or impossibly fragile.",
+        heading: "Scale every length by the same factor",
+        body: "A 1:8 model glider has one eighth of the original wingspan. Its wing also measures one eighth as far from front to back. Together those changes give it 1/8 × 1/8 = 1/64 of the wing area. A full-size wing of 1.6 m² becomes 1.6/64 = 0.025 m². Scale the thickness too and the volume falls to 1/512. The mass follows the same ratio if the density stays the same.",
         formula: "lengths ×k ⇒ areas ×k² ⇒ volumes ×k³",
-        formulaNote: "Here ⇒ means “implies.” k is the same scale factor for every length; area uses two lengths and volume uses three.",
+        formulaNote: "The symbol ⇒ means “implies.” If k is the factor for each length, an area gets two factors of k and a volume gets three.",
         help: [{ concept: "scaling-notation" }],
       },
       {
-        heading: "Do a rough check first",
-        body: "Before you trust the exact result, ask what range would make sense. 240 mm is about a quarter of a metre, and a metre is about 40 inches, so the answer should be around 10 inches. That quick check catches a flipped conversion factor or a lost decimal faster than redoing the arithmetic.",
+        heading: "Estimate before you calculate",
+        body: "You can get close by rounding 25.4 mm to 25 mm. Ten inches would then be about 250 mm. That puts 240 mm just under 10 inches, so a result like 94.5 tells you to check the decimal point.",
       },
     ],
     bench: "units",
     prompt:
-      "Convert three shop quantities — a length, a mass, and a pressure — with the factor chain. Write out each setup on paper first, so the starting unit cancels before you touch the calculator.",
-    note: "The bench converter only handles length. The method is the same for mass, force, pressure, and anything else: the unit you want to get rid of goes on the bottom of the factor.",
+      "Convert 250 mm to inches, then 6 ft to metres. || Reverse the units for the second conversion. How does the factor for metres to feet compare with the factor for feet to metres?",
+    note: "The bench converts lengths. Use 1 ft = 0.3048 m to check your second answer on paper.",
     checks: [
       {
-        prompt: "240 mm is how many inches?",
+        prompt: "What is 240 mm in inches, rounded to two decimal places?",
         options: ["9.45 in", "94.5 in", "0.945 in", "6100 in"],
         answer: 0,
-        why: "240 / 25.4 = 9.45. 6100 in is what you get if you multiply by 25.4 instead of dividing — the factor was flipped. 94.5 and 0.945 are the right digits with the decimal moved, a dropped factor of ten. A rough estimate (a quarter meter is about 10 inches) rules all three out.",
+        why: "240 ÷ 25.4 ≈ 9.45. A quarter of a metre is about 10 inches. If you got 94.5 or 0.945, check your decimal point. A result around 6100 means you multiplied by 25.4.",
       },
       {
         prompt: "Which setup correctly converts 5 ft to meters?",
@@ -101,16 +101,16 @@ export const mathLessons: Lesson[] = [
           "5 ft × (3.2808 ft / 1 m)",
         ],
         answer: 0,
-        why: "Feet cancel only when ft is on the bottom of the factor. The setup with (1 ft / 0.3048 m) leaves ft²/m. That still has the dimension of length (L²/L = L), but it is not an answer in metres — do not strip the units and call the bare number metres. The leftover unit tells you the setup is wrong before you compute anything.",
+        why: "Putting feet on the bottom gives 5 ft × (0.3048 m / 1 ft) = 1.524 m. Turning that fraction over leaves ft²/m, so you’d still have a conversion to do.",
       },
       {
-        prompt: "A glider flies at 1:8 scale. The full-size span is 4.0 m. The model's span is…",
+        prompt: "A glider has a 4.0 m wingspan. How wide is the wing on a 1:8 scale model, tip to tip?",
         options: ["0.50 m", "0.25 m", "32 m", "2.0 m"],
         answer: 0,
         why: "Lengths scale by k = 1/8, so 4.0 / 8 = 0.50 m. The 1/64 and 1/512 factors apply to area and volume, not to lengths.",
       },
       {
-        prompt: "Every linear dimension of a steel bracket doubles. Its mass changes by a factor of…",
+        prompt: "If you double every dimension of a solid steel bracket, by what factor does its mass increase?",
         options: ["2", "4", "8", "16"],
         answer: 2,
         why: "With the same material, mass follows volume. Doubling every length multiplies volume by 2³ = 8, so the mass also goes up by a factor of 8.",
@@ -124,24 +124,24 @@ export const mathLessons: Lesson[] = [
     index: 2,
     title: "Algebra as a design tool",
     minutes: 40,
-    lede: "Isolate any unknown in a formula, substitute numbers once the symbols are sorted, and check the answer by putting it back.",
-    opening: { mode: "prose", heading: "Get the rule on the table first" },
+    lede: "Rearrange a formula to find a missing measurement. Check the answer by putting it back in the original equation.",
+    opening: { mode: "prose", heading: "How much cross-sectional area do we need?" },
     readFlow: [
-      { kind: "idea", idea: 0, label: "Rule" },
-      { kind: "idea", idea: 1, label: "Why it matters" },
-      { kind: "example", heading: "Now apply it" },
-      { kind: "idea", idea: 2, label: "Boundary or extension" },
-      { kind: "move", heading: "Practical use" },
+      { kind: "idea", idea: 0, label: "Equality" },
+      { kind: "idea", idea: 1, label: "Order of operations" },
+      { kind: "example", heading: "Finding the minimum area" },
+      { kind: "idea", idea: 2, label: "Changing the load" },
+      { kind: "move", heading: "Solving for a different quantity" },
     ],
     start:
-      "The formula σ = F/A gives stress when you know force and area. In design, you often need to run it backward: the load and allowable stress are known, so what area do you need? || Rearranging a formula is just undoing the operations around the unknown while doing the same thing to both sides. || Do the symbolic rearrangement first. Once the unknown is alone, put the numbers in. That keeps the logic visible and makes the result easier to check.",
-    use: "When a formula connects the quantities and you know all but one. || Identify the unknown. Undo what the formula does to it — addition and subtraction first, then multiplication and division, then powers and roots — applying each inverse operation to both sides. Substitute numbers only after the unknown stands alone. || Stop when the unknown is alone on one side. Then substitute, compute once, and check by feeding the answer back into the original form.",
+      "A bar has to carry a pull of 12 kN. The allowable stress is 150 MPa. How much cross-sectional area does the bar need? || For a straight bar pulled along its centre, the average stress σ (sigma) is the force F divided by the cross-sectional area A. The formula is σ = F/A. || We want A. Multiply both sides by A to get σA = F. Then divide both sides by σ to get A = F/σ. Now we can put in the numbers.",
+    use: "You know all but one quantity in a formula. || Circle the unknown. Undo the outermost operation first, applying the same change to both sides. Keep going until the unknown stands alone. || Substitute the numbers with their units. Put the result back in the original equation to see whether it gives the expected value.",
     example:
-      "Allowable stress 150 MPa, tensile load 12 kN. What cross-sectional area is required? || A = F/σ = 12,000 N / (150 × 10⁶ N/m²) = 8.0 × 10⁻⁵ m² = 80 mm². A 10 × 8 mm bar lands exactly on the line — take the next size up. || Check by substitution: F/A = 12,000 / (80 × 10⁻⁶) = 150 × 10⁶ Pa = 150 MPa. Putting the answer back into the original form confirms it.",
+      "Find the area that puts the bar right at its 150 MPa limit. A kilonewton is 1000 N, so 12 kN is 12,000 N. One megapascal (MPa) is one newton per square millimetre. || A = F/σ = 12,000 N ÷ (150 N/mm²) = 80 mm². A rectangular bar 10 mm wide and 8 mm thick has exactly this area. || Check the stress. 12,000 N ÷ 80 mm² = 150 N/mm² = 150 MPa. A smaller area would exceed the limit. At 80 mm² there’s no extra margin in this calculation.",
     ideas: [
       {
         heading: "Treat both sides the same",
-        body: "Whatever operation you apply to one side of an equation, apply to the other side as well. That is the whole rule. If a rearrangement goes wrong, check whether one side received an operation the other did not.",
+        body: "Both sides of an equation represent the same value. Add 7 to each side of x − 7 = 12 and you get x = 19. Try it in the original equation. Does 19 − 7 give you 12?",
         formula: "a = b  ⇒  a + c = b + c",
         help: [
           {
@@ -184,8 +184,9 @@ export const mathLessons: Lesson[] = [
       },
       {
         heading: "Undo the operations in reverse",
-        body: "If the unknown has several operations wrapped around it, remove them in reverse order. Undo addition or subtraction, then multiplication or division, then powers or roots as needed. Work one step at a time so you can see exactly what changed.",
+        body: "In y = kx² + c, you square x, multiply by k, then add c. To find x from y, work backwards. Subtract c, divide by k, then take the square root.",
         formula: "y = kx² + c  ⇒  x = ±√((y − c)/k)",
+        formulaNote: "This assumes k is nonzero and (y − c)/k is at least zero. The ± sign gives both possible roots. For a length, choose the nonnegative value.",
         help: [
           {
             trigger: "Run a formula backward",
@@ -232,7 +233,7 @@ export const mathLessons: Lesson[] = [
       },
       {
         heading: "Put the numbers in last",
-        body: "Keeping the formula symbolic until the unknown is isolated reduces rounding and leaves you with a reusable relationship. A = F/σ is useful for every load case, not only the one in the example.",
+        body: "A = F/σ lets you predict what will happen if the design changes. Double the pull to 24 kN while keeping the same stress limit, and you’ll need twice the area, or 160 mm².",
         help: [
           {
             trigger: "Why symbols first?",
@@ -258,26 +259,26 @@ export const mathLessons: Lesson[] = [
     ],
     bench: "rearrange",
     prompt:
-      "For each of the three bench formulas, solve for every unknown in turn: write the rearranged form on paper first, then confirm it against the bench readout.",
-    note: "The bench does the arithmetic. Your job is the rearrangement — the bench only confirms that the symbols landed where you said they would.",
+      "Solve σ = F/A for A. Write the formula down before you select A on the bench. || Change the unknown to F. Then try the same approach with voltage (V = I · R) and density (ρ = m/V).",
+    note: "The letter V means voltage in the electrical formula and volume in the density formula. Use the units beside each slider to tell them apart.",
     checks: [
       {
-        prompt: "From F = ma, acceleration a equals…",
+        prompt: "How do you solve F = ma for acceleration a?",
         options: ["F/m", "m/F", "F·m", "F − m"],
         answer: 0,
-        why: "Divide both sides by m: F/m = a. Division by m undoes multiplication by m — the reverse-order rule in a single step.",
+        why: "Divide both sides by the mass m. On the right, ma/m simplifies to a, leaving a = F/m.",
       },
       {
-        prompt: "From P = F/A, the force F equals…",
+        prompt: "Given pressure P = F/A, which expression gives the force F?",
         options: ["P·A", "P/A", "A/P", "P + A"],
         answer: 0,
-        why: "Multiply both sides by A. Force is pressure times area — and the units agree: (N/m²)(m²) = N.",
+        why: "Multiply both sides by A to get F = P·A. The units confirm it because (N/m²) × m² = N.",
       },
       {
-        prompt: "y = 2x² and y = 72. The positive root for x is…",
+        prompt: "If y = 2x² and y = 72, what’s the positive value of x?",
         options: ["6", "36", "12", "−6"],
         answer: 0,
-        why: "x² = 36, so x = ±6; a length takes the positive root. Note the order: divide by 2 first (undo the multiplication), then take the root (undo the square).",
+        why: "Divide 72 by 2 first to get x² = 36. Both 6 and −6 work, and the question asks for the positive root.",
       },
       {
         prompt: "Why substitute numbers only after the unknown stands alone?",
@@ -288,7 +289,7 @@ export const mathLessons: Lesson[] = [
           "It makes the final answer larger",
         ],
         answer: 1,
-        why: "Early substitution rounds at every step and answers one instance. Late substitution rounds once and leaves A = F/σ behind for the next load.",
+        why: "You can reuse A = F/σ for another load, check that it gives units of area, and wait until the end to round your result.",
       },
     ],
     passAt: RUNWAY_PASS_AT,
@@ -299,32 +300,32 @@ export const mathLessons: Lesson[] = [
     index: 3,
     title: "Powers and scientific notation",
     minutes: 30,
-    lede: "Move between prefixes, powers of ten, and scientific notation without friction, and predict how area and volume respond to size changes.",
-    opening: { mode: "steps", heading: "Read this as a decision", labels: ["What you see", "What it means", "What to do"] },
+    lede: "Read scientific notation, convert squared and cubed units, and predict how a part’s size affects its mass.",
+    opening: { mode: "steps", heading: "Why does a unit have an exponent?", labels: ["A bracket on the scale", "Powers of ten", "A fourth power"] },
     readFlow: [
-      { kind: "move", heading: "The decision routine" },
-      { kind: "idea", idea: 0, label: "Criterion 1" },
-      { kind: "idea", idea: 1, label: "Criterion 2" },
-      { kind: "example", heading: "Decision example" },
-      { kind: "idea", idea: 2, label: "Criterion 3" },
+      { kind: "idea", idea: 0, label: "Metric prefixes" },
+      { kind: "idea", idea: 1, label: "Unit conversions" },
+      { kind: "example", heading: "Estimating the mass of a bracket" },
+      { kind: "idea", idea: 2, label: "Scale models" },
+      { kind: "move", heading: "Converting a unit raised to a power" },
     ],
     start:
-      "A stiffness calculation supplies I = 2.4 × 10⁻⁹ m⁴, but the CAD tool expects mm⁴. I is the second moment of area: a cross-section geometry property about a chosen axis, not mass or a four-dimensional volume. Its definition weights area (length²) by squared distance (length²), giving length⁴. You can convert it without learning beam design first. || Scientific notation separates the coefficient from the power of ten. Metric prefixes do the same job with names: milli is 10⁻³, kilo is 10³, mega is 10⁶. Changing a prefix and tidying the scientific notation are two different steps. || Raise the conversion factor to the same power as the unit: 1 m⁴ = (1000 mm)⁴ = 10¹² mm⁴. Then 2.4 × 10⁻⁹ × 10¹² = 2.4 × 10³ mm⁴ = 2400 mm⁴. Multiply exponents for a power of a power; add exponents when multiplying powers of ten.",
-    use: "When numbers span many orders of magnitude, or a unit change crosses prefixes. || Convert by shifting the exponent: each factor of 10³ moves milli↔unit↔kilo. When multiplying, add exponents; when dividing, subtract. Keep one digit before the decimal point. || Stop when the exponent and the prefix agree — 2.4 × 10³ mm⁴, and never 2.4 × 10⁻⁹ mm⁴ (the old exponent with the new label).",
+      "You’ve measured a small aluminum bracket in millimetres. Your material table lists density in kilograms per cubic metre. How many times do you need to convert from millimetres to metres to find the mass? || Once for each of the three lengths. A millimetre is 10⁻³ m, or 1/1000 of a metre. A cubic millimetre is (10⁻³)³ m³ = 10⁻⁹ m³. That’s one billionth of a cubic metre. || You’ll even see m⁴ in beam calculations. The second moment of area I describes cross-section geometry about an axis. It weights area (length²) by squared distance from that axis (length²). To convert I = 2.4 × 10⁻⁹ m⁴ to mm⁴, use (10³)⁴ = 10¹². That gives 2.4 × 10⁻⁹ × 10¹² = 2.4 × 10³ mm⁴, or 2400 mm⁴.",
+    use: "You’re changing the units of an area, a volume, or another quantity with an exponent. || Write the conversion for one length. Raise the whole conversion factor to the unit’s power. Multiply the coefficients and add the exponents of ten. || Check which way the number changed. Expressing the same volume in smaller units should give a larger number.",
     example:
       "An aluminum bracket measures 80 × 50 × 6 mm. Estimate its mass. Given: ρ(aluminum) ≈ 2700 kg/m³ (typical, from material tables). ρ is the Greek letter rho and means density: mass per unit volume. This number is looked up, not calculated from the dimensions; you are not expected to memorize it. || Geometry gives the volume: V = 80 × 50 × 6 = 24,000 mm³ = 2.4 × 10⁴ mm³. Since 1 m = 10³ mm, 1 m³ = 10⁹ mm³, so V = 2.4 × 10⁻⁵ m³. The material supplies the density: ρ ≈ 2700 kg/m³. Now use mass = density × volume: m = ρV = (2700 kg/m³)(2.4 × 10⁻⁵ m³) = 0.0648 kg = 64.8 g ≈ 65 g. || The cubic metres cancel and kilograms remain. The dimensions gave us volume; the material table gave us density; their product gave us mass. 65 g is plausible for this small solid bracket. Use the actual alloy datasheet when a precise density matters.",
     exampleHelp: [{ concept: "material-density" }],
     ideas: [
       {
         heading: "Know the common prefixes",
-        body: "Milli = 10⁻³, micro = 10⁻⁶, nano = 10⁻⁹, kilo = 10³, mega = 10⁶, and giga = 10⁹. You will see these constantly. Take a given stress of 150 MPa. Mega supplies 10⁶, giving 150 × 10⁶ Pa. Now rewrite 150 as 1.5 × 10²: (1.5 × 10²) × 10⁶ = 1.5 × 10⁸ Pa = 150,000,000 Pa. The extra 10² came from rewriting 150, not from mega. In standard scientific notation the nonzero coefficient has magnitude at least 1 and less than 10.",
+        body: "Metric prefixes tell you how many powers of ten to use. Milli, micro, and nano mean 10⁻³, 10⁻⁶, and 10⁻⁹. Kilo, mega, and giga mean 10³, 10⁶, and 10⁹. To convert 150 MPa, start with 150 × 10⁶ Pa. Scientific notation needs one nonzero digit before the decimal point. Write 150 as 1.5 × 10², then combine the powers to get 1.5 × 10⁸ Pa, or 150,000,000 Pa.",
         formula: "1 GPa = 10⁹ Pa,   1 mm = 10⁻³ m",
         formulaNote: "Capital M means mega (one million). Lowercase m means milli in a prefix, but m alone is the unit metre. Read the complete unit.",
         help: [{ concept: "scientific-notation-normalize" }],
       },
       {
-        heading: "Exponents add under multiplication",
-        body: "(a × 10ᵐ)(b × 10ⁿ) = ab × 10ᵐ⁺ⁿ. Division subtracts. For the bracket, 1 mm = 10⁻³ m, so 1 mm³ = (10⁻³)³ m³ = 10⁻⁹ m³. Going the other way, 1 m³ = 10⁹ mm³. The conversion direction matters as much as the cube.",
+        heading: "When do you add exponents?",
+        body: "Multiplying powers of ten adds their exponents. For the bracket, 2.4 × 10⁴ mm³ × (10⁻⁹ m³ / 1 mm³) gives 2.4 × 10⁻⁵ m³ because 4 + (−9) = −5. Dividing powers of ten works the other way. Subtract the exponent in the denominator.",
         formula: "(a × 10ᵐ)(b × 10ⁿ) = ab × 10ᵐ⁺ⁿ",
         help: [
           { concept: "powered-unit-conversion" },
@@ -360,8 +361,8 @@ export const mathLessons: Lesson[] = [
     ],
     bench: "powers",
     prompt:
-      "Set k = 2 and record what happens to side, area, volume, and mass. Then set k = 0.5. Write the general rule before the bench confirms it.",
-    note: "The bench cube is aluminum at 2.7 g/cm³. The scaling rule does not care about the material — k² and k³ are pure geometry.",
+      "Predict the area, volume, and mass when every edge doubles. Set k = 2 to check. || Now set k = 0.5. Compare the smaller cube with the original 10 mm cube.",
+    note: "Both cubes use the same density of 2.7 g/cm³. For this material, doubling the volume also doubles the mass.",
     checks: [
       {
         prompt: "2.4 × 10⁻⁹ m⁴ expressed in mm⁴ is…",
@@ -396,20 +397,20 @@ export const mathLessons: Lesson[] = [
     index: 4,
     title: "Graphs and proportional reasoning",
     minutes: 35,
-    lede: "Read slope and intercept from a line, distinguish direct from inverse proportion, and turn two calibration points into a working instrument.",
-    opening: { mode: "prose", heading: "Use the example to find the pattern" },
+    lede: "Use two sensor readings to find a slope and an intercept. Test whether a relationship is directly proportional, inversely proportional, or neither.",
+    opening: { mode: "prose", heading: "What does the sensor reading mean?" },
     readFlow: [
-      { kind: "example", heading: "Start with the example" },
-      { kind: "idea", idea: 0, label: "Underlying rule" },
-      { kind: "idea", idea: 1, label: "Pattern" },
-      { kind: "idea", idea: 2, label: "What to watch" },
-      { kind: "move", heading: "Apply it yourself" },
+      { kind: "example", heading: "From millivolts to kilograms" },
+      { kind: "idea", idea: 0, label: "Reading the axes" },
+      { kind: "idea", idea: 1, label: "Comparing measurements" },
+      { kind: "idea", idea: 2, label: "Calibration check" },
+      { kind: "move", heading: "Fitting a line to your own readings" },
     ],
     start:
-      "A load cell reads 2.1 mV at 10 kg and 10.5 mV at 50 kg. If the sensor is linear, those two points let us build a calibration equation. || Slope is the change in y divided by the change in x. The intercept is the value of y when x is zero. Put them together and you get y = mx + b. || Two points define a line, but they do not prove the real system is linear. A third point is useful because it tells you whether the line actually predicts something it was not fitted to.",
-    use: "When paired measurements fall on (or near) a line, or you need to classify a relationship as direct or inverse. || Compute slope from two points: m = Δy/Δx. Find b from one point: b = y − mx. Read new values off the equation, and check that the intercept makes physical sense. || Stop when the line predicts a third, held-back calibration point. If the residuals curve instead of scattering, the relationship is not linear — say so instead of forcing it.",
+      "A load cell is a sensor that turns a force into an electrical signal. A 10 kg mass gives a reading of 2.1 millivolts (mV). With 50 kg the reading rises to 10.5 mV. How could we use the sensor to measure an unknown mass? || Put mass on the horizontal axis and voltage on the vertical axis. If we assume a straight line between the readings, its slope tells us how much voltage each extra kilogram adds. || The line’s intercept is the voltage it predicts with nothing on the sensor. Together, the slope m and intercept b give the equation y = mx + b.",
+    use: "The measurements look close to a straight line. || Choose two points with different x values. Calculate the slope m = Δy/Δx. Use either point to find b = y − mx. || Test your equation on a fresh measurement. Compare the difference with the precision of the instrument and look for a pattern across several readings.",
     example:
-      "Calibrate the load cell: (10 kg, 2.1 mV) and (50 kg, 10.5 mV). What weight gives 6.93 mV? || Rise = (10.5 − 2.1) mV = 8.4 mV. Run = (50 − 10) kg = 40 kg, using the two calibration loads. Slope m = 8.4/40 = 0.21 mV/kg. Substitute the first reading: 2.1 = 0.21 × 10 + b = 2.1 + b, so b = 0 mV. Now V = 0.21·W, and W = 6.93/0.21 = 33 kg. || For these supplied readings, b = 0 predicts zero voltage at zero load; that still needs checking on the actual sensor. A real zero-load offset is possible. The 33 kg result is interpolation between our calibration points, not evidence that the line holds outside them.",
+      "Use the readings (10 kg, 2.1 mV) and (50 kg, 10.5 mV). What mass gives 6.93 mV? || The voltage rises by 8.4 mV as the mass increases by 40 kg. The slope is 8.4/40 = 0.21 mV/kg. At 10 kg, b = 2.1 − 0.21 × 10 = 0 mV. Divide the new reading by the slope to get 6.93 mV ÷ (0.21 mV/kg) = 33 kg. || The answer falls between 10 and 50 kg. Using a line between known points is called interpolation. Predicting what happens outside that range, even at zero load, takes another check.",
     exampleHelp: [
       {
             "trigger": "Where did 50 − 10 come from?",
@@ -602,35 +603,35 @@ export const mathLessons: Lesson[] = [
         help: [{ trigger: "How does this show up at a drill press?", title: "Same cutting speed, different drill diameter", intro: "Keep the surface cutting speed fixed and a larger drill must turn more slowly.", sections: [{ heading: "Where the factor comes from", body: "RPM = 12 × SFM/(π × D) ≈ 3.82 × SFM/D when D is in inches and SFM is surface feet per minute. The 12 converts feet to inches, πD is the circumference, and 3.82 is the rounded 12/π—not a material property." }, { heading: "Use the supplied practice speed", items: ["At a given 100 SFM and D = 0.5 in: RPM ≈ 3.82 × 100/0.5 = 764.", "At the same 100 SFM and D = 1 in: RPM ≈ 382.", "Doubling diameter halves RPM because RPM × D stays constant at this cutting speed."] }], caution: "100 SFM is an exercise input, not a recommended speed for every drill or material. Use the tool maker’s guidance for an actual cut." }],
       },
       {
-        heading: "Real data will not sit perfectly on the line",
-        body: "Measured points usually scatter around the fitted line. What matters is the pattern of the misses. Random-looking residuals are compatible with a linear model; a curve or trend in the residuals suggests the model is missing something.",
+        heading: "Test the line with a fresh reading",
+        body: "A residual is the measured value minus the value your line predicts. At 30 kg the line predicts 0.21 × 30 = 6.30 mV. If the sensor reads 6.34 mV, the residual is +0.04 mV. A single difference could come from measurement noise. If the residuals trace a curve over several loads, a straight line may miss part of the sensor’s response.",
       },
     ],
     bench: "slope",
     prompt:
-      "Match the dashed line with the slope and intercept sliders. Then classify each three-pair practice set as direct, inverse, or neither, and check the ratio and product before moving on.",
-    note: "The bench line is exact. Real calibration data scatters around the line — the bench is the idealization the noisy data is judged against.",
+      "Match the dashed line by adjusting the slope and intercept. || Classify each set of three points as direct, inverse, or neither. Check both the ratio and the product.",
+    note: "The bench uses an exact line. The practice sets let you test what stays constant as x changes.",
     checks: [
       {
-        prompt: "Through (0, 3) and (4, 11), the slope is…",
+        prompt: "What’s the slope of the line through (0, 3) and (4, 11)?",
         options: ["2", "3", "8", "1/2"],
         answer: 0,
         why: "(11 − 3)/(4 − 0) = 8/4 = 2. Rise 8 over run 4.",
       },
       {
-        prompt: "The load-cell line is V = 0.21·W. A reading of 6.93 mV means…",
+        prompt: "A load cell follows V = 0.21·W, with V in millivolts and W in kilograms. What mass gives a reading of 6.93 mV?",
         options: ["33 kg", "3.3 kg", "330 kg", "0.21 kg"],
         answer: 0,
         why: "W = V/m = 6.93/0.21 = 33. The units work: mV ÷ (mV/kg) = kg.",
       },
       {
-        prompt: "A fixed amount of work done at twice the power takes…",
+        prompt: "If you double the useful power, how long does the same amount of work take?",
         options: ["half the time", "twice the time", "the same time", "four times the time"],
         answer: 0,
-        why: "time = work/power is inverse proportion: double the denominator, halve the result.",
+        why: "Time equals work divided by power. For the same job, doubling the power halves the time.",
       },
       {
-        prompt: "The load-cell calibration has intercept b = 0. That means…",
+        prompt: "The fitted calibration line has an intercept of zero. What does the line predict?",
         options: [
           "No load gives no signal",
           "The cell is broken",
@@ -649,8 +650,8 @@ export const mathLessons: Lesson[] = [
     index: 5,
     title: "Geometry, triangles, and vectors",
     minutes: 45,
-    lede: "Resolve a force into components with sine and cosine, move between degrees and radians, and add vectors the way equilibrium demands.",
-    opening: { mode: "prose", heading: "Start with the physical situation" },
+    lede: "Split a force into horizontal and vertical components, convert between degrees and radians, and find the combined pull of two cables.",
+    opening: { mode: "prose", heading: "How much of the pull lifts the bracket?" },
     readFlow: [
       { kind: "idea", idea: 0, label: "Name the sides" },
       { kind: "idea", idea: 1, label: "Choose the angle unit" },
@@ -659,10 +660,10 @@ export const mathLessons: Lesson[] = [
       { kind: "move", heading: "When to use it" },
     ],
     start:
-      "A cable pulls a bracket with 500 N at 35° above horizontal. For the next calculation, that angled force is easier to use as a horizontal component and a vertical component. || In a right triangle, sine, cosine, and tangent connect the angle to the side ratios. The ratios do not depend on the triangle's overall size. || Resolve the vector into components first. Later equilibrium and stress calculations are almost always written along chosen axes, so this is a basic move you will keep using.",
-    use: "When a force, velocity, or displacement arrives at an angle and the analysis needs axis-aligned pieces. || Draw the right triangle with the vector as the hypotenuse. The adjacent component is magnitude × cos θ, the opposite is magnitude × sin θ. Add vectors by adding their components separately, then recombine with Pythagoras. || Stop when you have (Rx, Ry) — or rebuild the magnitude and check it matches. For one resolved vector, √(Rx² + Ry²) should recover its magnitude. For several vectors, it gives the resultant magnitude, not the sum of their individual magnitudes.",
+      "A cable pulls on a bracket with 500 newtons (N) of force at 35° above horizontal. How much of that pull acts upward, and how much acts to the right? || Draw an arrow along the cable. Drop a vertical line from its tip to the horizontal line through its base. The two short sides of the right triangle now show the horizontal and vertical parts of the pull. || The force has both a size and a direction. That makes it a vector. We call the two parts its components, and we can use sine and cosine to find them.",
+    use: "You need to combine forces, velocities, or displacements that point in different directions. || Choose positive directions for x and y. For a vector at angle θ measured counterclockwise from positive x, multiply its magnitude by cos θ for x and by sin θ for y. Add the signed components on each axis. || For one vector, √(Fx² + Fy²) should recover its original magnitude. For several forces, √(Rx² + Ry²) gives the size of their combined pull.",
     example:
-      "Resolve the 500 N cable pull at 35° above horizontal. || Fx = 500·cos 35° ≈ 500 × 0.819 = 410 N. Fy = 500·sin 35° ≈ 500 × 0.574 = 287 N. || Check: √(410² + 287²) = √(168100 + 82369) = √250469 ≈ 500 N. The components recombine to the original magnitude, so the split is consistent.",
+      "Split a 500 N pull at 35° above horizontal into its rightward and upward components. Set the calculator to degrees. || The horizontal side is adjacent to 35°, so Fx = 500 N × cos 35° ≈ 410 N. The vertical side is opposite the angle, so Fy = 500 N × sin 35° ≈ 287 N. || Because 35° is less than 45°, the horizontal pull should be larger. It is. The rounded components also give √(410² + 287²) ≈ 500 N, close to the original pull.",
     exampleHelp: [{ concept: "angle-measurement" }],
     ideas: [
       triangleSidesIdea,
@@ -671,20 +672,20 @@ export const mathLessons: Lesson[] = [
     ],
     bench: "trig",
     prompt:
-      "Set 35° and read off the components of a 500 N pull. Then swing the angle to 0° and 90° and say in one sentence what happens to each component at the extremes.",
+      "Set the cable angle to 35° and read both components. || Predict which component will reach zero at 0° and which will reach zero at 90°. Check both ends of the slider.",
     note: TRIG_MEASUREMENT_NOTE,
     checks: [
       {
         prompt: "sin 30° equals…",
         options: ["0.5", "√3/2 ≈ 0.866", "1", "0"],
         answer: 0,
-        why: "The 30-60-90 triangle: the side opposite 30° is half the hypotenuse. Worth memorizing alongside sin 45° = √2/2.",
+        why: "The side opposite 30° in a right triangle is half the length of the hypotenuse. Dividing the two lengths gives sin 30° = 0.5.",
       },
       {
         prompt: "The cable's horizontal component (500 N at 35°) is…",
         options: ["500·cos 35° ≈ 410 N", "500·sin 35° ≈ 287 N", "500·tan 35° ≈ 350 N", "500 N"],
         answer: 0,
-        why: "Horizontal is adjacent to the 35° angle: adjacent = hypotenuse × cos. The sine gives the vertical piece.",
+        why: "The angle is measured from the horizontal, so the horizontal side is adjacent to 35°. Multiply the full force by cos 35° to get about 410 N.",
       },
       {
         prompt: "180° expressed in radians is…",
@@ -694,7 +695,7 @@ export const mathLessons: Lesson[] = [
       },
       {
         prompt:
-          "Two come-alongs work a seized engine stand across the shop floor: one pulls 500 N along the floor line (0°), the other 300 N at 60° to that line. The resultant pull is…",
+          "Two cables pull a stand across a workshop floor. Viewed from above, the first pulls 500 N along a line on the floor. The second pulls 300 N at 60° to that line. What is the combined pull?",
         options: [
           "700 N at 21.8° to the floor line",
           "800 N at 30° to the floor line",

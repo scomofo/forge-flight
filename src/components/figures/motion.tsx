@@ -80,7 +80,8 @@ export type FigureClock = {
  * motion it stays on the final frame.
  */
 export function useFigureClock(duration: number, target?: RefObject<Element | null>): FigureClock {
-  const reduced = useReducedMotion();
+  const [printing, setPrinting] = useState(false);
+  const reduced = useReducedMotion() || printing;
   const [raw, setRaw] = useState(duration);
   const [playing, setPlaying] = useState(false);
   const [engaged, setEngaged] = useState(false);
@@ -119,18 +120,17 @@ export function useFigureClock(duration: number, target?: RefObject<Element | nu
     return () => io.disconnect();
   }, [reduced, target]);
 
-  // Print the static figure, whatever frame is on screen.
+  // Derive the printed frame without losing the reader's current step.
   useEffect(() => {
-    const before = () =>
-      flushSync(() => {
-        started.current = true;
-        held.current = true;
-        setPlaying(false);
-        setRaw(duration);
-      });
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
     window.addEventListener("beforeprint", before);
-    return () => window.removeEventListener("beforeprint", before);
-  }, [duration]);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
 
   const take = () => {
     started.current = true;
@@ -219,7 +219,7 @@ export function AnimatedFigure({
   steps.forEach((s, i) => {
     if (t >= s.at - 1e-6) idx = i;
   });
-  const rows = still || !readouts ? [] : readouts(t);
+  const rows = readouts?.(t) ?? [];
   return (
     <ClockContext.Provider value={clock}>
       <figure ref={ref} className={FIGURE_BOX}>
@@ -250,9 +250,11 @@ export function AnimatedFigure({
                   type="button"
                   aria-current={i === idx ? "step" : undefined}
                   aria-label={`Step ${i + 1}: ${s.label}`}
-                  onClick={() => clock.seek(s.at, true)}
+                  // Step times are the start of each reveal. Pause on the
+                  // completed drawing, just before the next step begins.
+                  onClick={() => clock.seek(steps[i + 1] ? steps[i + 1].at - 0.01 : duration)}
                   className={cn(
-                    "inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1 text-[13px] font-medium transition-colors duration-150",
+                    "inline-flex min-h-11 items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-medium transition-colors duration-150",
                     i === idx
                       ? "border-accent bg-accent text-accent-ink"
                       : i < idx
@@ -290,7 +292,7 @@ export function AnimatedFigure({
             </div>
           </>
         )}
-        <figcaption className={FIGCAPTION} aria-live={clock.engaged ? "polite" : undefined}>
+        <figcaption className={FIGCAPTION} aria-live={clock.engaged && !clock.playing ? "polite" : undefined}>
           {steps[idx].caption}
         </figcaption>
       </figure>

@@ -1408,9 +1408,9 @@ function GliderSynth() {
 function CapMastery() {
   const opts: Array<[string, string, boolean]> = [
     ["recheck the arithmetic", "checked twice", false],
-    ["average the two", "theology", false],
-    ["rebuild it stiffer", "a patch", false],
-    ["read the ledger", "root clamp: assumed", true],
+    ["average the two", "hides the gap", false],
+    ["rebuild it stiffer", "cause still unknown", false],
+    ["read the ledger", "assumed rigid clamp", true],
   ];
   const top = 100;
   const dy = 44;
@@ -1425,26 +1425,26 @@ function CapMastery() {
     <AnimatedFigure
       height={320}
       duration={4.3}
-      alt="A decision fork from the question 'measured 0.61 mm against predicted 0.46 mm, first move?' to four answers: recheck arithmetic, average, and rebuild stiffer are crossed out; reading the assumption ledger, where the root clamp is marked assumed, is ticked."
+      alt="The test shows 0.61 mm of deflection and the model predicts 0.46 mm. The chart points to the first assumption to check. Can the wing root rotate?"
       steps={[
-        { at: 0, label: "Question", caption: "The test measured 0.61 mm against the model's 0.46 mm: what is the first move?" },
+        { at: 0, label: "Question", caption: "You measured 0.61 mm of deflection. The model predicted 0.46 mm. What would you check first?" },
         {
           at: 0.6,
-          label: "Tempting",
-          caption: "The tempting answers: recheck the arithmetic (checked twice), average the two (theology), rebuild it stiffer (a patch).",
+          label: "Options",
+          caption: "You’ve checked the arithmetic twice. Averaging the numbers or stiffening the part won’t tell you why the test and prediction differ.",
         },
-        { at: 2.5, label: "Ledger", caption: "The cycle's answer is the assumption ledger, where the root clamp is marked assumed." },
+        { at: 2.5, label: "Ledger", caption: "Read the assumption ledger. The model treats the wing root as rigidly clamped. Does the real joint move?" },
         {
           at: 3.5,
           label: "Correction",
           caption:
-            "Three tempting answers reach for numbers or hardware; the cycle reaches for the assumption ledger first. That sentence is what a filed correction carries forward.",
+            "Watch the glued joint as you load the wing. Even a small rotation at the root can increase the deflection at the tip.",
         },
       ]}
     >
       {({ t }) => (
         <>
-          <rect x={90} y={14} width={300} height={50} rx={6} fill={C.soft} stroke={C.ink} strokeWidth={1.5} />
+          <rect x={40} y={14} width={400} height={50} rx={6} fill={C.soft} stroke={C.ink} strokeWidth={1.5} />
           <Label x={240} y={32} size={15}>
             test 0.61 mm vs model 0.46 mm
           </Label>
@@ -1480,7 +1480,7 @@ function CapMastery() {
             );
           })}
           <Label x={240} y={top + 4 * dy + 20} size={18} serif tone="accent" opacity={op(seg(t, 3.6, 4.1))}>
-            assumptions before arithmetic
+            Does the joint rotate under load?
           </Label>
         </>
       )}

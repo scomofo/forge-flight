@@ -1,10 +1,8 @@
 /**
  * The 45-minute, open-resource placement diagnostic for the math runway.
  *
- * 24 questions, 4 per topic across six topics. It assigns modules — it never
- * assigns a pass/fail label. A topic at 4 of 4 tests out of its module —
- * the same bar the module's own check sets (RUNWAY_PASS_AT). 0–3 of 4 takes
- * the module.
+ * Four questions per topic. Recommend a lesson if any of its topics
+ * scored below 4/4. Placement never changes a lesson score.
  */
 
 export const DIAGNOSTIC_TOPICS = [
@@ -41,10 +39,10 @@ export const diagnosticQuestions: DiagnosticQuestion[] = [
   {
     id: "ru-1",
     topic: "ratios-units",
-    prompt: "A bolt is specified as 12 mm diameter. In inches that is about…",
+    prompt: "A bolt measures 12 mm across. About how many inches is that? Use 1 in = 25.4 mm.",
     options: ["0.47 in", "4.7 in", "0.047 in", "305 in"],
     answer: 0,
-    why: "12 / 25.4 ≈ 0.47. A bolt is finger-scale, not arm-scale — the estimate kills the other answers.",
+    why: "Divide by the number of millimetres in an inch. 12 ÷ 25.4 ≈ 0.47 in, just under half an inch.",
   },
   {
     id: "ru-2",
@@ -57,40 +55,40 @@ export const diagnosticQuestions: DiagnosticQuestion[] = [
       "60 km/h × 1",
     ],
     answer: 0,
-    why: "km must cancel (bottom of the factor) and hours must cancel: 60 × 1000/3600 ≈ 16.7 m/s.",
+    why: "In one hour, you travel 60 × 1000 m. Divide by the 3600 seconds in an hour and you get about 16.7 m/s.",
   },
   {
     id: "ru-3",
     topic: "ratios-units",
-    prompt: "A recipe for 4 parts uses 250 g of resin. For 10 parts you need…",
+    prompt: "Four identical parts take 250 g of resin. How much resin do you need for ten?",
     options: ["625 g", "1000 g", "250 g", "62.5 g"],
     answer: 0,
-    why: "Scale factor 10/4 = 2.5; 250 × 2.5 = 625 g. Ratios scale the quantity, not the ratio.",
+    why: "Each part takes 250 ÷ 4 = 62.5 g. Multiply that by ten for a total of 625 g.",
   },
   {
     id: "ru-4",
     topic: "ratios-units",
-    prompt: "A drawing is 1:50. A wall measures 4 cm on the drawing. The real wall is…",
+    prompt: "On a 1:50 drawing, a wall measures 4 cm. How long is the actual wall?",
     options: ["2.0 m", "0.08 m", "200 m", "4 m"],
     answer: 0,
-    why: "4 cm × 50 = 200 cm = 2.0 m. The drawing is smaller than reality, so you multiply.",
+    why: "Each centimetre on the drawing stands for 50 cm. The wall is 4 × 50 cm = 200 cm, or 2 m.",
   },
   // ——— algebra ———
   {
     id: "al-1",
     topic: "algebra",
-    prompt: "If v = d/t, then t equals…",
+    prompt: "A trip covers distance d at a steady speed v. If v = d/t, how do you find the time t?",
     options: ["d/v", "v/d", "d·v", "v − d"],
     answer: 0,
-    why: "Multiply both sides by t, divide by v: t = d/v. Units check: m ÷ (m/s) = s.",
+    why: "Multiply both sides by t to get vt = d. Divide by v for t = d/v. The units are metres divided by metres per second, leaving seconds.",
   },
   {
     id: "al-2",
     topic: "algebra",
-    prompt: "P = 2,400 W and V = 120 V. From P = VI, the current is…",
+    prompt: "A heater uses 2,400 W at 120 V. Using P = VI, what current I does it draw?",
     options: ["20 A", "288,000 A", "0.05 A", "2,520 A"],
     answer: 0,
-    why: "I = P/V = 2400/120 = 20 A. Watts per volt is amperes — the units confirm the rearrangement.",
+    why: "Divide power by voltage to get current. I = P/V = 2400 W ÷ 120 V = 20 A.",
   },
   {
     id: "al-3",
@@ -98,70 +96,70 @@ export const diagnosticQuestions: DiagnosticQuestion[] = [
     prompt: "Solve 3x + 7 = 25.",
     options: ["6", "32/3", "18", "4/3"],
     answer: 0,
-    why: "Subtract 7 (→ 3x = 18), divide by 3 (→ x = 6). Check: 3·6 + 7 = 25. 32/3 comes from adding 7, 18 from skipping the divide, and 4/3 from dividing only the 25.",
+    why: "Subtract 7 from both sides to get 3x = 18. Divide both sides by 3 to get x = 6. Putting 6 back into the equation gives 3 × 6 + 7 = 25.",
   },
   {
     id: "al-4",
     topic: "algebra",
-    prompt: "A = πr² = 78.5 cm². The radius is about…",
+    prompt: "A circle has an area of 78.5 cm². Using A = πr², what’s its approximate radius?",
     options: ["5 cm", "25 cm", "12.5 cm", "625 cm"],
     answer: 0,
-    why: "r² = 78.5/π ≈ 25, so r ≈ 5 cm. Undo the multiplication by π first, then take the root.",
+    why: "Dividing by π gives r² ≈ 25 cm². Take the positive square root to get a radius of about 5 cm.",
   },
   // ——— powers ———
   {
     id: "po-1",
     topic: "powers",
-    prompt: "3.6 × 10⁶ mm³ expressed in m³ is…",
+    prompt: "How would you write 3.6 × 10⁶ mm³ in cubic metres?",
     options: ["3.6 × 10⁻³ m³", "3.6 × 10⁻⁶ m³", "3.6 × 10³ m³", "3.6 m³"],
     answer: 0,
-    why: "1 m³ = (10³)³ = 10⁹ mm³, so divide by 10⁹: 3.6 × 10⁶⁻⁹ = 3.6 × 10⁻³ m³.",
+    why: "One cubic metre contains (10³)³ = 10⁹ cubic millimetres. Dividing by 10⁹ changes the exponent from 6 to 6 − 9 = −3, giving 3.6 × 10⁻³ m³.",
   },
   {
     id: "po-2",
     topic: "powers",
-    prompt: "250 kPa in pascals is…",
+    prompt: "How many pascals are in 250 kPa?",
     options: ["2.5 × 10⁵ Pa", "2.5 × 10² Pa", "2.5 × 10⁸ Pa", "250 Pa"],
     answer: 0,
-    why: "kilo = 10³: 250 × 10³ = 2.5 × 10⁵ Pa.",
+    why: "Each kilopascal is 1000 Pa. So 250 kPa = 250,000 Pa = 2.5 × 10⁵ Pa.",
   },
   {
     id: "po-3",
     topic: "powers",
-    prompt: "(4 × 10⁻³)² equals…",
+    prompt: "What’s the value of (4 × 10⁻³)²?",
     options: ["1.6 × 10⁻⁵", "1.6 × 10⁻⁶", "8 × 10⁻³", "1.6 × 10⁻⁹"],
     answer: 0,
-    why: "Square the digits (16) and double the exponent (−6): 16 × 10⁻⁶ = 1.6 × 10⁻⁵.",
+    why: "Square 4 to get 16. Squaring 10⁻³ doubles its exponent to −6. In scientific notation, 16 × 10⁻⁶ becomes 1.6 × 10⁻⁵.",
   },
   {
     id: "po-4",
     topic: "powers",
-    prompt: "A cube's side grows by 50% (k = 1.5). Its surface area grows by…",
+    prompt: "Each edge of a cube gets 50% longer. How many times the original surface area does it now have?",
     options: ["2.25×", "1.5×", "3.375×", "3×"],
     answer: 0,
-    why: "Area scales as k² = 2.25. (Volume would be k³ = 3.375 — the dimension sets the exponent.)",
+    why: "Each face grows in two directions. Its area becomes 1.5 × 1.5 = 2.25 times as large. The same factor applies to all six faces together.",
   },
   // ——— graphs ———
   {
     id: "gr-1",
     topic: "graphs",
-    prompt: "A line passes through (2, 5) and (6, 17). Its slope is…",
+    prompt: "What’s the slope of the line through (2, 5) and (6, 17)?",
     options: ["3", "4", "12", "1/3"],
     answer: 0,
-    why: "(17 − 5)/(6 − 2) = 12/4 = 3.",
+    why: "The rise is 17 − 5 = 12 and the run is 6 − 2 = 4. Divide the rise by the run to get 3.",
   },
   {
     id: "gr-2",
     topic: "graphs",
-    prompt: "A spring stretches 4 mm under 20 N and 10 mm under 50 N. The stiffness (slope) is…",
+    prompt: "A spring stretches 4 mm under 20 N and 10 mm under 50 N. What’s the slope of force versus extension?",
     options: ["5 N/mm", "0.2 mm/N", "200 N/mm", "30 N/mm"],
     answer: 0,
-    why: "ΔF/Δx = 30/6 = 5 N/mm. Slope units are y-units per x-unit: newtons per millimeter.",
+    why: "An extra 30 N stretches the spring another 6 mm. The slope is 30 N ÷ 6 mm = 5 N/mm.",
   },
   {
     id: "gr-3",
     topic: "graphs",
-    prompt: "For a fixed distance, travel time versus speed is…",
+    prompt: "For a trip of fixed distance, how does travel time depend on speed?",
     options: [
       "inverse: double speed, halve time",
       "direct: double speed, double time",
@@ -169,37 +167,37 @@ export const diagnosticQuestions: DiagnosticQuestion[] = [
       "quadratic",
     ],
     answer: 0,
-    why: "t = d/v. Doubling the denominator halves the result — the signature of inverse proportion.",
+    why: "Travel time is distance divided by speed. At twice the speed, you cover the same distance in half the time.",
   },
   {
     id: "gr-4",
     topic: "graphs",
-    prompt: "A calibration line through (0, 0.2) and (10, 5.2) has intercept…",
+    prompt: "A calibration line passes through (0, 0.2) and (10, 5.2). What’s its y-intercept?",
     options: ["0.2", "0.5", "5.2", "0"],
     answer: 0,
-    why: "The intercept is the value at x = 0, given directly: 0.2. This intercept is nonzero: the instrument reads 0.2 at no load — an offset to zero out or question.",
+    why: "The y-intercept is the reading when x = 0. The first point gives it directly. The instrument reads 0.2 with no input.",
   },
   // ——— geometry & trig ———
   {
     id: "gt-1",
     topic: "geometry-trig",
-    prompt: "In a right triangle the hypotenuse is 10 and the angle is 30°. The side opposite is…",
+    prompt: "A right triangle has a hypotenuse of length 10. How long is the side opposite the 30° angle?",
     options: ["5", "8.66", "10", "0.5"],
     answer: 0,
-    why: "opp = hyp × sin 30° = 10 × 0.5 = 5.",
+    why: "Sine is the opposite side divided by the hypotenuse. Multiply 10 by sin 30° to get 10 × 0.5 = 5.",
   },
   {
     id: "gt-2",
     topic: "geometry-trig",
-    prompt: "A 6 m ladder leans at 70° to the ground. Its top is at height…",
+    prompt: "A 6 m ladder leans at 70° to the ground. How high is the top?",
     options: ["6·sin 70° ≈ 5.64 m", "6·cos 70° ≈ 2.05 m", "6·tan 70° ≈ 16.5 m", "6 m"],
     answer: 0,
-    why: "Height is opposite the 70° angle: 6 sin 70° ≈ 5.64 m. The cosine gives the footprint.",
+    why: "The height is opposite the 70° angle, so use 6 m × sin 70° ≈ 5.64 m. Cosine would give the distance along the ground.",
   },
   {
     id: "gt-3",
     topic: "geometry-trig",
-    prompt: "90° in radians is…",
+    prompt: "How many radians make a 90° angle?",
     options: ["π/2", "π", "2π", "1"],
     answer: 0,
     why: "π rad = 180°, so 90° = π/2.",
@@ -207,43 +205,43 @@ export const diagnosticQuestions: DiagnosticQuestion[] = [
   {
     id: "gt-4",
     topic: "geometry-trig",
-    prompt: "A ramp rises 3 m over 12 m horizontal. Its angle satisfies…",
+    prompt: "A ramp rises 3 m over a horizontal distance of 12 m. Which equation gives its angle θ above the ground?",
     options: ["tan θ = 3/12", "sin θ = 12/3", "cos θ = 3/12", "θ = 3/12 degrees"],
     answer: 0,
-    why: "Opposite = 3, adjacent = 12, and tan = opp/adj. θ ≈ 14° — but the setup, not the angle, is the point.",
+    why: "Tangent is the opposite side divided by the adjacent side. Here that’s rise over run, so tan θ = 3/12 and θ ≈ 14°.",
   },
   // ——— vectors ———
   {
     id: "ve-1",
     topic: "vectors",
-    prompt: "A force has components (6, 8) N. Its magnitude is…",
+    prompt: "A force has horizontal and vertical components of 6 N and 8 N. What’s its magnitude?",
     options: ["10 N", "14 N", "48 N", "100 N"],
     answer: 0,
-    why: "√(36 + 64) = √100 = 10 N.",
+    why: "The components meet at a right angle. Use the Pythagorean theorem to find the magnitude, √(6² + 8²) N = 10 N.",
   },
   {
     id: "ve-2",
     topic: "vectors",
-    prompt: "Two tugboats pull east (300 N) and north (400 N). The resultant magnitude is…",
+    prompt: "One tugboat pulls a barge east with 300 N and another pulls north with 400 N. How large is their combined pull?",
     options: ["500 N", "700 N", "100 N", "120,000 N"],
     answer: 0,
-    why: "Right angle: √(300² + 400²) = 500 N. Another 3-4-5 in work clothes.",
+    why: "East and north are perpendicular. Treat the pulls as the two legs of a right triangle. The combined pull is √(300² + 400²) N = 500 N.",
   },
   {
     id: "ve-3",
     topic: "vectors",
-    prompt: "A 100 N force points straight down. Its horizontal component is…",
+    prompt: "A force of 100 N points straight down. What’s its horizontal component?",
     options: ["0 N", "100 N", "50 N", "−100 N"],
     answer: 0,
-    why: "Straight down means 90° from horizontal: 100·cos 90° = 0. All of it is vertical.",
+    why: "The entire pull is vertical. Its projection on the horizontal axis is 100 N × cos 90° = 0 N.",
   },
   {
     id: "ve-4",
     topic: "vectors",
-    prompt: "Vector A = (2, −1), B = (3, 4). A + B equals…",
+    prompt: "If A = (2, −1) and B = (3, 4), what is A + B?",
     options: ["(5, 3)", "(5, 5)", "(−1, −5)", "(6, −4)"],
     answer: 0,
-    why: "Add components separately: (2+3, −1+4) = (5, 3). Signs ride along.",
+    why: "Add the x components to get 2 + 3 = 5. For y, keep the negative sign in −1 + 4 = 3. The sum is (5, 3).",
   },
 ];
 
@@ -252,11 +250,11 @@ export type TopicScore = { correct: number; total: number };
 export type ModuleId = "ratios-units" | "algebra" | "powers" | "graphs" | "triangles-vectors";
 
 export const MODULE_TITLES: Record<ModuleId, string> = {
-  "ratios-units": "0A · Ratios, units, and the factor-label method",
-  algebra: "0B · Algebra as a design tool",
-  powers: "0C · Powers and scientific notation",
-  graphs: "0D · Graphs and proportional reasoning",
-  "triangles-vectors": "0E · Geometry, triangles, and vectors",
+  "ratios-units": "Ratios, units, and the factor-label method",
+  algebra: "Algebra as a design tool",
+  powers: "Powers and scientific notation",
+  graphs: "Graphs and proportional reasoning",
+  "triangles-vectors": "Geometry, triangles, and vectors",
 };
 
 export const MODULE_ORDER: ModuleId[] = [
@@ -286,6 +284,15 @@ export type ModuleRecommendation = {
   reason: string;
 };
 
+const REVIEW_TIPS: Record<DiagnosticTopic, string> = {
+  "ratios-units": "Practice setting up a conversion so that the units cancel.",
+  algebra: "Try rearranging a formula, then check your answer by substituting it back in.",
+  powers: "Review how an exponent on a unit affects its conversion factor.",
+  graphs: "Use two readings to find a slope and check what the intercept means.",
+  "geometry-trig": "Label the sides of a right triangle and check your calculator’s angle setting.",
+  vectors: "Split a force into components before you add it to another force.",
+};
+
 export function recommendModules(
   byTopic: Record<DiagnosticTopic, TopicScore>,
 ): ModuleRecommendation[] {
@@ -295,16 +302,13 @@ export function recommendModules(
       (t) => (byTopic[t]?.correct ?? 0) < TEST_OUT_AT,
     );
     const take = weak.length > 0;
-    const parts = topics.map(
-      (t) => `${byTopic[t]?.correct ?? 0} of ${byTopic[t]?.total ?? 4} on ${TOPIC_LABELS[t]}`,
-    );
     return {
       moduleId,
       title: MODULE_TITLES[moduleId],
       take,
       reason: take
-        ? `Scored ${parts.join("; ")} — this module earns its keep.`
-        : `Scored ${parts.join("; ")} — solid; test out and move on.`,
+        ? weak.map((topic) => REVIEW_TIPS[topic]).join(" ")
+        : "You answered every question on this material correctly.",
     };
   });
 }

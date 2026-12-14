@@ -20,11 +20,13 @@ export function UnitsBench() {
   const [to, setTo] = useState<LenUnit>("in");
   const factor = LEN_TO_M[from] / LEN_TO_M[to];
   const result = value * factor;
+  // A small result such as 1 mm in feet would otherwise round to 0.00.
+  const display = `${fmt(result, result < 0.1 ? 5 : 2)} ${to}`;
 
   return (
     <BenchShell
-      prompt="Set 250 mm and convert to inches. || The readout lands near 9.84 in — about ten, matching the estimate. Now convert 6 ft to meters and watch the factor flip above 1."
-      note="Length only. The method is identical for mass, force, and pressure: the unit you want to kill goes on the bottom of the factor."
+      prompt="Start with 250 mm and select inches. || You should get about 9.84 in. For 6 ft to metres the factor is 0.3048. Switch the direction and the factor becomes about 3.28."
+      note="The result is rounded for display. If you need the length for another calculation, use the original conversion factors."
       controls={
         <>
           <Slider
@@ -53,13 +55,15 @@ export function UnitsBench() {
     >
       <Readouts
         items={[
-          { label: "Result", value: `${fmt(result, 2)} ${to}` },
-          { label: `1 ${from} in ${to}`, value: `${fmt(factor, 5)}` },
+          { label: "Result", value: display },
+          { label: `Factor (${to} per ${from})`, value: fmt(factor, 5) },
         ]}
       />
       <p className="text-sm leading-relaxed text-well-dim">
-        {value} {from} × ({fmt(LEN_TO_M[from], 5)} m / 1 {from}) × (1 {to} / {fmt(LEN_TO_M[to], 5)} m) ={" "}
-        {fmt(result, 2)} {to}. The meters cancel; only the target unit survives.
+        {value} {from}
+        {from !== "m" && <> × ({LEN_TO_M[from]} m / 1 {from})</>}
+        {to !== "m" && <> × (1 {to} / {LEN_TO_M[to]} m)</>}
+        {" ≈ "}{display}
       </p>
     </BenchShell>
   );
@@ -155,8 +159,8 @@ export function RearrangeBench() {
 
   return (
     <BenchShell
-      prompt="Pick σ = F/A and solve for A with F = 12 kN. || The bench shows A = F/σ and 80 mm² at 150 MPa. Now solve the same formula for F — the rearrangement is yours, the bench only checks the arithmetic."
-      note="The bench does the arithmetic. Your job is the rearrangement — the bench only confirms the symbols landed where you said they would."
+      prompt="Select σ = F/A and solve for A with a load of 12 kN and a stress of 150 MPa. || The area is 80 mm². If you switch the unknown to F, can you get back to 12 kN?"
+      note="The bench resets the inputs each time you change the formula or the unknown. Check the slider values before comparing results."
       controls={
         <>
           <Segmented
@@ -198,24 +202,34 @@ export function RearrangeBench() {
           { label: `${unknown} =`, value: formula.solve(unknown, x, y) },
         ]}
       />
-      <p className="text-sm leading-relaxed text-well-dim">
-        Symbols first, numbers last: the form above answers every {kx.label.toLowerCase()} and{" "}
-        {ky.label.toLowerCase()}, not just these slider positions.
-      </p>
     </BenchShell>
+  );
+}
+
+function Cube({ x, k }: { x: number; k: number }) {
+  // Isometric projection. Both cubes share a scale and a baseline.
+  const h = k * 18;
+  const w = h * Math.sqrt(3) / 2;
+  return (
+    <g transform={`translate(${x} 156)`} stroke="currentColor" strokeLinejoin="round" fill="currentColor">
+      <path d={`M0 0 L${-w} ${-h / 2} v${-h} L0 ${-h} Z`} fillOpacity=".14" />
+      <path d={`M0 0 L${w} ${-h / 2} v${-h} L0 ${-h} Z`} fillOpacity=".05" />
+      <path d={`M0 ${-h} L${-w} ${-1.5 * h} L0 ${-2 * h} L${w} ${-1.5 * h} Z`} fillOpacity=".3" />
+      <text y="22" fontSize="14" textAnchor="middle" stroke="none">{fmt(10 * k, 0)} mm</text>
+    </g>
   );
 }
 
 export function PowersBench() {
   const [k, setK] = useState(1);
   const side = 10 * k;
-  const mass = 2.7 * k * k * k;
-  const px = Math.min(30 * k, 130);
+  const volumeFactor = Number((k ** 3).toFixed(3));
+  const mass = 2.7 * volumeFactor;
 
   return (
     <BenchShell
-      prompt="Double the cube: set k = 2. || Side ×2, area ×4, volume ×8, mass ×8 — the exponent matches the dimension. Now halve it: k = 0.5."
-      note="The bench cube is aluminum at 2.7 g/cm³. The scaling rule does not care about the material — k² and k³ are pure geometry."
+      prompt="Double the edge length by setting k to 2. || The surface area quadruples. Volume and mass both increase eightfold. What happens when you halve the original edge length?"
+      note="The cubes are solid. Holes or hollow sections would change how much material each cube contains."
       controls={
         <Slider
           label="Scale factor k"
@@ -232,24 +246,16 @@ export function PowersBench() {
         items={[
           { label: "Side", value: `${fmt(side, 1)} mm` },
           { label: "Area", value: `× ${fmt(k * k, 2)}` },
-          { label: "Volume", value: `× ${fmt(k * k * k, 2)}` },
-          { label: "Mass", value: `${fmt(mass, 1)} g` },
+          { label: "Volume", value: `× ${volumeFactor}` },
+          { label: "Mass", value: `${fmt(mass, 2)} g` },
         ]}
       />
-      <svg viewBox="0 0 160 120" className="mx-auto h-32" aria-hidden>
-        <rect
-          x={80 - px / 2}
-          y={60 - px / 2}
-          width={px}
-          height={px}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <rect x={80 - 15} y={60 - 15} width={30} height={30} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 3" opacity="0.5" />
+      <svg viewBox="0 0 260 188" className="mx-auto w-full max-w-72" aria-hidden>
+        <Cube x={54} k={1} />
+        <Cube x={178} k={k} />
       </svg>
       <p className="mt-2 text-center text-sm text-well-dim">
-        Dashed: the original 10 mm cube. Solid: ×{fmt(k, 1)}.
+        The original 10 mm cube is on the left. The slider changes all three dimensions of the cube on the right.
       </p>
     </BenchShell>
   );
@@ -259,8 +265,8 @@ const SX = (x: number) => 160 + x * 24;
 const SY = (y: number) => 100 - y * 14;
 
 export function SlopeBench() {
-  const [m, setM] = useState(0.5);
-  const [b, setB] = useState(1);
+  const [m, setM] = useState(-0.5);
+  const [b, setB] = useState(0);
   const tm = 0.5;
   const tb = 1;
   const dev = Math.max(
@@ -272,8 +278,8 @@ export function SlopeBench() {
   return (
     <>
     <BenchShell
-      prompt="Match the dashed calibration line with the sliders. || The error readout hits zero exactly on the target. Then break the match and watch which slider moves the line at x = 0."
-      note="The bench line is exact. Real calibration data scatters around the line — the bench is the idealization the noisy data is judged against."
+      prompt="Try changing the intercept first, then the slope. || The intercept moves the line up or down. Changing the slope turns the line around its intercept. When the lines overlap, the error falls to zero."
+      note="Match error is the largest vertical gap between the two lines at x = −5, 0, and 5. Real sensors also have measurement noise."
       controls={
         <>
           <Slider
@@ -299,7 +305,7 @@ export function SlopeBench() {
     >
       <Readouts
         items={[
-          { label: "Your line", value: `y = ${fmt(m, 2)}x + ${fmt(b, 1)}` },
+          { label: "Your line", value: `y = ${fmt(m, 2)}x ${b < 0 ? "−" : "+"} ${fmt(Math.abs(b), 1)}` },
           { label: "Match error", value: dev < 0.005 ? "0 — on the line" : fmt(dev, 2) },
         ]}
       />
@@ -312,27 +318,39 @@ export function SlopeBench() {
         ))}
         <line x1={SX(-6)} y1={SY(0)} x2={SX(6)} y2={SY(0)} stroke="currentColor" strokeWidth="1.5" />
         <line x1={SX(0)} y1={SY(-6)} x2={SX(0)} y2={SY(6)} stroke="currentColor" strokeWidth="1.5" />
-        <line
-          x1={SX(-6)}
-          y1={SY(tm * -6 + tb)}
-          x2={SX(6)}
-          y2={SY(tm * 6 + tb)}
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeDasharray="7 5"
-          opacity="0.65"
-        />
-        <line
-          x1={SX(-6)}
-          y1={SY(m * -6 + b)}
-          x2={SX(6)}
-          y2={SY(m * 6 + b)}
-          stroke="currentColor"
-          strokeWidth="2.5"
-        />
+        <svg x={SX(-6)} y={SY(6)} width="288" height="168" viewBox="16 16 288 168" overflow="hidden">
+          <line
+            x1={SX(-6)}
+            y1={SY(m * -6 + b)}
+            x2={SX(6)}
+            y2={SY(m * 6 + b)}
+            stroke="var(--color-accent-soft)"
+            strokeWidth="2.5"
+          />
+          <circle cx={SX(0)} cy={SY(b)} r={4} fill="var(--color-accent-soft)" />
+          <line
+            x1={SX(-6)}
+            y1={SY(tm * -6 + tb)}
+            x2={SX(6)}
+            y2={SY(tm * 6 + tb)}
+            stroke="var(--color-brass)"
+            strokeWidth="2"
+            strokeDasharray="7 5"
+          />
+        </svg>
+        <g fill="currentColor" fontSize="12" textAnchor="middle">
+          <text x={SX(0)} y={11}>y</text>
+          <text x={313} y={SY(0) + 4}>x</text>
+          {[-5, 0, 5].map((v) => (
+            <g key={v}>
+              <text x={SX(v)} y={196}>{v}</text>
+              <text x={7} y={SY(v) + 4}>{v}</text>
+            </g>
+          ))}
+        </g>
       </svg>
       <p className="mt-2 text-center text-sm text-well-dim">
-        Dashed: the target calibration line, y = 0.50x + 1. Solid: your line.
+        Match the dashed line y = 0.50x + 1. The dot marks where your line crosses the y-axis.
       </p>
     </BenchShell>
     <ProportionPractice />
@@ -358,7 +376,7 @@ export function TrigBench() {
   return (
     <>
     <BenchShell
-      prompt="Set 35° and read the components of a 500 N pull. || Fx ≈ 410 N, Fy ≈ 287 N. Swing to 90° and watch the horizontal component die to zero."
+      prompt="Set the cable angle to 35°. || About 410 N pulls to the right and 287 N pulls upward. As the cable approaches vertical, the horizontal component approaches zero."
       note={TRIG_MEASUREMENT_NOTE}
       controls={
         <Slider
@@ -381,32 +399,28 @@ export function TrigBench() {
         ]}
       />
       <svg viewBox="0 0 320 170" className="h-44 w-full" aria-hidden>
-        <line x1={ox} y1={oy} x2={ex} y2={oy} stroke="currentColor" strokeWidth="1" opacity="0.4" strokeDasharray="4 3" />
-        <line x1={ox} y1={oy} x2={ex} y2={ey} stroke="currentColor" strokeWidth="2.5" />
+        <line x1={ox} y1={oy} x2={ox + L} y2={oy} stroke="currentColor" strokeWidth="1" opacity="0.4" strokeDasharray="4 3" />
         <line x1={ox} y1={oy} x2={ex} y2={oy} stroke="currentColor" strokeWidth="2" />
         <line x1={ex} y1={ey} x2={ex} y2={oy} stroke="currentColor" strokeWidth="2" />
-        <rect x={ex - 8} y={oy - 8} width={8} height={8} fill="none" stroke="currentColor" strokeWidth="1" opacity="0.6" />
+        {ex - ox > 18 && oy - ey > 18 &&
+          <rect x={ex - 8} y={oy - 8} width={8} height={8} fill="none" stroke="currentColor" strokeWidth="1" opacity="0.65" />}
+        <line x1={ox} y1={oy} x2={ex} y2={ey} stroke="var(--color-brass)" strokeWidth="3" />
         <path
           d={`M ${ox + arcR} ${oy} A ${arcR} ${arcR} 0 0 0 ${arcEndX} ${arcEndY}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
         />
-        <text x={ox + arcR + 6} y={oy - 4} fill="currentColor" fontSize="12">
-          {deg}°
-        </text>
-        <text x={(ox + ex) / 2 - 8} y={(oy + ey) / 2 - 8} fill="currentColor" fontSize="12">
-          500 N
-        </text>
-        <text x={(ox + ex) / 2 - 6} y={oy + 18} fill="currentColor" fontSize="12" opacity="0.75">
-          Fx
-        </text>
-        <text x={ex + 8} y={(ey + oy) / 2 + 4} fill="currentColor" fontSize="12" opacity="0.75">
-          Fy
-        </text>
+        <g fill="currentColor" fontSize="14">
+          <text x={197} y={52} fill="var(--color-brass)">500 N at {deg}°</text>
+          <text x={197} y={80}>Fx = {fmt(fx, 0)} N</text>
+          <text x={197} y={102}>Fy = {fmt(fy, 0)} N</text>
+          {ex - ox > 18 && <text x={(ox + ex) / 2} textAnchor="middle" y={oy + 20}>Fx</text>}
+          {oy - ey > 18 && <text x={ex + 8} y={(ey + oy) / 2 + 4}>Fy</text>}
+        </g>
       </svg>
       <p className="mt-2 text-center text-sm text-well-dim">
-        The hypotenuse represents the full pull. The legs are its horizontal and vertical components, not extra forces.
+        The gold line shows the cable pull. Fx and Fy show how much of that pull acts in each direction.
       </p>
     </BenchShell>
     <ConceptHelp help={[{ concept: "angle-measurement" }]} />

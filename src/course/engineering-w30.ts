@@ -21,7 +21,7 @@ export const engineeringW30Lessons: Lesson[] = [
     index: 28,
     title: "The full cycle is the course",
     minutes: 40,
-    lede: "Run requirement → model → test → mismatch → justified revision as one discipline, and learn why a simulation score alone can never pass the gate.",
+    lede: "Build a design report that explains what you expected, what the test showed and what you’d change.",
     opening: { mode: "prose", heading: "Start with the physical situation" },
     readFlow: [
       { kind: "example", heading: "Work one case" },
@@ -31,29 +31,29 @@ export const engineeringW30Lessons: Lesson[] = [
       { kind: "move", heading: "When to use it" },
     ],
     start:
-      "The full engineering cycle is requirement → model → test → mismatch → justified revision. A model result by itself is not the end of the work. || State the requirement, make a prediction with documented assumptions, test the real system, compare prediction with measurement, and make a revision that addresses the evidence. || The capstone requires every part of that chain because each one checks a different failure mode in the engineering process.",
-    use: "Any design you are asked to defend — which is every design that matters. || Write the requirement first, as a demand with a number and a pass/fail line. Build the model to predict the test outcome before the test runs, and ledger the assumptions. Measure with a stated uncertainty so agreement or disagreement means something. When they disagree, autopsy the ledger — assumptions first, arithmetic last. Change one thing, say why that thing and not another, and re-check every margin the change touches. || Stop when all five sections score at least a 1 and the total reaches 70% — and you can name the assumption most likely to be wrong and what would prove it.",
+      "Suppose a wing bends more than you predicted but still meets the limit. Would you change the wing, the test or your model? || Start by writing down what the wing has to do and how you’ll measure it. Record a prediction before you look at the test result. Then compare the two numbers and ask which assumptions could explain the difference. || Your capstone report has five sections. A reader should be able to follow your reasoning from the requirement to the change you propose.",
+    use: "Start a report as soon as you know the requirement. || Write down the limit, units and load case. Explain how you predicted the result, including any assumptions. Record the test conditions and uncertainty, then describe the difference and one change you would test. || Check that all five sections have evidence. Score each from 0 to 2. You need at least 1 in each section and 7 out of 10 overall.",
     example:
-      "Use the shared reference inputs below. The 0.61 ± 0.05 mm rig result is hypothetical supplied test data under the same distributed load as the prediction. No prediction uncertainty has yet been quantified; a difference from the nominal value is not by itself proof of statistical significance. The reference spar: requirement — tip deflection at most 5 mm under the 2.5 g gust. Model — the uniform-beam chain predicts 0.46 mm for 7075-T6. Test — the static rig measures 0.61 ± 0.05 mm. || The nominal mismatch is about 33%. The 0.46 mm prediction lies below the supplied measurement interval of 0.56–0.66 mm, but we still need prediction uncertainty before judging combined-uncertainty agreement. The ledger's prime suspect is the root: the model clamps the spar; the build glues it into a socket, and adhesive compliance plus fit-up clearance add a root rotation the beam equation never sees. The revision models the root as a torsional spring in series with the beam, fits the spring from the 0.61 mm, then predicts the deflection at a second test load before measuring it, and re-checks the strength margins — which still clear by 50×. || One change, named and defended; the suspects it beat are on the page. That is what 'justified' means.",
+      "The spar tip must deflect no more than 5 mm under the 2.5 g gust load. For the 7075-T6 aluminum spar, a beam with a perfectly fixed root gives a prediction of 0.46 mm. A hypothetical rig test under the same distributed load gives 0.61 ± 0.05 mm. || The test value is 0.15 mm higher, about 33% of the prediction. The predicted value falls outside the supplied range of 0.56–0.66 mm. Prediction uncertainty is not yet quantified, so we can’t judge statistical significance from those numbers alone. || Could the glued joint rotate slightly? If it accounts for the entire difference, a 250 mm spar needs only 0.15/250 = 0.0006 radians of root rotation. Model the joint as a torsional spring, predict the deflection at a second load, and test that prediction before accepting the change.",
     ideas: [
       {
         heading: "Each stage of the cycle checks a different kind of error",
-        body: "Each section catches a different failure of honesty. The requirement catches designs that cannot lose. The model catches predictions written after the test. The test catches claims with no uncertainty stated. The mismatch catches disagreements averaged away. The revision catches changes that touch five things and explain none of them. A package with all five present has nowhere left to hide — which is the point.",
+        body: "A requirement gives the pass line. A model gives a prediction. A test gives you something to compare it with. The last two sections explain the difference and how you’d check a possible cause.",
         formula: "requirement → model → test → mismatch → revision",
       },
       {
         heading: "Record the prediction before seeing the test result",
-        body: "The prediction is locked before the measurement exists. A model fitted after the fact is a description, not a prediction, and descriptions never fail — which is exactly the problem. The locked-prediction bench enforces the order: write the number, lock it, then face the chain.",
+        body: "If you use a measurement to adjust your model, that measurement has helped set the model’s parameters. Keep a second load case aside so you can see how well the revised model predicts a new result.",
       },
       {
         heading: "Use the mismatch to justify a specific revision",
-        body: "Changing the root model to a spring is a decision: it names the suspect (adhesive compliance), rejects the alternatives (E is too well known, the arithmetic checks), and re-verifies what it touched (strength margins still 50×). A revision that cannot say why it changed this and not that is a patch — and patches accumulate into designs nobody understands.",
+        body: "A spring at the root represents flexibility in the joint. A lower beam modulus would also increase tip movement. Measuring rotation at the joint helps distinguish those explanations. Check the affected margins again after any change.",
       },
     ],
     bench: "cappackage",
     prompt:
-      "Build your capstone design package: one requirement, one model, one test, one mismatch, one justified revision. || Score each section 0–2 against the rubric and watch the gate verdict — every section must be present, and the total must reach 70%.",
-    note: "The package persists in this browser. A weak section scored honestly as a 1 beats a weak section scored as a 2 — the gate checks presence, but the rubric rewards honesty.",
+      "Write a requirement, a model prediction, a test result, a comparison and one justified revision. || Score each section from 0 to 2 using the rubric. Check that all five have evidence and that your total reaches 70%.",
+    note: "Your work stays in this browser. The score records your own assessment. Ask someone else to read your reasoning if you want an independent review.",
     checks: [
       {
         prompt: "The capstone gate fails a package that…",
@@ -64,7 +64,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Files a correction for a missed item",
         ],
         answer: 0,
-        why: "Simulation score alone is insufficient — the gate requires all five sections present and a 70% total. A disagreement honestly named is a section scored, not a failure.",
+        why: "The report needs evidence in all five sections and a total of at least 70%. A result that differs from your prediction gives you something to investigate.",
       },
       {
         prompt: "Why lock the prediction before the test?",
@@ -75,7 +75,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "To save time",
         ],
         answer: 1,
-        why: "The lock enforces the order that makes testing real: predict, then measure. Without it you fit the model to the outcome and learn nothing — the reveal is where the learning happens.",
+        why: "Recording the prediction first lets you see how much the model missed. If you fit it to the test result, you’ll need another test to check that fit.",
       },
       {
         prompt: "A justified revision…",
@@ -86,7 +86,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Blames the measurement",
         ],
         answer: 0,
-        why: "One change, defended; the suspects it beat are named; every touched margin is re-verified. Changing everything at once teaches nothing and proves nothing.",
+        why: "Changing one variable makes it easier to tell what helped. Recheck any limits affected by the change.",
       },
       {
         prompt: "The five sections exist because…",
@@ -97,7 +97,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Grading is easier in fives",
         ],
         answer: 1,
-        why: "The structure is a lie detector, not a template. Every section is where one specific kind of dishonesty hides; a complete package has nowhere left to hide.",
+        why: "The five sections let a reader see which claims come from requirements, calculations or tests, and why you chose a particular revision.",
       },
     ],
   },
@@ -107,7 +107,7 @@ export const engineeringW30Lessons: Lesson[] = [
     index: 29,
     title: "The glider, end to end",
     minutes: 50,
-    lede: "Run the whole course — requirements to trade study — on the 100 g glider, and watch the full cycle catch what any single week would miss.",
+    lede: "Choose a spar for a 100 g glider and check whether the spar, its mounting and the test results support your choice.",
     opening: { mode: "steps", heading: "Build the idea", labels: ["Situation", "Model", "Takeaway"] },
     readFlow: [
       { kind: "idea", idea: 0, label: "Start here" },
@@ -117,32 +117,32 @@ export const engineeringW30Lessons: Lesson[] = [
       { kind: "idea", idea: 2, label: "One more consequence" },
     ],
     start:
-      "The glider capstone combines the earlier tools around one requirement and one test. || The beam model predicts stress and deflection; the uncertainty budget identifies sensitive measurements; the margin table checks capacity; the joint and tolerance work check the assembly; the trade study records the choice. || When the measured deflection differs from the model, use the full record to decide whether the likely cause is loading, boundary condition, material property, geometry, or measurement.",
-    use: "A design that must survive a review — which is every design you sign. || State the requirement as a demand that can lose. Chain the model link by link — loads, stress, deflection, allowables — checking dimensions at every joint. Budget the uncertainty and spend the next dollar on the dominant link. Tabulate the margins and name the governing line. Decide the joints and the materials as one decision. Stack the tolerances against the clearance that matters. Run the trade study with the baseline getting no home-field advantage. Then test, name the mismatch, and revise one thing for a stated reason. || Stop when every week has had its say and the binding constraint is named by the chain, not assumed.",
+      "A 100 g glider needs a light, stiff wing. The spar carries the bending load, and its connection to the fuselage can affect how far the wing tip moves. || Use the classroom beam model to compare two spar materials. Then check the fit of the socket and compare the prediction with a hypothetical test. || Keep the two questions separate. Does the spar meet the limit? How well does the model represent the assembly?",
+    use: "Use these checks before recommending a material or changing a design. || Compare stress and deflection with their limits. Check that the joint fits, identify the least certain input and decide what to measure next. || Explain which requirement ruled out an option. List any issues still open, even if the material you chose passes the beam calculation.",
     example:
-      "Use the shared reference inputs below. The 0.61 ± 0.05 mm rig result is hypothetical supplied test data under the same distributed load as the prediction. No prediction uncertainty has yet been quantified; a difference from the nominal value is not by itself proof of statistical significance. Requirement (W21): tip deflection ≤ 5 mm under the 2.5 g gust — a number, a unit, a pass/fail line. Model (physics W6/W7): σ = 6.39 MPa, δ = 0.46 mm for aluminum; strength margins 53×, so strength does not bind — stiffness does, exactly as the materials synthesis found. || Uncertainty (W22): the gust factor is the least certain input, and the error budget says the next instrument dollar goes to an accelerometer flight log, not the caliper. Margins (W23): MS = 52 on strength at limit — the insurance is priced, not felt. Joints (W25): the bonded root fitting governs the assembly, not the spar. Tolerances (W26): the socket clearance stacks 0.25 worst-case against 0.20 available — worst-case, because this is a flight part. Trade study (W28): aluminum beats balsa on the stiffness screen that actually binds. || Test (W27): 0.61 ± 0.05 mm. Mismatch: about 33% from the nominal prediction; the prediction uncertainty is still unquantified, so combined-interval overlap cannot yet be claimed. Revision: the root is a torsional spring, fitted from the measurement, checked against a second test load, margins re-checked. The design that ships is the revised one — and the package shows all five sections.",
+      "Under the 2.5 g gust load, the spar must keep tip deflection at or below 5 mm. The aluminum example gives a bending stress of 6.39 MPa and deflection of 0.46 mm. Its strength allowance is about 53 times the stress, giving a margin of safety of about 52. The balsa spar deflects 11.1 mm. || Stiffness rules out balsa at this size. Aluminum passes the beam checks, but the socket still needs attention. A worst-case variation of 0.25 mm exceeds the 0.20 mm clearance by 0.05 mm. For the assumed uncertainty budget, the gust factor contributes most, so flight acceleration data would help refine the load estimate. || The hypothetical rig result is 0.61 ± 0.05 mm under the same distributed load. It exceeds the nominal prediction by about 33%. Prediction uncertainty remains unquantified. Check the root for rotation, then test a revised model at a second load. The clearance issue still needs a separate fix.",
     ideas: [
       {
         heading: "The final design depends on several models and decisions at once",
-        body: "Requirements without margins is a wish list. A model without an error budget is a guess wearing units. Margins without a test are insurance priced on a rumor. The test without the autopsy is theater. Each week is load-bearing, and the design that ships is the one that ran all of them — in order, with the receipts.",
+        body: "The beam equation predicts the movement of the spar relative to its support. If the support can turn, a measurement at the tip includes that extra movement. Even a good material choice can give an unexpected test result.",
         formula: "σ = M·c/I, δ = w·L⁴/(8·E·I), MS = FoS − 1, RPN = S·O·D",
       },
       {
         heading: "Check the binding constraint in both analysis and test",
-        body: "The materials synthesis found stiffness binding by chaining properties. The engineering cycle finds it again by chaining decisions: the requirement screens balsa, the trade study ranks aluminum, the tolerance stack threatens the socket, the test humbles the model. Two independent chains, one driver. When the chains agree, you can sign.",
+        body: "Both materials can carry the specified load in this example. Only the aluminum spar meets the deflection limit. Changing the section depth could change that comparison, so record the dimensions alongside the material.",
       },
       {
         heading: "Plan the test as part of the design process",
-        body: "The 0.61 mm measurement is not a postscript — it is a design input, planned when the requirement was written (W21's verification method) and budgeted when the instruments were chosen (W22). A design whose test was designed after the model is a design that was never going to learn anything. Plan the test with the requirement, not after the model.",
+        body: "Decide where to measure deflection, how to apply the load and how to check the support before you run the test. That way you can compare the same quantity under the same conditions.",
       },
     ],
     bench: "cappredict",
     prompt:
-      "Lock your predictions for the reference design — aluminum tip deflection, balsa tip deflection, and the binding constraint. || Then face the chain's numbers, take the 0.61 mm measurement, and autopsy the disagreement: name the prime suspect.",
-    note: "Section 4×6 mm, half-span 250 mm, 2.5 g gust on the 100 g glider. Locked predictions cannot be edited after reveal — that is the point.",
+      "Predict tip deflection for the aluminum and balsa spars. Choose the constraint you think will determine the material choice, then lock your answers. || Compare your predictions with the results. What could explain the 0.61 mm reading, and how would you test your explanation?",
+    note: "Use the 4 × 6 mm section, 250 mm half-span and 2.5 g gust load on the 100 g glider. You can start over after the reveal.",
     checks: [
       {
-        prompt: "The engineering cycle re-finds the binding constraint as stiffness because…",
+        prompt: "Why does stiffness determine the material choice here?",
         options: [
           "The materials block said so",
           "Strength margins clear 53× while balsa's 11.1 mm sag fails the 5 mm screen — the chain names the driver, twice",
@@ -150,10 +150,10 @@ export const engineeringW30Lessons: Lesson[] = [
           "The test measured it",
         ],
         answer: 1,
-        why: "Two independent chains — the property chain and the decision chain — converge on the same driver. That convergence is what lets you sign, not any single week's verdict.",
+        why: "Both materials pass the strength check. The balsa spar bends 11.1 mm, more than twice the 5 mm limit.",
       },
       {
-        prompt: "The error budget says the next instrument dollar goes to…",
+        prompt: "Which measurement would help most with the load estimate?",
         options: [
           "The caliper — dimensions are cheap to measure well",
           "An accelerometer flight log — the gust factor is the least certain input and owns the uncertainty",
@@ -161,7 +161,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "A nicer test fixture",
         ],
         answer: 1,
-        why: "Leverage × sloppiness = priority. The gust factor is an estimate wearing a number; upgrading the instrument on the dominant link is the only upgrade that moves the total. A static-rig load cell cannot see a flight gust; flight acceleration data can.",
+        why: "The gust factor contributes most to the uncertainty in this example. Flight acceleration data would help estimate it. A more precise caliper would only improve the dimensions.",
       },
       {
         prompt: "The socket clearance stacks 0.25 mm worst-case against 0.20 mm available. For a flight part you…",
@@ -172,10 +172,10 @@ export const engineeringW30Lessons: Lesson[] = [
           "Ship it and inspect every part",
         ],
         answer: 1,
-        why: "The method you choose is the risk you accept. RSS is mercy; worst-case is Murphy's law as arithmetic. Flight hardware is staked on the severe one, and loosening any tolerance only grows the worst-case stack.",
+        why: "The specified worst case exceeds the clearance by 0.05 mm. To guarantee fit under those limits, reduce the variation or increase the clearance and check the joint again.",
       },
       {
-        prompt: "The 0.61 mm measurement arrives. The design that ships is…",
+        prompt: "After reviewing the 0.61 mm result, which proposal should you take to the next design review?",
         options: [
           "The original model — tests have noise",
           "The revised design, with the root modeled as a spring, margins re-checked, and all five sections on the page",
@@ -183,7 +183,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Whatever the simulation says now",
         ],
         answer: 1,
-        why: "The test is a design input. The mismatch is autopsied, one change is made for a stated reason, the touched margins are re-verified, and the package shows the full cycle. That is the deliverable.",
+        why: "The revised model gives you a specific hypothesis to test. Check it at a new load and review the margins. This exercise does not qualify the design for flight.",
       },
     ],
   },
@@ -193,8 +193,8 @@ export const engineeringW30Lessons: Lesson[] = [
     index: 30,
     title: "The final gate",
     minutes: 45,
-    lede: "Sit the 12-question closed-book check for the whole course: 70% to pass, and every missed full-cycle item gets a filed correction before you are done.",
-    opening: { mode: "prose", heading: "Get the rule on the table first" },
+    lede: "Check your understanding of the design process and explain how you’d correct a missed decision.",
+    opening: { mode: "prose", heading: "How the final review works" },
     readFlow: [
       { kind: "idea", idea: 0, label: "Rule" },
       { kind: "idea", idea: 1, label: "Why it matters" },
@@ -203,28 +203,28 @@ export const engineeringW30Lessons: Lesson[] = [
       { kind: "move", heading: "Practical use" },
     ],
     start:
-      "The final mastery check covers the full engineering cycle, cross-week reasoning, and the major tools from the course. || A score of at least 70% satisfies the score gate, but missed full-cycle items still require written corrections. || The correction should identify the reasoning error, rebuild the correct chain, and state what you will do differently next time.",
-    use: "One sitting, closed book, no bench open beside you. || Answer all twelve. Score at least 70%. For every missed full-cycle item, file the correction: the right reasoning, where yours left the cycle, the sentence you carry forward. || You are done when the gate passes and the corrections are filed. Then — and only then — the course is complete.",
+      "The review on Try has twelve questions. Some ask you to follow a design from the original requirement through a test and revision. These are the full-cycle questions. || Aim for at least 70%, which takes nine correct answers. If you miss a full-cycle question, write a correction even if your total score is high enough. || The four questions on Check cover how the review works. They’re scored separately from the twelve on Try.",
+    use: "When you’re ready, close your notes and open Try. || Answer all twelve questions in one sitting. Review your results and file a correction for each missed full-cycle question. || Check that you’ve met the score target and filed every required correction. If you need another attempt, review the steps that gave you trouble first.",
     example:
-      "Question: the measured deflection is 0.61 mm against a 0.46 mm prediction; first move? || The wrong answers are all tempting: recheck the arithmetic (checked twice), average the two (theology), rebuild stiffer (a patch). The cycle's answer: interrogate the assumption ledger — the root clamp is marked assumed, and adhesive compliance is the prime suspect. || The correction for missing it writes itself: 'I reached for the arithmetic; the cycle reaches for the ledger first. Assumptions before arithmetic.' That sentence is the deliverable of the miss.",
+      "The beam calculation gives 0.46 mm of deflection and the hypothetical test gives 0.61 mm. You’ve checked the arithmetic twice. What would you look at next? || The calculation assumes the wing root stays fixed. A glued joint can rotate a little under load. Measure that rotation and check whether it can explain the extra 0.15 mm at the tip. || A useful correction might read, “I assumed the support was rigid because it looked fixed. Next time I’ll check how the joint moves under load before I change the spar.”",
     ideas: [
       {
-        heading: "The score gate also requires repairs on missed full-cycle items",
-        body: "The gate is 70% and every missed full-cycle item gets a filed correction. A 75% with a missed mismatch item is not done — the cycle is the load-bearing skill, and the correction is where the gap gets closed. The percentage measures coverage; the corrections measure whether the structure holds.",
+        heading: "What counts as complete?",
+        body: "Nine correct answers give 75%. That meets the score target. If any of the other three questions covered the full design cycle, you still need a written correction for each one.",
       },
       {
         heading: "Closed book means reconstruct the reasoning yourself",
-        body: "No bench open beside you, no chain to copy from. If the cycle is real it is in your head: requirement before model, prediction before test, ledger before arithmetic, one change with one reason. The sitting tests whether the thirty weeks became a habit or stayed a reference.",
+        body: "Start with the requirement. Which model fits the loading and supports? What would you measure, and what would make you question the prediction? Sketching those steps can help you decide between plausible answers.",
       },
       {
-        heading: "Use corrections to repair the reasoning chain",
-        body: "Writing what the right reasoning was, where yours left the cycle, and the sentence you carry forward — that is the course's final mechanism. Every engineer you admire has a private file of misses with sentences attached. This one is the start of yours.",
+        heading: "How to write a correction",
+        body: "Name the first step that went wrong. Show the correct reasoning and finish with a specific check you can use next time. A note such as “measure root rotation” is more useful than “be careful.”",
       },
     ],
     bench: "capreview",
     prompt:
-      "Sit the 12-question closed-book check in one sitting. || Score at least 70% — and file a correction for every missed full-cycle item before the course closes.",
-    note: "The check runs closed-book: answer from what you own. Corrections persist in this browser with the check.",
+      "Answer all twelve questions without notes. || Aim for at least nine correct and file a correction for every missed full-cycle question.",
+    note: "Your corrections stay in this browser. Select File correction when you finish writing each one.",
     checks: [
       {
         prompt: "The final gate requires…",
@@ -235,7 +235,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Filing corrections instead of answering",
         ],
         answer: 0,
-        why: "70% is the floor; the corrections close the structural gaps. A missed cycle item without a filed correction leaves the load-bearing skill unrepaired.",
+        why: "You need at least 9 of 12 correct. You also need to file a correction for each missed full-cycle question.",
       },
       {
         prompt: "A filed correction contains…",
@@ -246,7 +246,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "A complaint about the question",
         ],
         answer: 1,
-        why: "The correction is a mechanism, not a ritual: right reasoning, the exact departure point, the portable sentence. That is what makes the miss stop repeating.",
+        why: "Explain what you overlooked, show the corrected reasoning and describe how you’ll catch the same mistake next time.",
       },
       {
         prompt: "Closed book matters because…",
@@ -257,7 +257,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Benches are unreliable",
         ],
         answer: 1,
-        why: "Thirty weeks of tools are worthless if they only exist on the bench. The sitting checks ownership: requirement before model, prediction before test, ledger before arithmetic — from memory.",
+        why: "Working without notes shows which steps you can reconstruct and which ones need more practice.",
       },
       {
         prompt: "You score 83% but missed two full-cycle items. You are…",
@@ -268,7 +268,7 @@ export const engineeringW30Lessons: Lesson[] = [
           "Not done — retake until 100%",
         ],
         answer: 1,
-        why: "The gate has two conditions: 70% and corrections for every missed cycle item. The percentage passed; the structure still has two gaps. File them.",
+        why: "You met the score target. File a correction for each of the two full-cycle questions you missed.",
       },
     ],
   },

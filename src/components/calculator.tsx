@@ -48,20 +48,20 @@ export function EngineeringCalculator() {
           playClick();
           setIsOpen(true);
         }}
-        className="fixed bottom-6 left-6 z-40 flex items-center gap-2 rounded-full border border-brass/50 bg-panel/90 px-4 py-2.5 font-forge text-sm text-brass shadow-xl backdrop-blur-md hover:bg-brass hover:text-brass-ink transition-all"
+        className="fixed bottom-4 right-4 z-40 flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-brass/50 bg-panel px-3 py-2.5 font-forge text-sm text-brass shadow-xl backdrop-blur-md hover:bg-brass hover:text-brass-ink transition-all"
       >
         <CalcIcon className="size-4" />
-        <span>Engineering Calc</span>
+        <span className="sr-only 2xl:not-sr-only">Engineering calculator</span>
       </button>
     );
   }
 
   return (
-    <div className="fixed bottom-6 left-6 z-40 w-80 sm:w-96 rounded-xl border border-brass/40 bg-panel/95 p-4 shadow-2xl backdrop-blur-md text-bone text-sm animate-in fade-in slide-in-from-bottom-4">
+    <div className="fixed bottom-4 right-4 z-40 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-96 overflow-auto rounded-xl border border-brass/40 bg-panel/95 p-4 shadow-2xl backdrop-blur-md text-bone text-sm animate-in fade-in slide-in-from-bottom-4">
       <div className="flex items-center justify-between border-b border-line-forge pb-2">
         <div className="flex items-center gap-2 font-forge text-brass">
           <CalcIcon className="size-4" />
-          <span>Engineering Quick Workbench</span>
+          <span>Engineering calculator</span>
         </div>
         <button
           type="button"

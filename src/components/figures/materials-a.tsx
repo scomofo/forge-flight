@@ -434,7 +434,7 @@ function BondRead() {
 /** 12.1: FCC aluminum cube face, drawn to scale — the face diagonal holds four radii. */
 function Crystal() {
   const r = 143;
-  const a = 404;
+  const a = 2 * Math.SQRT2 * r;
   const s = 190 / a; // px per pm
   const x0 = 36;
   const y0 = 50;
@@ -456,7 +456,7 @@ function Crystal() {
         {
           at: 0,
           label: "Cell face",
-          caption: "Given FCC aluminum with radius 143 pm. Supplied molar mass is 26.98 g/mol; Avogadro’s constant is 6.02214076 × 10²³ mol⁻¹. Geometry alone cannot supply atom mass.",
+          caption: "Look straight at one face of the aluminum cell. The four corner circles continue into neighboring cells. The radius of each atom in this model is 143 pm.",
         },
         {
           at: 1.4,
@@ -466,12 +466,12 @@ function Crystal() {
         {
           at: 3.2,
           label: "Count",
-          caption: "Corners contribute 8 × 1/8 = 1 atom and faces 6 × 1/2 = 3, for 4 atoms per cell.",
+          caption: "Count the whole cube in three dimensions. Eight corners contribute one atom in total. Six faces add three more.",
         },
         {
           at: 4.8,
           label: "Density",
-          caption: "Mass per cell = 4 × 26.98/N_A ≈ 1.792 × 10⁻²² g. Divide by the cell volume using the unrounded edge: density ≈ 2.71 g/cm³, close to the 2.70 reference.",
+          caption: "Each cell contains four atoms with a combined mass of about 1.792 × 10⁻²² g. Dividing by the volume using the unrounded edge gives 2.71 g/cm³.",
         },
       ]}
     >
@@ -533,11 +533,11 @@ function GrainTex() {
       duration={5}
       alt="Two square micrograph sketches of the same steel: on the left four large grains, 100 micrometres, yield 150 MPa; on the right sixty-four small grains, 25 micrometres, yield 200 MPa."
       steps={[
-        { at: 0, label: "Coarse", caption: "Two coupons of the same steel; the first has grains 100 μm across." },
+        { at: 0, label: "Coarse", caption: "These grains are about 100 μm across. Compare both samples at the same magnification." },
         {
           at: 1.3,
           label: "Refine",
-          caption: "The second is refined to 25 μm: the finer the grains, the more wall per volume.",
+          caption: "The second sample has grains 25 μm across. Count how many boundaries you cross from left to right.",
         },
         {
           at: 2.8,
@@ -548,7 +548,7 @@ function GrainTex() {
           at: 4.1,
           label: "Result",
           caption:
-            "Each boundary is a wall dislocations pile up against. A quarter of the grain size means far more wall per volume — 50 MPa more yield with the chemistry untouched.",
+            "Both samples have the same composition. Reducing grain size from 100 to 25 μm raises the predicted yield strength by 50 MPa.",
         },
       ]}
     >
@@ -593,23 +593,23 @@ function Disorder() {
         {
           at: 0,
           label: "Spring",
-          caption: "Load both: the steel stays elastic only to 1.5 GPa at 0.75%, the metallic glass to 1.9 GPa at 2%.",
+          caption: "The steel reaches its elastic limit at 0.75% strain. The metallic glass can stretch to 2% and still spring back.",
         },
         {
           at: 2.9,
           label: "Energy",
-          caption: "The area under each straight line is stored spring energy, σ²/2E: 19 MJ/m³ for the glass, 5.6 for the steel.",
+          caption: "Multiply half the triangle’s base by its height to find the stored energy per unit volume. The two shaded triangles overlap.",
         },
         {
           at: 4.3,
           label: "Shear band",
-          caption: "Bend the glass past 2% and a single shear band takes the whole deformation: catastrophic, silent, total.",
+          caption: "In this example the glass deforms along a narrow shear band and breaks. The dashed line shows the load dropping.",
         },
         {
           at: 5.2,
           label: "Yield",
           caption:
-            "The glass stores several times more spring energy — then a single shear band ends it without warning. The steel stops springing sooner but yields and keeps going.",
+            "The glass stores 19 MJ/m³ of elastic energy and the steel stores 5.6 MJ/m³. The steel continues to stretch after yielding.",
         },
       ]}
     >
@@ -638,9 +638,9 @@ function Disorder() {
             {band > 0.02 ? (
               <line x1={b.px(2)} y1={b.py(1.9)} x2={b.px(2)} y2={lerp(b.py(1.9), b.py(0), band)} stroke={C.alarm} strokeWidth={2.5} strokeDasharray="5 4" />
             ) : null}
-            <Label x={b.px(2) + 8} y={b.py(0.95)} anchor="start" tone="alarm" size={15} opacity={op(seg(t, 4.6, 5.1))}>one shear band</Label>
+            <Label x={b.px(2) + 8} y={b.py(0.95)} anchor="start" tone="alarm" size={15} opacity={op(seg(t, 4.6, 5.1))}>glass breaks</Label>
 
-            <Label x={b.px(2) - 10} y={b.py(1.9) - 2} anchor="end" tone="accent" size={15} weight={600} opacity={glassTop}>metallic glass</Label>
+            <Label x={b.px(2) - 10} y={b.py(1.9) - 14} anchor="end" tone="accent" size={15} weight={600} opacity={glassTop}>metallic glass</Label>
             <Label x={b.px(3.15)} y={b.py(1.6) + 20} anchor="end" size={15} opacity={op(seg(t, 6, 6.5))}>steel yields</Label>
             <line x1={b.x} y1={b.py(1.9)} x2={b.px(2)} y2={b.py(1.9)} stroke={C.line} strokeWidth={1} strokeDasharray="4 4" opacity={glassTop} />
             <line x1={b.x} y1={b.py(1.5)} x2={b.px(0.75)} y2={b.py(1.5)} stroke={C.line} strokeWidth={1} strokeDasharray="4 4" opacity={steelKnee} />
@@ -648,8 +648,8 @@ function Disorder() {
             <Label x={b.x - 8} y={b.py(1.5)} anchor="end" size={15} opacity={steelKnee}>1.5</Label>
 
             <Label x={b.px(1.5)} y={b.py(0.3)} tone="accent" size={16} weight={600} opacity={op(seg(t, 3.4, 3.9))}>19 MJ/m³</Label>
-            <GrowArrow p={seg(t, 3.6, 4.1)} x1={b.px(0.3)} y1={b.py(1.12)} x2={b.px(0.58)} y2={b.py(0.62)} tone="muted" width={1.5} />
-            <Label x={b.px(0.3)} y={b.py(1.12) - 12} size={15} opacity={op(seg(t, 3.7, 4.2))}>5.6</Label>
+            <GrowArrow p={seg(t, 3.6, 4.1)} x1={b.px(0.28)} y1={b.py(1.12)} x2={b.px(0.62)} y2={b.py(0.82)} tone="muted" width={1.5} />
+            <Label x={b.px(0.22)} y={b.py(1.12) - 12} size={15} opacity={op(seg(t, 3.7, 4.2))}>5.6</Label>
             <Label x={b.px(0.75)} y={b.y + b.h + 16} size={15} opacity={steelKnee}>0.75</Label>
             <Label x={b.px(2)} y={b.y + b.h + 16} tone="accent" size={15} opacity={glassTop}>2</Label>
           </>
@@ -696,13 +696,13 @@ function Defects() {
         {
           at: 1.4,
           label: "Heat",
-          caption: "Heat it toward 1000 K: temperature is a dial, not a nudge, and the vacancy fraction climbs with it.",
+          caption: "Each step between labeled grid lines multiplies the fraction of empty sites by 10,000.",
         },
         {
           at: 3.7,
           label: "Ten orders",
           caption:
-            "n/N = exp(−Qv/kT) is exponential in temperature: 700 K of heating moves the vacancy population about ten orders of magnitude — and a quench freezes the hot value in.",
+            "At 1000 K, this model predicts about 29 vacant sites per million. At 300 K even a billion sites would average far fewer than one vacancy.",
         },
       ]}
       readouts={(t) => {
@@ -719,7 +719,7 @@ function Defects() {
         return (
           <>
             <Axes box={b} xLabel="" yLabel="vacant fraction n/N" />
-            <Label x={b.x + b.w + 18} y={b.y + b.h} anchor="start" tone="muted" size={15}>K</Label>
+            <Label x={b.x + b.w / 2} y={b.y + b.h + 23} tone="muted" size={15}>temperature (K)</Label>
             {[-4, -8, -12, -16].map((e) => (
               <g key={e}>
                 <line x1={b.px(300)} y1={b.py(e)} x2={b.px(1000)} y2={b.py(e)} stroke={C.line} strokeWidth={1} />
@@ -732,13 +732,13 @@ function Defects() {
             <circle cx={b.px(p300[0])} cy={b.py(p300[1])} r={5} fill={C.ink} opacity={cold} />
             {/* the metal's state, carried up the curve as it heats */}
             <circle cx={b.px(T)} cy={b.py(lg(T))} r={5} fill={C.accent} opacity={op(seg(t, 1.4, 1.7))} />
-            <Label x={b.px(300) + 12} y={b.py(p300[1]) - 16} anchor="start" size={15} opacity={cold}>300 K: 7.6×10⁻¹⁶</Label>
+            <Label x={b.px(300) + 32} y={b.py(p300[1]) - 16} anchor="start" size={15} opacity={cold}>300 K: 7.6×10⁻¹⁶</Label>
             <Label x={b.px(1000) - 12} y={b.py(p1000[1]) - 20} anchor="end" size={15} tone="accent" weight={600} opacity={op(seg(t, 3.7, 4.2))}>
               1000 K: 2.9×10⁻⁵
             </Label>
             <Label x={b.px(760)} y={b.py(-13)} size={15} tone="muted" opacity={op(seg(t, 0.3, 0.8))}>Cu, Qv ≈ 0.9 eV</Label>
-            <Label x={b.px(300)} y={b.y + b.h + 16} tone="muted" size={15}>300</Label>
-            <Label x={b.px(1000)} y={b.y + b.h + 16} tone="muted" size={15}>1000</Label>
+            <Label x={b.px(300)} y={b.y + b.h + 23} tone="muted" size={15}>300</Label>
+            <Label x={b.px(1000)} y={b.y + b.h + 23} tone="muted" size={15}>1000</Label>
           </>
         );
       }}
@@ -1128,7 +1128,7 @@ function Allowables() {
 /** 15.1: one slip plane, four kinds of obstacle, each with its price. */
 function Strengthen() {
   const rows = ["grain boundaries", "tangled dislocations", "solute atoms", "precipitates"];
-  const prices = ["ductility barely touched", "ductility collapses", "alloy cost, √c returns", "furnace schedule, overaging"];
+  const prices = ["often retains ductility", "less ductility", "added alloy cost", "risk of overaging"];
   const ry = (i: number) => 40 + i * 72;
   const obstacle = (i: number) => 1.4 + 0.45 * i; // each obstacle lands in its slip plane
   const price = (i: number) => 4 + 0.35 * i;

@@ -217,7 +217,7 @@ function Fermi() {
           at: 4.3,
           label: "Check",
           caption:
-            "Each factor is a short, boundable hop in log space; the chain lands at 120, inside an order of magnitude of the ~100 in directories.",
+            "Each tick on this scale is a factor of ten. Our estimate of 120 tuners is close to the directory count of about 100.",
         },
       ]}
     >
@@ -430,7 +430,7 @@ function Projectiles() {
   const vx = 20 * Math.cos(Math.PI / 6);
   const vy = 20 * Math.sin(Math.PI / 6);
   const T = (2 * vy) / g;
-  const s = 11.5; // px per m
+  const s = 11; // px per m, leaving room for the velocity arrow before landing
   const k = 3; // px per m/s, velocity arrows
   const X0 = 30;
   const Y0 = 180;
@@ -452,7 +452,7 @@ function Projectiles() {
         {
           at: 0.6,
           label: "Flight",
-          caption: "Watch the two arrows: the across arrow never changes; the up arrow shrinks, flips, and grows again.",
+          caption: "Watch the velocity arrows. The horizontal component stays constant. The vertical component shrinks to zero at the top, then points downward.",
         },
         {
           at: 2.7,
@@ -465,8 +465,8 @@ function Projectiles() {
         const v = vy - g * tau;
         return [
           { label: "t", value: `${tau.toFixed(2)} s` },
-          { label: "vₓ", value: "17.3 m/s, steady", tone: "accent" },
-          { label: "v_y", value: `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} m/s`, tone: "ink" },
+          { label: "Horizontal velocity", value: "17.3 m/s", tone: "accent" },
+          { label: "Vertical velocity", value: `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} m/s`, tone: "ink" },
         ];
       }}
     >
@@ -488,7 +488,7 @@ function Projectiles() {
               <Label x={X0 + 50} y={Y0 - 12} anchor="start" size={15}>
                 30°
               </Label>
-              <Label x={X0 + 70} y={Y0 - 74} anchor="start">
+              <Label x={X0 + 24} y={Y0 - 102} anchor="start">
                 v₀ = 20 m/s
               </Label>
             </g>
@@ -499,7 +499,7 @@ function Projectiles() {
             {arrows ? (
               <>
                 <Arrow x1={bx} y1={by} x2={bx + vx * k} y2={by} tone="accent" />
-                {Math.abs(v) > 0.8 ? <Arrow x1={bx} y1={by} x2={bx} y2={by - v * k} tone="ink" width={2.5} /> : null}
+                {Math.abs(v) > 0.8 ? <Arrow x1={bx} y1={by} x2={bx} y2={by - v * k} tone="ink" width={Math.min(2.5, Math.abs(v) * k / 7)} /> : null}
               </>
             ) : null}
             <circle cx={bx} cy={by} r={7} fill={C.soft} stroke={C.ink} strokeWidth={2} />
@@ -706,7 +706,8 @@ function Contact() {
 /** fbd: Atwood machine, each mass with only its own two forces. */
 function Fbd() {
   const k = 1.5; // px per N
-  const m1 = { x: 160, y: 140, w: 60, h: 44 };
+  const m1 = { x: 160, y: 160, w: 60, h: 44 };
+  const pulleyY = 74;
   const m2 = { x: 258, y: 170, w: 64, h: 56 };
   const cx1 = m1.x + m1.w / 2;
   const cx2 = m2.x + m2.w / 2;
@@ -735,7 +736,7 @@ function Fbd() {
           at: 4.2,
           label: "Check",
           caption:
-            "Each block gets exactly two arrows, T up and its own weight down; the same T on both is why the tension lands between the two weights.",
+            "The tension is greater than the lighter block’s weight and less than the heavier block’s weight. The lighter block accelerates up as the heavier one accelerates down.",
         },
       ]}
     >
@@ -745,11 +746,11 @@ function Fbd() {
         return (
           <>
             <Ground x={200} y={14} w={80} side="above" />
-            <line x1={240} y1={14} x2={240} y2={60} stroke={C.ink} strokeWidth={2} />
-            <circle cx={240} cy={60} r={50} fill="none" stroke={C.ink} strokeWidth={2} />
-            <circle cx={240} cy={60} r={5} fill={C.ink} />
-            <line x1={cx1} y1={60} x2={cx1} y2={m1.y} stroke={C.muted} strokeWidth={1.5} />
-            <line x1={cx2} y1={60} x2={cx2} y2={m2.y} stroke={C.muted} strokeWidth={1.5} />
+            <line x1={240} y1={14} x2={240} y2={pulleyY} stroke={C.ink} strokeWidth={2} />
+            <circle cx={240} cy={pulleyY} r={50} fill="none" stroke={C.ink} strokeWidth={2} />
+            <circle cx={240} cy={pulleyY} r={5} fill={C.ink} />
+            <line x1={cx1} y1={pulleyY} x2={cx1} y2={m1.y} stroke={C.muted} strokeWidth={1.5} />
+            <line x1={cx2} y1={pulleyY} x2={cx2} y2={m2.y} stroke={C.muted} strokeWidth={1.5} />
 
             <rect {...{ x: m1.x, y: m1.y, width: m1.w, height: m1.h }} rx={3} fill={C.soft} stroke={C.ink} strokeWidth={2} />
             <Label x={cx1} y={m1.y + m1.h / 2} size={15}>
@@ -761,20 +762,20 @@ function Fbd() {
             </Label>
 
             <GrowArrow p={seg(t, 0.4, 0.9)} x1={cx1} y1={m1.y} x2={cx1} y2={m1.y - 36.8 * k} tone="accent" />
-            <Label x={cx1 - 10} y={m1.y - 30} anchor="end" size={15} tone="accent" opacity={op(seg(t, 0.6, 1.1))}>
+            <Label x={cx1 - 16} y={m1.y - 30} anchor="end" size={15} tone="accent" opacity={op(seg(t, 0.6, 1.1))}>
               T 36.8 N
             </Label>
             <GrowArrow p={seg(t, 0.9, 1.4)} x1={cx1} y1={m1.y + m1.h} x2={cx1} y2={m1.y + m1.h + 29.4 * k} tone="ink" />
-            <Label x={cx1 - 10} y={m1.y + m1.h + 26} anchor="end" size={15} opacity={op(seg(t, 1.1, 1.6))}>
+            <Label x={cx1 - 16} y={m1.y + m1.h + 26} anchor="end" size={15} opacity={op(seg(t, 1.1, 1.6))}>
               m₁g 29.4 N
             </Label>
 
             <GrowArrow p={seg(t, 1.8, 2.3)} x1={cx2} y1={m2.y} x2={cx2} y2={m2.y - 36.8 * k} tone="accent" />
-            <Label x={cx2 + 10} y={m2.y - 30} anchor="start" size={15} tone="accent" opacity={op(seg(t, 2, 2.5))}>
+            <Label x={cx2 + 16} y={m2.y - 30} anchor="start" size={15} tone="accent" opacity={op(seg(t, 2, 2.5))}>
               T 36.8 N
             </Label>
             <GrowArrow p={seg(t, 2.3, 2.8)} x1={cx2} y1={m2.y + m2.h} x2={cx2} y2={m2.y + m2.h + 49.1 * k} tone="ink" />
-            <Label x={cx2 + 10} y={m2.y + m2.h + 40} anchor="start" size={15} opacity={op(seg(t, 2.5, 3))}>
+            <Label x={cx2 + 16} y={m2.y + m2.h + 40} anchor="start" size={15} opacity={op(seg(t, 2.5, 3))}>
               m₂g 49.1 N
             </Label>
 
@@ -943,17 +944,17 @@ function Potential() {
       duration={COASTER.lead + COASTER.run + 1.4}
       alt="A roller-coaster car rolls from a crest 20 m above the dip; bars show potential energy draining into kinetic energy, reaching 19.81 m/s at the bottom."
       steps={[
-        { at: 0, label: "Crest", caption: "At the crest the car is barely moving: its energy is all height, U = mgh." },
-        { at: COASTER.lead, label: "Drop", caption: "As it falls, U drains into K. The two bars always add to the same length." },
+        { at: 0, label: "Crest", caption: "Start 20 m above the lowest point. The car is nearly at rest, so almost all its mechanical energy is potential energy, U = mgh." },
+        { at: COASTER.lead, label: "Drop", caption: "The car speeds up as it descends. Potential energy (U) falls and kinetic energy (K) rises by the same amount." },
         {
           at: COASTER.dip,
           label: "Dip",
-          caption: "Height in, speed out: mgh at the crest becomes ½mv² at the dip, the mass cancels, and v = √(2gh) ≈ 20 m/s.",
+          caption: "At the bottom, mgh = ½mv². Cancel the mass on both sides to find the speed, v = √(2gh) ≈ 19.81 m/s.",
         },
         {
           at: COASTER.dip + 0.7,
           label: "Climb",
-          caption: "Climbing back to 10 m trades half of K back into U. The total never changes.",
+          caption: "At 10 m the car has regained half its original height. With no friction or drag, half the energy is potential and half is kinetic.",
         },
       ]}
       readouts={(t) => {
@@ -998,9 +999,9 @@ function Potential() {
             <rect x={350} y={50} width={110 * (1 - U)} height={16} fill={C.accent} />
 
             <g opacity={op(seg(t, COASTER.dip, COASTER.dip + 0.4))}>
-              <Arrow x1={310} y1={176} x2={380} y2={176} tone="accent" />
-              <Label x={345} y={158} tone="accent" weight={600}>
-                19.81 m/s
+              <Arrow x1={266} y1={162} x2={336} y2={162} tone="accent" />
+              <Label x={301} y={138} tone="accent" weight={600}>
+                19.81 m/s at the dip
               </Label>
               <Label x={dip.x} y={dip.y + 22} size={15}>
                 U = 0, K = ½mv²
@@ -1307,7 +1308,7 @@ function Collisions() {
   };
   return (
     <AnimatedFigure
-      height={250}
+      height={284}
       duration={3.8}
       alt="A 2 kg cart at 4 m/s hits a 3 kg cart at rest. Bars below track momentum, which stays 8 kg·m/s, and kinetic energy, which stays 16 J if elastic and drops to 6.4 J if the carts stick."
       toolbar={
@@ -1325,20 +1326,20 @@ function Collisions() {
         {
           at: 0,
           label: "Before",
-          caption: "A 2 kg cart at 4 m/s runs into a 3 kg cart at rest: 8 kg·m/s and 16 J going in.",
+          caption: "A 2 kg cart moving at 4 m/s hits a stationary 3 kg cart. Together they start with 8 kg·m/s of momentum and 16 J of kinetic energy.",
         },
         {
           at: 1.56,
           label: "Impact",
           caption: stick
-            ? "Stuck: the pair leaves together at 1.6 m/s. Momentum is still 8 kg·m/s, but only 6.4 J of motion is left."
-            : "Elastic: the 2 kg cart bounces back at 0.8 m/s and the 3 kg cart leaves at 3.2 m/s. All 16 J comes out.",
+            ? "The carts move together at 1.6 m/s. Their momentum is still 8 kg·m/s. Their kinetic energy drops to 6.4 J."
+            : "The lighter cart bounces back at 0.8 m/s. Its momentum is negative because it now moves left. The heavier cart moves right at 3.2 m/s.",
         },
         {
           at: 2.9,
           label: "Compare",
           caption:
-            "Momentum stays 8 kg·m/s either way; only the kinetic energy depends on e, and sticking spends 9.6 J on deformation and heat.",
+            "Both collisions conserve momentum. When the carts stick together, 9.6 J of kinetic energy goes into deformation and heat.",
         },
       ]}
       readouts={(t) => {
@@ -1357,12 +1358,10 @@ function Collisions() {
         const O = 80; // bar origin
         const kp = 25; // px per kg·m/s
         const ke = 12.5; // px per J
-        const pA = 2 * vA;
-        const pB = 3 * vB;
         const KA = vA * vA;
         const KB = 1.5 * vB * vB;
         const lost = 16 - KA - KB;
-        const tipA = O + pA * kp;
+        const momentum = [{ mass: 2, p: 2 * vA }, { mass: 3, p: 3 * vB }];
         const a1 = vA > 0 ? xA + 46 : xA - 2;
         const a2 = a1 + vA * 12;
         const b1 = xB + 58;
@@ -1400,7 +1399,7 @@ function Collisions() {
             </g>
             {stick && hit ? null : (
               <>
-                <Arrow x1={a1} y1={50} x2={a2} y2={50} tone="ink" />
+                <Arrow x1={a1} y1={50} x2={a2} y2={50} tone="ink" width={hit ? 1.3 : 2.5} />
                 <Label x={(a1 + a2) / 2} y={34} size={15}>
                   {hit ? "0.8 m/s" : "4.0 m/s"}
                 </Label>
@@ -1408,34 +1407,44 @@ function Collisions() {
             )}
             {vB > 0 ? (
               <>
-                <Arrow x1={b1} y1={50} x2={b2} y2={50} tone="accent" />
+                <Arrow x1={b1} y1={50} x2={b2} y2={50} tone="accent" width={2.5} />
                 <Label x={(b1 + b2) / 2} y={34} size={15} tone="accent">
                   {stick ? "1.6 m/s" : "3.2 m/s"}
                 </Label>
               </>
             ) : null}
 
-            <Label x={20} y={130} anchor="start" size={15} tone="muted">
-              momentum
+            <Label x={20} y={126} anchor="start" size={15} tone="muted">
+              Momentum (kg·m/s)
             </Label>
-            <rect x={Math.min(O, tipA)} y={142} width={Math.abs(pA) * kp} height={16} fill={C.ink} fillOpacity={0.8} />
-            <rect x={Math.min(tipA, tipA + pB * kp)} y={142} width={Math.abs(pB) * kp} height={16} fill={C.accent} />
-            <line x1={O} y1={136} x2={O} y2={164} stroke={C.ink} strokeWidth={1.5} />
-            <line x1={O + 8 * kp} y1={134} x2={O + 8 * kp} y2={166} stroke={C.muted} strokeWidth={1.5} strokeDasharray="4 3" />
-            <Label x={20} y={190} anchor="start" size={15} tone="muted">
-              kinetic energy
-            </Label>
-            <rect x={O} y={202} width={KA * ke} height={16} fill={C.ink} fillOpacity={0.8} />
-            <rect x={O + KA * ke} y={202} width={KB * ke} height={16} fill={C.accent} />
+            <Label x={460} y={126} anchor="end" size={15} weight={600}>Total {(momentum[0].p + momentum[1].p).toFixed(1)}</Label>
+            {/* Separate rows keep a rebound visible to the left of zero. */}
+            {momentum.map(({ mass, p }, i) => {
+              const y = 142 + 24 * i;
+              const tone = i === 0 ? "ink" : "accent";
+              return (
+                <g key={mass}>
+                  <rect x={O + Math.min(0, p) * kp} y={y} width={Math.abs(p) * kp} height={16} fill={C[tone]} fillOpacity={i === 0 ? 0.8 : 1} />
+                  <Label x={460} y={y + 8} anchor="end" size={15} tone={tone}>
+                    {mass} kg cart · {p.toFixed(1)}
+                  </Label>
+                </g>
+              );
+            })}
+            <line x1={O} y1={136} x2={O} y2={188} stroke={C.ink} strokeWidth={1.5} />
+            <Label x={20} y={212} anchor="start" size={15} tone="muted">Kinetic energy (J)</Label>
+            <Label x={460} y={212} anchor="end" size={15} weight={600}>Total {(KA + KB).toFixed(1)}</Label>
+            <rect x={O} y={230} width={KA * ke} height={16} fill={C.ink} fillOpacity={0.8} />
+            <rect x={O + KA * ke} y={230} width={KB * ke} height={16} fill={C.accent} />
             {lost > 0.1 ? (
               <>
-                <rect x={O + (KA + KB) * ke} y={202} width={lost * ke} height={16} fill="url(#fig-hatch-alarm)" stroke={C.alarm} strokeWidth={1} />
-                <Label x={470} y={236} anchor="end" size={15} tone="alarm">
-                  9.6 J to dents and heat
+                <rect x={O + (KA + KB) * ke} y={230} width={lost * ke} height={16} fill="url(#fig-hatch-alarm)" stroke={C.alarm} strokeWidth={1} />
+                <Label x={470} y={264} anchor="end" size={15} tone="alarm">
+                  9.6 J to deformation and heat
                 </Label>
               </>
             ) : null}
-            <line x1={O} y1={196} x2={O} y2={224} stroke={C.ink} strokeWidth={1.5} />
+            <line x1={O} y1={224} x2={O} y2={252} stroke={C.ink} strokeWidth={1.5} />
           </>
         );
       }}

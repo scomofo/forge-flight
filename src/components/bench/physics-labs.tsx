@@ -1,3 +1,4 @@
+import { MasteryCorrection, type MasteryCorrections } from "./mastery-correction";
 import { StabilitySketch } from "./stability-sketch";
 import { useEffect, useState } from "react";
 import { BenchShell, fmt, Readouts, Segmented, Slider, useReducedMotion, useTicker, WellButton } from "./ui";
@@ -3514,22 +3515,22 @@ function seedLedgerRows(s: LedgerScenario): LedgerRow[] {
         id: 1,
         assumption: "Still air — no wind, gusts, or turbulence",
         status: "assumed",
-        breaksIf: "A headwind shortens the range directly; gusts break the steady-glide balance",
-        limitTest: "Wind → 0 must recover the still-air range",
+        breaksIf: "A headwind reduces the distance covered over the ground.",
+        limitTest: "At zero wind, ground speed equals airspeed.",
       },
       {
         id: 2,
         assumption: "Parasite drag cd0 = 0.030",
         status: "assumed",
-        breaksIf: "Rough surfaces or protrusions raise CD and collapse L/D",
-        limitTest: "cd0 → 0 gives the induced-drag-only L/D ≈ 46 — absurd, which is why cd0 matters",
+        breaksIf: "More surface drag lowers the glide ratio at the same angle.",
+        limitTest: "At cd0 = 0, induced drag alone gives L/D ≈ 46 at 4°.",
       },
       {
         id: 3,
         assumption: "The wing holds its 4° trim all the way down",
         status: "assumed",
-        breaksIf: "A gust or mistrim moves CL off the polar point used",
-        limitTest: "α → 12° (stall) must show L/D collapsing",
+        breaksIf: "A gust can change the angle of attack and therefore lift.",
+        limitTest: "At zero angle of attack, this model predicts zero lift.",
       },
     ];
   if (s === "beam")
@@ -3545,7 +3546,7 @@ function seedLedgerRows(s: LedgerScenario): LedgerRow[] {
         id: 2,
         assumption: "E is the handbook value for balsa",
         status: "assumed",
-        breaksIf: "A particular stick can be far off the book value",
+        breaksIf: "The stiffness of this sample may differ from the handbook value.",
         limitTest: "E → ∞ must drive δ → 0",
       },
     ];
@@ -3554,15 +3555,15 @@ function seedLedgerRows(s: LedgerScenario): LedgerRow[] {
       id: 1,
       assumption: "Ice expands against a fully constrained pipe",
       status: "assumed",
-      breaksIf: "An open faucet relieves the pressure — no burst",
-      limitTest: "An open end must give zero burst pressure",
+      breaksIf: "Water may escape if there’s an open path past the ice.",
+      limitTest: "With no restriction to flow, pressure buildup should be small.",
     },
     {
       id: 2,
       assumption: "Copper yields before it bursts",
       status: "derived",
-      breaksIf: "Cold embrittlement changes the failure mode",
-      limitTest: "Wall → thick must drive hoop stress below yield",
+      breaksIf: "A pre-existing crack could cause an earlier leak.",
+      limitTest: "At zero pressure difference, hoop stress should be zero.",
     },
   ];
 }
@@ -3633,8 +3634,8 @@ export function SynthLedgerBench() {
 
   return (
     <BenchShell
-      prompt="Pick a scenario and build its assumption ledger: each assumption, whether it is assumed, derived, or measured, what breaks if it is false, and which limiting case would expose it. || Name the assumption most likely to be wrong — that name is the most valuable line on the page."
-      note="A ledger is never finished, only audited. Revisit it after every disagreement between prediction and reality: the culprit is usually already listed."
+      prompt="Pick a scenario. Review the sample entries and edit them or add your own. || The percentage changes as you complete each row. || Choose the assumption you’d test first and explain how you’d test it."
+      note="The ledger checks for empty fields. You’ll need evidence to decide whether each assumption is reasonable."
       controls={
         <Segmented
           label="Scenario"
@@ -3651,7 +3652,7 @@ export function SynthLedgerBench() {
       <Readouts
         items={[
           { label: "Ledger completeness", value: rows.length ? `${Math.round((100 * complete) / rows.length)}%` : "—" },
-          { label: "Untested assumptions", value: `${untested}` },
+          { label: "Marked as assumed", value: `${untested}` },
         ]}
       />
       <div className="mt-4 flex flex-col gap-3">
@@ -3694,14 +3695,14 @@ export function SynthLedgerBench() {
               </div>
               <input
                 className={inputCls}
-                placeholder="Breaks if…"
+                placeholder="What would change?"
                 value={row.breaksIf}
                 onChange={(e) => patchRow(row.id, { breaksIf: e.target.value })}
-                aria-label="What breaks if false"
+                aria-label="What changes if the assumption is wrong?"
               />
               <input
                 className={inputCls}
-                placeholder="Limit that exposes it…"
+                placeholder="Try a limiting case"
                 value={row.limitTest}
                 onChange={(e) => patchRow(row.id, { limitTest: e.target.value })}
                 aria-label="Limiting case"
@@ -3714,7 +3715,7 @@ export function SynthLedgerBench() {
         <WellButton onClick={addRow}>Add assumption</WellButton>
       </div>
       <div className="mt-4">
-        <div className="mb-2 text-sm text-well-dim">Most likely to be wrong</div>
+        <div className="mb-2 text-sm text-well-dim">Which assumption would you test first?</div>
         <div className="grid gap-2 sm:grid-cols-2">
           <select
             className={inputCls}
@@ -3722,7 +3723,7 @@ export function SynthLedgerBench() {
             onChange={(e) =>
               setState((s) => ({ ...s, suspectId: e.target.value ? Number(e.target.value) : null }))
             }
-            aria-label="Most likely wrong assumption"
+            aria-label="Assumption to test first"
           >
             <option value="">Pick one…</option>
             {rows
@@ -3735,16 +3736,15 @@ export function SynthLedgerBench() {
           </select>
           <input
             className={inputCls}
-            placeholder="Why this one? One sentence."
+            placeholder="How would you test it?"
             value={state.suspectNote}
             onChange={(e) => setState((s) => ({ ...s, suspectNote: e.target.value }))}
-            aria-label="Why this assumption is most likely wrong"
+            aria-label="How would you test this assumption?"
           />
         </div>
         {untested > 0 && (
           <p className="mt-2 text-sm text-well-dim">
-            {untested} assumption{untested === 1 ? " is" : "s are"} still marked assumed — those are the entries an
-            autopsy will read first.
+            Which of the assumed values could you measure directly?
           </p>
         )}
       </div>
@@ -3756,13 +3756,13 @@ export function SynthLedgerBench() {
 
 const GLIDERLAB_STORE = "ff:gliderlab-w10";
 
-const AUTOPSY_SUSPECTS = [
-  { value: "parasite", label: "The cd0 = 0.030 estimate — a guess wearing a number's clothes" },
-  { value: "wind", label: "Still air — any real field has wind and gusts" },
-  { value: "rigid", label: "Rigid wing — balsa flexes under load" },
-  { value: "transient", label: "Instant trim — the model skips the 2.4 m speed-buy transient" },
-  { value: "tips", label: "2D polar plus an Oswald factor — real tips shed real vortices" },
-  { value: "density", label: "Constant air density — over 30 m this one is nearly innocent" },
+const GLIDER_ASSUMPTIONS = [
+  { value: "parasite", label: "Estimated parasite drag (cd0 = 0.030)" },
+  { value: "wind", label: "Still air throughout the glide" },
+  { value: "rigid", label: "A wing that stays rigid under load" },
+  { value: "transient", label: "Steady glide from the moment of release" },
+  { value: "tips", label: "A fixed span efficiency (e = 0.85)" },
+  { value: "density", label: "Constant air density (1.225 kg/m³)" },
 ];
 
 type GliderLabState = {
@@ -3799,8 +3799,8 @@ export function GliderLabBench() {
   const locked = state.predictions !== null;
 
   const lock = () => {
-    const nums = [draft.trim, draft.margin, draft.range].map(Number);
-    if (nums.some((n) => !Number.isFinite(n) || draft.trim.trim() === "")) {
+    const inputs = [draft.trim, draft.margin, draft.range];
+    if (inputs.some((value) => !value.trim() || !Number.isFinite(Number(value)))) {
       setDraftError("Enter a number for all three predictions before locking.");
       return;
     }
@@ -3820,12 +3820,12 @@ export function GliderLabBench() {
 
   return (
     <BenchShell
-      prompt="Predict the reference glider's trim speed, static margin, and glide range from a 30 m release — then lock the predictions. || Run the model, read your deltas, and file the disagreement autopsy: which model omission most likely owns your largest error."
-      note="The model is the forge glider's own reduced-order analysis: finite-wing lift slope, parasite plus induced drag, steady-glide force balance. It omits gusts, wing flex, tip-vortex detail, Reynolds effects, and the trim transient — the autopsy list."
+      prompt="Enter all three predictions and select Lock predictions. || Each estimate appears beside the model result and the percentage difference. || Pick one assumption and explain how changing it would affect the result."
+      note="The model assumes still air, a rigid wing and a steady glide. It skips the transition from release to trim. A difference between two predictions can’t tell you what would happen in a real flight."
       controls={
         locked ? (
           <div className="sm:col-span-2">
-            <WellButton onClick={reset}>Unlock and re-predict</WellButton>
+            <WellButton onClick={reset}>Try new predictions</WellButton>
           </div>
         ) : (
           <>
@@ -3869,8 +3869,8 @@ export function GliderLabBench() {
       {!locked && (
         <>
           <p className="text-sm text-well-dim">
-            Reference glider: 0.10 kg, wing 500 × 90 mm, balsa, 4° trim, CG 120 mm from the nose, released at 8 m/s
-            from 30 m. Commit to numbers — the model runs only after you lock.
+            The 0.10 kg balsa glider has a 500 × 90 mm wing and a 4° angle of attack. Its centre of gravity is 120 mm
+            from the nose. It leaves the tow line at 8 m/s, 30 m above the ground.
           </p>
           {draftError && <p className="mt-2 text-sm text-well-dim">{draftError}</p>}
         </>
@@ -3888,10 +3888,10 @@ export function GliderLabBench() {
           />
           <div className="mt-4">
             <div className="mb-2 text-sm text-well-dim">
-              Disagreement autopsy — which omission most likely owns your largest error?
+              Which assumption would you change to test the model?
             </div>
-            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Autopsy suspect">
-              {AUTOPSY_SUSPECTS.map((s) => {
+            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Glider assumption to test">
+              {GLIDER_ASSUMPTIONS.map((s) => {
                 const on = state.suspect === s.value;
                 return (
                   <button
@@ -3914,22 +3914,22 @@ export function GliderLabBench() {
             </div>
             <textarea
               className={inputCls + " mt-2 min-h-20"}
-              placeholder="One sentence: why does this omission explain the gap?"
+              placeholder="What would change, and why?"
               value={state.note}
               disabled={state.filed}
               onChange={(e) => setState((s) => ({ ...s, note: e.target.value }))}
-              aria-label="Autopsy explanation"
+              aria-label="Effect of changing the assumption"
             />
             <div className="mt-2">
               {state.filed ? (
-                <p className="text-sm text-well-dim">Autopsy filed. Glider Lab I evidence: predictions + autopsy.</p>
+                <p className="text-sm text-well-dim">You’ve recorded your predictions and explanation.</p>
               ) : (
                 <WellButton
                   onClick={() => {
                     if (state.suspect && state.note.trim()) setState((s) => ({ ...s, filed: true }));
                   }}
                 >
-                  File autopsy
+                  Save explanation
                 </WellButton>
               )}
             </div>
@@ -3945,10 +3945,9 @@ export function GliderLabBench() {
 const MASTERY_STORE = "ff:mastery-w10";
 
 type MasteryPhase = "intro" | "running" | "results";
-type MasteryState = {
+type MasteryState = MasteryCorrections & {
   phase: MasteryPhase;
   answers: (number | null)[];
-  corrections: Record<string, string>;
 };
 
 function loadMastery(): MasteryState {
@@ -3965,6 +3964,7 @@ function loadMastery(): MasteryState {
     return {
       phase: parsed.phase === "running" || parsed.phase === "results" ? parsed.phase : "intro",
       answers: MASTERY_BANK.map((_, i) => (typeof answers[i] === "number" ? answers[i] : null)),
+      drafts: parsed.drafts,
       corrections: typeof parsed.corrections === "object" && parsed.corrections !== null ? parsed.corrections : {},
     };
   } catch {
@@ -4009,8 +4009,8 @@ export function MasteryBench() {
 
   return (
     <BenchShell
-      prompt="Sit the check: twelve questions, one sitting, closed book — four conservation, four free-body diagrams, four mixed. || 70% clears the score gate; then file a corrected solution for every missed conservation or FBD item. The gate opens on score plus repairs."
-      note="Closed book means derive, don't recall. Your answers, score, and filed corrections persist in this browser; the gate state is always visible."
+      prompt="Answer all twelve questions in one sitting without notes. There are four questions in each area, covering conservation laws, free-body diagrams and mixed topics. || Aim for at least 9 correct answers. File a written correction for each conservation or free-body diagram question you miss."
+      note="Your answers, drafts and filed corrections stay in this browser. The bench checks whether you filed a correction. Review your reasoning against the explanation."
       controls={
         state.phase === "intro" ? (
           <div className="sm:col-span-2">
@@ -4043,13 +4043,12 @@ export function MasteryBench() {
       {state.phase === "intro" && (
         <div className="text-sm leading-relaxed text-well-dim">
           <p>
-            Twelve items, one sitting, no references. The bank is weighted on purpose: conservation laws and
-            free-body diagrams are the load-bearing skills of the whole course.
+            Use a free-body diagram to decide which forces act on a body. Check whether the system can exchange energy or momentum with its surroundings.
           </p>
           <Readouts
             items={[
               { label: "Questions", value: "12" },
-              { label: "Gate", value: "≥ 70% (9 of 12)" },
+              { label: "Pass mark", value: "≥ 70% (9 of 12)" },
               { label: "Corrections", value: "every missed conservation / FBD item" },
             ]}
           />
@@ -4083,7 +4082,7 @@ export function MasteryBench() {
           </div>
           {qIndex === MASTERY_BANK.length - 1 && !state.answers.every((a) => a !== null) && (
             <p className="mt-2 text-sm text-well-dim">
-              Answer all twelve to score — unanswered items count as missed.
+              Use Previous to fill in any missing answers before you score the check.
             </p>
           )}
         </div>
@@ -4093,29 +4092,23 @@ export function MasteryBench() {
           <Readouts
             items={[
               { label: "Score", value: `${correct} / ${MASTERY_BANK.length} (${fmt(pct, 1)}%)` },
-              { label: "Score gate", value: passed ? "cleared ≥ 70%" : "below 70% — retake" },
+              { label: "Score target", value: passed ? "Met" : "Below 70%" },
               { label: "Corrections filed", value: `${filedCount} / ${required.length}` },
             ]}
           />
-          {gateOpen ? (
-            <p className="mt-3 rounded-lg bg-well-fg px-3 py-2 text-sm text-well">
-              Gate open. Score clears 70% and every missed conservation/FBD item has a filed correction — Materials
-              101 is yours.
-            </p>
-          ) : (
-            <p className="mt-3 text-sm text-well-dim">
-              {passed
-                ? "Score gate cleared. File corrections for the remaining items below to open the gate."
-                : "Score gate not cleared. Retake the check — and file corrections for the missed items below regardless."}
-            </p>
-          )}
+          <p className="mt-3 text-sm text-well-fg" role="status">
+            {gateOpen
+              ? "Mastery check complete. You met the score target and filed all required corrections."
+              : passed
+                ? "You met the score target. File the remaining corrections below to finish this check."
+                : "Review the feedback and file any required corrections, then retake the check."}
+          </p>
           {missed.length > 0 && (
             <div className="mt-4">
               <div className="mb-2 text-sm text-well-dim">Missed items</div>
               <div className="flex flex-col gap-3">
                 {missed.map((m) => {
                   const needsCorrection = m.topic === "conservation" || m.topic === "fbd";
-                  const filed = (state.corrections[m.id] ?? "").trim().length > 0;
                   return (
                     <div key={m.id} className="rounded-lg p-3 ring-1 ring-white/15">
                       <p className="text-sm text-well-fg">
@@ -4124,39 +4117,7 @@ export function MasteryBench() {
                       </p>
                       <p className="mt-1 text-sm text-well-dim">{m.why}</p>
                       {needsCorrection && (
-                        <div className="mt-2">
-                          <textarea
-                            className={inputCls + " min-h-20"}
-                            placeholder="Correction: name the error, re-derive the answer, identify the failed instinct."
-                            value={state.corrections[m.id] ?? ""}
-                            disabled={filed}
-                            onChange={(e) =>
-                              setState((s) => ({
-                                ...s,
-                                corrections: { ...s.corrections, [m.id]: e.target.value },
-                              }))
-                            }
-                            aria-label={`Correction for: ${m.prompt}`}
-                          />
-                          {filed ? (
-                            <p className="mt-1 text-sm text-well-dim">Correction filed.</p>
-                          ) : (
-                            <div className="mt-1">
-                              <WellButton
-                                onClick={() => {
-                                  const v = (state.corrections[m.id] ?? "").trim();
-                                  if (v)
-                                    setState((s) => ({
-                                      ...s,
-                                      corrections: { ...s.corrections, [m.id]: v },
-                                    }));
-                                }}
-                              >
-                                File correction
-                              </WellButton>
-                            </div>
-                          )}
-                        </div>
+                        <MasteryCorrection item={m} state={state} setState={setState} />
                       )}
                     </div>
                   );

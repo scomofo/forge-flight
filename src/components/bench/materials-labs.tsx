@@ -1,3 +1,4 @@
+import { MasteryCorrection, type MasteryCorrections } from "./mastery-correction";
 import { EutecticDiagram } from "./phase-diagram";
 import { gradePhaseAnswer } from "../../course/phase-assessment";
 import { CurveReadingPlot } from "./curve-reading-plot";
@@ -1160,10 +1161,10 @@ export { BondEnergyBench, BondPredictBench } from "./bonding-labs";
 const structureOrder: CrystalStructure[] = ["sc", "bcc", "fcc", "hcp"];
 
 const elementPresets = [
-  { name: "Aluminum", gPerMol: 26.98, radiusPm: 143, known: 2.7 },
-  { name: "Iron", gPerMol: 55.85, radiusPm: 126, known: 7.87 },
-  { name: "Copper", gPerMol: 63.55, radiusPm: 128, known: 8.96 },
-  { name: "Magnesium", gPerMol: 24.31, radiusPm: 160, known: 1.74 },
+  { name: "Aluminum", gPerMol: 26.98, radiusPm: 143, known: 2.7, structure: "fcc" },
+  { name: "Iron", gPerMol: 55.85, radiusPm: 126, known: 7.87, structure: "bcc" },
+  { name: "Copper", gPerMol: 63.55, radiusPm: 128, known: 8.96, structure: "fcc" },
+  { name: "Magnesium", gPerMol: 24.31, radiusPm: 160, known: 1.74, structure: "hcp" },
 ] as const;
 
 export function UnitCellBench() {
@@ -1177,8 +1178,8 @@ export function UnitCellBench() {
   const err = Math.abs(rho - element.known) / element.known;
   return (
     <BenchShell
-      prompt="Pick a structure and an element, then compute the theoretical density from the structure alone. || It should land within a few percent of the datasheet value — structure predicts the number. || Then answer: which structure would you specify for a part that must be forged?"
-      note="Hard-sphere model: atoms as touching balls. Radii shift slightly with coordination in reality, so “within a few percent” is the honest bar."
+      prompt="Change one input at a time. || With the element and structure fixed, a larger radius means a larger cell with the same mass. The density falls."
+      note="These are ideal cells of touching spheres. The slip counts show common systems. Which ones operate depends on loading direction, material and temperature."
       controls={
         <>
           <Segmented
@@ -1213,18 +1214,20 @@ export function UnitCellBench() {
         items={[
           { label: "Atoms per cell", value: String(info.atomsPerCell) },
           { label: "Packing", value: `${fmt(info.packing * 100, 0)}%` },
-          { label: "Slip systems", value: String(info.slipSystems) },
+          { label: "Slip systems shown", value: String(info.slipSystems) },
           { label: "Lattice parameter a", value: `${fmt(a, 0)} pm` },
           { label: "Computed density", value: `${fmt(rho, 2)} g/cm³` },
-          { label: "Datasheet", value: `${fmt(element.known, 2)} g/cm³` },
+          { label: "Reference density", value: `${fmt(element.known, 2)} g/cm³` },
         ]}
       />
       <p className="text-sm leading-relaxed text-well-dim">
-        {err < 0.05
-          ? `Off by ${fmt(err * 100, 1)}% — the structure called it. ${info.examples.split(" — ")[0]} ${
-              info.slipSystems >= 12 ? "forges readily: twelve slip systems." : info.slipSystems <= 3 ? "needs care in forming: only three easy slip systems." : "is a compromise: decent packing, middling ductility."
-            }`
-          : `Off by ${fmt(err * 100, 1)}% — that is the wrong structure for this element. The radius is right; the tiling is not. Try another structure.`}
+        The estimate differs from the reference by {fmt(err * 100, 1)}%. {element.name} is{" "}
+        {element.structure.toUpperCase()} at room temperature.{" "}
+        {radiusPm !== element.radiusPm
+          ? `You changed the radius from ${element.radiusPm} pm. Select ${element.name} again to restore it.`
+          : structure === "fcc" || structure === "hcp"
+            ? "Compare FCC and HCP. Both pack about 74% of the cell, so they give nearly identical densities at the same radius."
+            : "Try a second arrangement at the same radius. How does its packing affect the density?"}
       </p>
     </BenchShell>
   );
@@ -1250,14 +1253,14 @@ const microCases: MicroCase[] = [
       "Polygonal light regions outlined in dark lines, with scattered dark colonies that look like fingerprints inside some grains.",
     featureQ: "The key features are…",
     featureOptions: [
-      "Grain boundaries plus a second phase (pearlite colonies)",
+      "Grain boundaries and colonies of pearlite",
       "Porosity from bad casting",
       "Scratches from polishing",
       "A single crystal — no features at all",
     ],
     featureAnswer: 0,
     featureWhy:
-      "The dark outlines are etched grain boundaries; the fingerprint colonies are pearlite (alternating ferrite/cementite lamellae). Two features, two phases.",
+      "The dark outlines trace grain boundaries. The fingerprint pattern comes from pearlite, a mixture of alternating layers of ferrite and cementite.",
     consequenceQ: "Property consequence?",
     consequenceOptions: [
       "Higher hardness, lower ductility than pure ferrite",
@@ -1271,7 +1274,7 @@ const microCases: MicroCase[] = [
   },
   {
     title: "Annealed copper, optical",
-    scene: "Enormous polygonal grains — only a handful fill the whole field of view. Twin lines cross several grains.",
+    scene: "At the same magnification as a fine-grained reference sample, only a handful of polygonal grains fill the view. Twin lines cross several grains.",
     featureQ: "The key feature is…",
     featureOptions: [
       "A cracked sample",
@@ -1332,14 +1335,14 @@ const microCases: MicroCase[] = [
       "Dimples are the cups left where microvoids nucleated, grew, and joined. The material stretched locally before it parted.",
     consequenceQ: "Failure mode?",
     consequenceOptions: [
-      "Ductile overload — it warned by stretching",
+      "Ductile rupture with local stretching",
       "Brittle fracture with no warning",
       "Fatigue from cyclic load",
       "Hydrogen embrittlement",
     ],
     consequenceAnswer: 0,
     consequenceWhy:
-      "Dimpled rupture is the signature of ductile overload: energy absorbed, visible deformation, warning given. Design for this when failure must be graceful.",
+      "Dimples show that the material stretched locally before separating. The part may still have broken without any visible warning.",
   },
   {
     title: "Fracture surface, SEM",
@@ -1353,7 +1356,7 @@ const microCases: MicroCase[] = [
     ],
     featureAnswer: 1,
     featureWhy:
-      "Flat facets are cleavage planes: the crack ran along crystal planes with almost no plastic deformation. River patterns on the facets point back to the origin.",
+      "These facets suggest cleavage. The crack followed crystal planes with little plastic deformation.",
     consequenceQ: "What do you check first?",
     consequenceOptions: [
       "Temperature, notch sharpness, and strain rate — the brittle triggers",
@@ -1363,7 +1366,7 @@ const microCases: MicroCase[] = [
     ],
     consequenceAnswer: 0,
     consequenceWhy:
-      "Cleavage means the ductile-to-brittle triggers lined up: low temperature, sharp notch, fast load. Same steel can be ductile on a warm day and treacherous in winter.",
+      "Cold temperatures, sharp notches and rapid loading can each favor cleavage in susceptible steels. Check the conditions before deciding which mattered here.",
   },
 ];
 
@@ -1387,8 +1390,8 @@ export function MicroInterpBench() {
 
   return (
     <BenchShell
-      prompt="Five micrographs, five scenes from the structure → properties chain. || For each one, name the key feature, then predict the property consequence. || Both must be right to score — interpretation is feature plus consequence, never one alone."
-      note="The micrographs are described, not photographed — the cues (grain contrast, phases, dimples, facets) are exactly what etched samples and SEM images show."
+      prompt="Choose both answers in each case. || The feedback explains each choice. You earn a point when both answers are right."
+      note="These descriptions highlight a few details. An actual diagnosis also needs information about the sample, its preparation and its loading history."
       controls={
         <div className="sm:col-span-2 flex items-center gap-3">
           <span className="text-sm text-well-dim">
@@ -1414,8 +1417,8 @@ export function MicroInterpBench() {
       {done ? (
         <p className="text-sm leading-relaxed text-well-dim">
           {score === microCases.length
-            ? "Five for five. You read a microstructure the way the evidence demands: feature first, consequence second, and the processing history behind both."
-            : `You scored ${score} of ${microCases.length}. Re-run the set and, for each miss, say out loud which link of structure → processing → properties → performance you skipped.`}
+            ? "Five out of five. You identified each feature and connected it to the material’s behavior."
+            : `You scored ${score} of ${microCases.length}. Try again and look for the detail that supports each answer.`}
         </p>
       ) : (
         <div className="space-y-5">
@@ -1452,9 +1455,9 @@ export function MicroInterpBench() {
 }
 
 const quenchAlloys = [
-  { name: "Window glass", criticalKs: 1, note: "A messy silicate network crystallizes sluggishly — almost any cooling makes glass." },
-  { name: "Zr-based metallic glass", criticalKs: 10, note: "A confused multi-element alloy; water quenching a thin section suffices." },
-  { name: "Aluminum-rich binary alloy", criticalKs: 1e6, note: "Crystallizes eagerly — needs melt spinning. Pure aluminum would need ~10¹² K/s, beyond any quench." },
+  { name: "Window glass", criticalKs: 1, note: "Crystals grow slowly in this silicate melt, so even moderate cooling can produce glass." },
+  { name: "Zr-based metallic glass", criticalKs: 10, note: "A zirconium alloy like this one can form glass at a much lower cooling rate than the aluminum alloy." },
+  { name: "Aluminum-rich binary alloy", criticalKs: 1e6, note: "This alloy crystallizes quickly. A thin ribbon cools faster through its thickness than a large casting." },
 ] as const;
 
 export function GlassFormBench() {
@@ -1464,12 +1467,12 @@ export function GlassFormBench() {
   const isGlass = rate >= alloy.criticalKs;
   return (
     <BenchShell
-      prompt="Pick an alloy and slide the cooling rate. || Find the slowest rate that still freezes in glass — that is the critical cooling rate. || Then state what the glass buys and what it costs, in one sentence each."
-      note="Critical rates are order-of-magnitude honest, not datasheet values. The point is the race: cooling rate versus the alloy's eagerness to crystallize."
+      prompt="Choose a material and adjust the cooling rate. || The model switches to glass when the cooling rate reaches the critical rate. Moving ten steps to the right multiplies the rate by ten."
+      note="This simplified model treats the whole sample as cooling at the same rate. Actual cooling varies with position and thickness."
       controls={
         <>
           <Segmented
-            label="Alloy"
+            label="Material"
             value={alloy.name}
             onChange={(name) => setAlloy(quenchAlloys.find((a) => a.name === name) ?? quenchAlloys[1])}
             options={quenchAlloys.map((a) => ({ value: a.name, label: a.name }))}
@@ -1480,7 +1483,7 @@ export function GlassFormBench() {
             min={-1}
             max={7}
             step={0.1}
-            display={`${rate >= 1000 ? `${fmt(rate / 1000, 1)}×10³` : fmt(rate, 1)} K/s`}
+            display={`${rate.toLocaleString("en-US", { maximumSignificantDigits: 3 })} K/s`}
             onChange={setLogRate}
           />
         </>
@@ -1489,17 +1492,15 @@ export function GlassFormBench() {
       <Readouts
         items={[
           { label: "Outcome", value: isGlass ? "Glass" : "Crystal" },
-          { label: "Critical rate", value: `${alloy.criticalKs >= 1000 ? `${fmt(alloy.criticalKs / 1000, 0)}×10³` : alloy.criticalKs} K/s` },
-          { label: "Strength", value: isGlass ? "Near theoretical" : "Ordinary" },
-          { label: "Elastic limit", value: isGlass ? "≈ 2%" : "≈ 0.2%" },
-          { label: "Failure mode", value: isGlass ? "One shear band, no warning" : "Gradual, dimpled" },
-          { label: "Grain boundaries", value: isGlass ? "None — corrosion resistant" : "Present" },
+          { label: "Critical rate", value: `${alloy.criticalKs.toLocaleString("en-US")} K/s` },
+          { label: "Long-range order", value: isGlass ? "Absent" : "Present" },
         ]}
       />
       <p className="text-sm leading-relaxed text-well-dim">
         {isGlass
-          ? `Glass. ${alloy.note} You bought enormous strength and a 2% spring — and paid with silent, total failure past the limit.`
-          : `Crystal — the atoms had time to organize. Ordinary strength, ordinary warning. To freeze this alloy as glass you must beat ${alloy.criticalKs} K/s.`}
+          ? "The melt cools too fast for a crystal lattice to develop."
+          : "The atoms have time to arrange themselves into crystals."}{" "}
+        {alloy.note}
       </p>
     </BenchShell>
   );
@@ -1514,17 +1515,17 @@ const DEFECTS: Record<DefectKind, { label: string; signature: string }> = {
   vacancy: {
     label: "Vacancy (0D)",
     signature:
-      "A missing atom. Equilibrium fraction n/N = exp(−Qv/kT) — exponential in temperature, which is why a quench freezes in a supersaturated population.",
+      "The dashed circle marks a site with a missing atom. A neighboring atom can move into that vacancy.",
   },
   dislocation: {
     label: "Dislocation (1D)",
     signature:
-      "An extra half-plane of atoms. Glides at stresses ~100× below whole-plane shear — the mechanism behind Frenkel's missing strength.",
+      "An extra half-plane of atoms ends inside the crystal. The line along its edge is an edge dislocation.",
   },
   boundary: {
     label: "Grain boundary (2D)",
     signature:
-      "Where two crystal orientations meet. Blocks dislocation glide — the wall behind Hall–Petch strengthening and the thing annealing deletes.",
+      "The rows of atoms change direction at the boundary between grains. This change can hinder dislocation motion.",
   },
 };
 
@@ -1558,8 +1559,8 @@ export function DefectBench() {
 
   return (
     <BenchShell
-      prompt="Pick a defect family and read its signature. || Drag the temperature and watch the equilibrium vacancy fraction swing ten orders of magnitude. || Then say which defect each step targets: quench, cold work, anneal."
-      note="Vacancy numbers use copper's 0.9 eV as a classroom value; real Qv runs roughly 0.5–1.5 eV by metal. The lattice drawings are cartoons — a few dozen atoms standing in for 10²³."
+      prompt="Change the temperature and compare the vacancy fraction with its value at 300 K. || Each drawing shows one kind of defect. The numbers above it always refer to vacancies."
+      note="The calculation uses 0.9 eV for the energy needed to form one vacancy in solid copper. It assumes equilibrium at the selected temperature."
       controls={
         <>
           <Segmented
@@ -1574,7 +1575,7 @@ export function DefectBench() {
           <Slider
             label="Temperature"
             min={300}
-            max={1400}
+            max={1350}
             step={10}
             value={tempK}
             display={`${tempK} K`}
@@ -2249,7 +2250,7 @@ export function StrengthExplorerBench() {
 
   return (
     <BenchShell
-      prompt="Four obstacles, four prices. Pick a mechanism, move its slider, and watch what strength costs. || Then press anneal and watch two mechanisms die at once: the cold-work forest recrystallizes away and the grains grow. || For each mechanism, write its obstacle and its price in one sentence."
+      prompt="Select a strengthening mechanism and move its slider. Compare the changes in strength and ductility. || Try annealing. How does grain growth change the result? Which changes come from removing cold work?"
       note="Classroom estimates — right shape, approximate magnitude. The anneal button is the undo for cold work and the eraser for fine grains."
       controls={
         <>
@@ -3279,8 +3280,8 @@ export function FamCompareBench() {
 
   return (
     <BenchShell
-      prompt="Put the four family envelopes on one axis at a time. || Find where the metals tie, where the ceramic stands alone, and where the composite runs away. || Then answer the three questions — each one is decided by an envelope, not a brand."
-      note="Envelopes are best-edge: each family shown at its most flattering. Strength for ceramics is flaw-limited tensile; composites are plotted along the fiber."
+      prompt="Choose a property and compare the bars. || Each bar shows the range for one family. Use the ranges to answer the three questions."
+      note="These are illustrative ranges. The ceramic strength estimate allows for flaws. Composite properties are shown along the fibers."
       controls={
         <Segmented
           label="Axis"
@@ -3320,7 +3321,7 @@ export function FamCompareBench() {
         {done ? (
           <div>
             <p className="text-sm text-well-fg">
-              {score}/3. {score === 3 ? "Every answer came from an envelope." : "Re-read the envelopes — the answers are all on the bars above."}
+              {score}/3. {score === 3 ? "You identified all three property ranges." : "Compare the endpoints of each bar and try again."}
             </p>
             <div className="mt-3">
               <WellButton
@@ -3382,10 +3383,10 @@ export function FamCompareBench() {
 }
 
 const OVER_TEMP_DEATH: Record<FamilyId, string> = {
-  metal: "Creep regime — sustained load flows (onset ≈ 0.4 × T_melt).",
-  ceramic: "Past the service ceiling — grain boundaries soften; thermal shock risk extreme.",
-  polymer: "Through the glass transition — chains unlock, modulus collapses.",
-  composite: "Matrix degrades — the fiber is fine, the glue is not.",
+  metal: "Above the limit for ordinary grades. Check creep under sustained load. The nickel superalloys in the next lesson have a higher limit.",
+  ceramic: "Above the limit for the ceramics considered here. A thermal shock check would also need the cooling rate and geometry.",
+  polymer: "The polymer may soften or creep under load. Check its stiffness at this temperature.",
+  composite: "The polymer matrix may soften or degrade even if the fibers retain their strength.",
 };
 
 export function TempLimitBench() {
@@ -3394,8 +3395,8 @@ export function TempLimitBench() {
 
   return (
     <BenchShell
-      prompt="Drag the service temperature from −50°C to 1600°C and watch families die. || Note the temperature and the mechanism of each death — softening, creep, matrix loss. || Decide which family you would trust at 900°C continuous, and name what would still kill it."
-      note="Continuous-service ceilings. Short excursions buy a little room; sustained load buys none. Ceramics also demand slow temperature changes — the slider does not model shock."
+      prompt="Set the service temperature to 900 °C. || Compare each family’s upper limit with the selected temperature. Which mechanism could limit its use?"
+      note="The count includes ordinary grades only. The next lesson also compares specialty nickel superalloys rated up to 1000 °C in this example."
       controls={
         <Slider
           label="Service temperature"
@@ -3410,7 +3411,7 @@ export function TempLimitBench() {
     >
       <Readouts
         items={[
-          { label: "Families in service", value: `${alive.length} / 4` },
+          { label: "Within the limit", value: `${alive.length} / 4` },
           {
             label: "At 900°C",
             value: FAMILIES.filter((f) => 900 <= PROFILES[f].serviceTemp[1])
@@ -3431,7 +3432,7 @@ export function TempLimitBench() {
               <div className="flex items-baseline justify-between text-sm">
                 <span className="font-medium text-well-fg">{FAMILY_LABEL[f]}</span>
                 <span className={cn("text-sm", ok ? "text-well-dim" : "text-red-300")}>
-                  {ok ? `in service (ceiling ${p.serviceTemp[1]}°C)` : "FAILED"}
+                  {ok ? `within ${p.serviceTemp[1]} °C limit` : `above ${p.serviceTemp[1]} °C limit`}
                 </span>
               </div>
               <p className="mt-1 text-sm leading-relaxed text-well-dim">
@@ -3488,11 +3489,11 @@ const BRIEFS: Brief[] = [
           "Switch to a polymer and accept the temperature",
         ],
         answer: 1,
-        why: "Ceramics don't take threads — thread roots are stress concentrations, and the flaw they invite is the one that kills the part. Put the thread in metal; let the ceramic be clamped.",
+        why: "Thread roots concentrate stress in brittle materials. Clamping the ceramic or putting the thread in a metal insert can reduce this risk.",
       },
     ],
     debrief:
-      "Temperature did the deciding: polymers are gone, composites lose their matrix, and ordinary steels and aluminum creep. Only nickel superalloys carry the metal family through — at ~20× the cost of steel. The ceramic clears the screens outright and wins on cost and oxidation, then charges brittleness — so the design pays with compliant mounts, generous radii, and no threads.",
+      "With all requirements active, ceramics and nickel superalloys meet the temperature requirement. The assumed price of a superalloy favors a ceramic. Allow for thermal expansion at the mount and check the grade for cracking and creep.",
   },
   {
     id: "light-panel",
@@ -3529,7 +3530,7 @@ const BRIEFS: Brief[] = [
       },
     ],
     debrief:
-      "The mass screen kills the metals honestly (even aluminum's best edge is 2.7 g/cm³); the stiffness screen kills the polymers. Composite stands alone — and its price is directionality plus cost, both manageable here because the load direction is known.",
+      "The metals and ceramics in this table exceed 2.0 g/cm³. The polymers fall short of 50 GPa. A composite remains a candidate if its fibers carry the load in the required direction. Check its finished mass and cost.",
   },
   {
     id: "salt-fastener",
@@ -3545,12 +3546,12 @@ const BRIEFS: Brief[] = [
         prompt: "The written screens leave ceramic and composite standing — but neither takes threads or impact well. You…",
         options: [
           "Ship the ceramic bolt — it passed the screens",
-          "State the missing screens (threads, toughness), then relax “uncoated” to admit stainless or titanium",
+          "Check threads and impact resistance, then assess specific stainless or titanium grades",
           "Drop the strength to 50 MPa and use nylon",
           "Use a bigger ceramic bolt",
         ],
         answer: 1,
-        why: "The written screens were incomplete: threads and impact are real constraints. Stated fully, no generic family stands — so the engineering move is to renegotiate a screen. Relaxing “uncoated” admits passivating alloys. That renegotiation gets a signature, not a shrug.",
+        why: "This simplified table treats all ordinary metals alike. Some alloys form their own protective oxide layer. Check the grade’s saltwater resistance, strength and availability before deciding whether a coating is needed.",
       },
       {
         prompt: "You pair a stainless bolt with an aluminum cleat in salt water. You get…",
@@ -3565,16 +3566,16 @@ const BRIEFS: Brief[] = [
       },
     ],
     debrief:
-      "This brief is the lesson: the first screen set lies by omission. Ceramic and composite survive the written constraints and die on the unwritten ones. The deliverable is not a family — it is a renegotiated constraint: allow a passivating metal, and say so in writing.",
+      "The table checks corrosion and strength but misses threading and impact. Explain why a grade-specific corrosion check could change which fastener you recommend.",
   },
 ];
 
 const DECISION_KEY = "ff:famdecision-w18";
 
 const DECISION_RUBRIC = [
-  "Names the winning family for each brief — or the renegotiated answer for the fastener.",
-  "Names the hard screen that killed the strongest competitor in each brief.",
-  "States the winner's price: what was sacrificed and how the design compensates.",
+  "Names a candidate for each job and explains what the fastener comparison leaves out.",
+  "Identifies the requirement that ruled out the closest alternative.",
+  "Explains the main tradeoff and how the design addresses it.",
   "Names a processing or environment constraint considered (threads, galvanic, expansion, cost per part).",
   "Says what would change the decision — which relaxed constraint flips the winner.",
 ];
@@ -3621,8 +3622,8 @@ export function FamDecisionBench() {
 
   return (
     <BenchShell
-      prompt="Take three constrained briefs. || Apply the hard screens — toggle a constraint off and watch a dead family walk again — pick the survivor, and survive its two challenges. || Then write the decision memo: winner, the demand that forced it, and the price, in your own words."
-      note="The screener judges families at their best envelope edge. If you disagree with a kill, say which constraint you would renegotiate — that is the engineering decision. The memo saves in this browser as you type."
+      prompt="Select a brief. Toggle a requirement off and back on. || Check which candidates return when you remove that requirement. Choose a family, answer the two questions and write your recommendation."
+      note="A family may meet individual limits using different grades. Confirm your choice with data for one grade. Your memo saves in this browser as you type."
       controls={
         <>
           <Segmented
@@ -3632,7 +3633,7 @@ export function FamDecisionBench() {
             options={BRIEFS.map((b) => ({ value: b.id, label: b.title }))}
           />
           <div className="sm:col-span-2">
-            <div className="mb-2 text-sm text-well-dim">Hard screens — toggle to test each kill</div>
+            <div className="mb-2 text-sm text-well-dim">Requirements to apply</div>
             <div className="flex flex-col gap-2">
               {brief.constraints.map((c) => (
                 <label key={c.key} className="flex cursor-pointer items-center gap-3 text-sm text-well-fg">
@@ -3657,7 +3658,7 @@ export function FamDecisionBench() {
             <div className="flex items-baseline justify-between text-sm">
               <span className="font-medium text-well-fg">{FAMILY_LABEL[r.family]}</span>
               <span className={cn("text-sm", r.passes ? (r.caveat ? "text-amber-300" : "text-well-dim") : "text-red-300")}>
-                {r.passes ? (r.caveat ? "survives, at a price" : "survives") : "screened out"}
+                {r.passes ? (r.caveat ? "passes with extra cost" : "passes") : "screened out"}
               </span>
             </div>
             {r.passes && r.caveat && (
@@ -3681,7 +3682,7 @@ export function FamDecisionBench() {
         </p>
       )}
       <div className="mb-5">
-        <div className="mb-2 text-sm text-well-dim">Defend a survivor — pick the family you would specify</div>
+        <div className="mb-2 text-sm text-well-dim">Which family would you recommend?</div>
         <div className="grid grid-cols-2 gap-2">
           {FAMILIES.map((f) => (
             <button
@@ -3743,7 +3744,7 @@ export function FamDecisionBench() {
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
           rows={6}
-          placeholder="Winner, the demand that forced it, and the price — for all three briefs. Name the screen that killed the strongest competitor each time."
+          placeholder="For each job, explain your choice, why you ruled out an alternative and what you still need to check."
           className="w-full rounded-lg bg-white/5 px-3 py-2 text-sm leading-relaxed text-well-fg ring-1 ring-white/20 placeholder:text-well-dim/60"
         />
         <div className="mt-3">
@@ -3854,7 +3855,7 @@ export function ShortlistBench() {
 
   return (
     <BenchShell
-      prompt="Set the brief, then the hard screens. || Survivors rank by the index the brief derives — the dead are listed with their cause of death. || The trade study weighs performance, cost, and carbon; your evidence is the written verdict naming the winner and every reject."
+      prompt="Select a brief and set the requirements. || Check why each excluded material falls short. Rank the others and explain your recommendation using performance, cost and carbon emissions."
       note="Teaching values, not datasheet values. A real shortlist ends at a real supplier's datasheet."
       controls={
         <>
@@ -4034,7 +4035,7 @@ export function ShortlistBench() {
               htmlFor="shortlist-note"
               className="mb-1 block text-sm font-medium text-well-fg"
             >
-              Your verdict ({words} words) — winner, and why each reject died
+              Your recommendation ({words} words) and reasons for excluding each alternative
             </label>
             <textarea
               id="shortlist-note"
@@ -4694,10 +4695,9 @@ const MAT_TOPIC_LABEL: Record<MatMasteryTopic, string> = {
   mixed: "Mixed",
 };
 
-type MatCheckState = {
+type MatCheckState = MasteryCorrections & {
   phase: "intro" | "running" | "results";
   answers: (number | null)[];
-  corrections: Record<string, string>;
 };
 
 function loadMatCheck(): MatCheckState {
@@ -4748,8 +4748,8 @@ export function MatCheckBench() {
 
   return (
     <BenchShell
-      prompt="Sit the check: twelve questions, one sitting, closed book — four chain, four failure, four mixed. || 70% clears the score gate; then file a corrected solution for every missed chain or failure item. The gate opens on score plus repairs."
-      note="Closed book means derive, don't recall. Your answers, score, and filed corrections persist in this browser; the gate state is always visible."
+      prompt="Answer all twelve questions in one sitting without notes. There are four questions in each area, covering linked calculations, failure analysis and mixed topics. || Aim for at least 9 correct answers. File a written correction for each chain or failure question you miss."
+      note="Your answers, drafts and filed corrections stay in this browser. The bench checks whether you filed a correction. Review your reasoning against the explanation."
       controls={
         state.phase === "intro" ? (
           <div className="sm:col-span-2">
@@ -4782,13 +4782,12 @@ export function MatCheckBench() {
       {state.phase === "intro" && (
         <div className="text-sm leading-relaxed text-well-dim">
           <p>
-            Twelve items, one sitting, no references. The bank is weighted on purpose: chaining the weeks and
-            diagnosing failure modes are the load-bearing skills of Materials 101.
+            In a chain question, carry the units from one calculation into the next. For a failure question, identify the clues that support your diagnosis.
           </p>
           <Readouts
             items={[
               { label: "Questions", value: "12" },
-              { label: "Gate", value: "≥ 70% (9 of 12)" },
+              { label: "Pass mark", value: "≥ 70% (9 of 12)" },
               { label: "Corrections", value: "every missed chain / failure item" },
             ]}
           />
@@ -4822,7 +4821,7 @@ export function MatCheckBench() {
           </div>
           {qIndex === MAT_MASTERY_BANK.length - 1 && !state.answers.every((a) => a !== null) && (
             <p className="mt-2 text-sm text-well-dim">
-              Answer all twelve to score — unanswered items count as missed.
+              Use Previous to fill in any missing answers before you score the check.
             </p>
           )}
         </div>
@@ -4832,29 +4831,23 @@ export function MatCheckBench() {
           <Readouts
             items={[
               { label: "Score", value: `${correct} / ${MAT_MASTERY_BANK.length} (${fmt(pct, 1)}%)` },
-              { label: "Score gate", value: passed ? "cleared ≥ 70%" : "below 70% — retake" },
+              { label: "Score target", value: passed ? "Met" : "Below 70%" },
               { label: "Corrections filed", value: `${filedCount} / ${required.length}` },
             ]}
           />
-          {gateOpen ? (
-            <p className="mt-3 rounded-lg bg-well-fg px-3 py-2 text-sm text-well">
-              Gate open. Score clears 70% and every missed chain/failure item has a filed correction —
-              Materials 101 is yours. Engineering 101 is next.
-            </p>
-          ) : (
-            <p className="mt-3 text-sm text-well-dim">
-              {passed
-                ? "Score gate cleared. File corrections for the remaining items below to open the gate."
-                : "Score gate not cleared. Retake the check — and file corrections for the missed items below regardless."}
-            </p>
-          )}
+          <p className="mt-3 text-sm text-well-fg" role="status">
+            {gateOpen
+              ? "Mastery check complete. You met the score target and filed all required corrections."
+              : passed
+                ? "You met the score target. File the remaining corrections below to finish this check."
+                : "Review the feedback and file any required corrections, then retake the check."}
+          </p>
           {missed.length > 0 && (
             <div className="mt-4">
               <div className="mb-2 text-sm text-well-dim">Missed items</div>
               <div className="flex flex-col gap-3">
                 {missed.map((m: MatMasteryItem) => {
                   const needsCorrection = m.topic === "chain" || m.topic === "failure";
-                  const filed = (state.corrections[m.id] ?? "").trim().length > 0;
                   return (
                     <div key={m.id} className="rounded-lg p-3 ring-1 ring-white/15">
                       <p className="text-sm text-well-fg">
@@ -4862,39 +4855,7 @@ export function MatCheckBench() {
                       </p>
                       <p className="mt-1 text-sm text-well-dim">{m.why}</p>
                       {needsCorrection && (
-                        <div className="mt-2">
-                          <textarea
-                            className={inputCls + " min-h-20"}
-                            placeholder="Correction: name the error, re-derive the answer, identify the failed instinct."
-                            value={state.corrections[m.id] ?? ""}
-                            disabled={filed}
-                            onChange={(e) =>
-                              setState((s) => ({
-                                ...s,
-                                corrections: { ...s.corrections, [m.id]: e.target.value },
-                              }))
-                            }
-                            aria-label={`Correction for: ${m.prompt}`}
-                          />
-                          {filed ? (
-                            <p className="mt-1 text-sm text-well-dim">Correction filed.</p>
-                          ) : (
-                            <div className="mt-1">
-                              <WellButton
-                                onClick={() => {
-                                  const v = (state.corrections[m.id] ?? "").trim();
-                                  if (v)
-                                    setState((s) => ({
-                                      ...s,
-                                      corrections: { ...s.corrections, [m.id]: v },
-                                    }));
-                                }}
-                              >
-                                File correction
-                              </WellButton>
-                            </div>
-                          )}
-                        </div>
+                        <MasteryCorrection item={m} state={state} setState={setState} />
                       )}
                     </div>
                   );

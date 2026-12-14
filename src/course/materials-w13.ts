@@ -13,7 +13,7 @@ export const materialsW13Lessons: Lesson[] = [
     index: 7,
     title: "Defects are the material",
     minutes: 35,
-    lede: "Explain why a perfect crystal should be ten to a thousand times stronger than any real metal, and name the three defect families that do the actual work.",
+    lede: "Recognize three types of crystal defects and estimate how many sites in a copper crystal are empty at a given temperature.",
     opening: { mode: "prose", heading: "Start with the physical situation" },
     readFlow: [
       { kind: "example", heading: "Work one case" },
@@ -23,31 +23,31 @@ export const materialsW13Lessons: Lesson[] = [
       { kind: "move", heading: "When to use it" },
     ],
     start:
-      "A perfect crystal should be much stronger in shear than real metals actually are. The reason is that real crystals contain defects. || Dislocations are line defects that let plastic deformation proceed by local atomic rearrangements instead of sliding an entire atomic plane at once. That reduces the stress required for permanent deformation by orders of magnitude. || In engineering materials, defects are not simply damage. They control deformation, diffusion, hardening, and many other useful behaviors.",
-    use: "Whenever you ask why a metal is soft or strong: check the defect population, not the composition. || Classify by dimension: 0D point defects (vacancies, interstitials), 1D line defects (dislocations), 2D planar defects (grain boundaries, stacking faults). Vacancy site fraction obeys Boltzmann, n/N = exp(−Qv/kT). Dislocation motion is slip; blocked dislocations are strength. || Stop when you can point at a processing step and name the defect it targets — quenching freezes vacancies in, cold work multiplies dislocations, annealing sweeps both out.",
+      "Imagine a row of copper atoms with one atom missing. The empty site is a vacancy. Would you expect more empty sites in hot copper or cold copper? || In a warm crystal, neighboring atoms can jump into vacancies, leaving empty sites behind. These jumps are one way atoms move through a solid. || Other defects help explain why metals bend. A dislocation lets a small group of atoms move at a time, so a crystal can deform at much lower stress than it would take to move an entire plane at once.",
+    use: "You want to understand how processing changes a metal. || Identify what changes at the atomic scale. A vacancy is a point defect, a dislocation is a line defect and a grain boundary is a surface between crystals. || Connect the process to the property. Cold work creates more dislocations. As they interfere with one another, it takes more stress to deform the metal further.",
     example:
-      "Copper, vacancy formation energy Qv ≈ 0.9 eV. What fraction of sites are empty at 1000 K — and at room temperature? || n/N = exp(−0.9 / (8.617×10⁻⁵ × 1000)) = exp(−10.44) ≈ 2.9×10⁻⁵ at 1000 K. At 300 K: exp(−34.8) ≈ 7.6×10⁻¹⁶. || Heating from room temperature to 1000 K multiplies the equilibrium vacancy population by roughly 4×10¹⁰. Quench from high temperature and you freeze that far-from-equilibrium population into the metal — and it drives diffusion, aging, and precipitation from the inside.",
+      "Estimate the fraction of empty sites in copper at 300 K and 1000 K. Use a vacancy formation energy Qv = 0.9 eV and the Boltzmann constant k ≈ 8.617 × 10⁻⁵ eV/K. || At 300 K, the exponent −Qv/(kT) is about −34.8, giving n/N ≈ 7.6 × 10⁻¹⁶. At 1000 K it’s about −10.44, giving n/N ≈ 2.9 × 10⁻⁵. That’s about 29 empty sites in every million. || Dividing the two estimates gives a factor of roughly 4 × 10¹⁰. A rapid quench can retain some excess vacancies. The equation predicts the equilibrium fraction at each temperature, so it can’t tell you how many survive the quench.",
     ideas: [
       {
         heading: "Real crystals deform through defects",
-        body: "Frenkel's whole-plane shear estimate is τ ≈ G/2π (~13 GPa for iron); refined models give ~G/30 (~2.7 GPa). Real yield is 10–1000× lower, depending on purity. The resolution is not a better estimate — it is a different mechanism. Dislocations let a crystal shear one atomic row at a time, like moving a rug by pushing a wrinkle across it instead of dragging the whole rug.",
+        body: "Imagine sliding an entire plane of atoms at once. The simplest estimate of the required shear stress is G/(2π), where G is the shear modulus. More detailed models give about G/30. A dislocation can move at much lower stress because only nearby atoms need to rearrange at each step.",
         formula: "τ_theoretical ≈ G/2π (refined: ~G/30),  τ_measured ≪ τ_theoretical",
       },
       {
-        heading: "Vacancies obey Boltzmann",
-        body: "The equilibrium vacancy fraction is exp(−Qv/kT): exponential in temperature, so temperature is a dial, not a nudge. A few hundred kelvin moves the population by ten orders of magnitude. Anything quenched from high temperature carries a frozen-in excess — supersaturated vacancies that later condense into loops, assist diffusion, and nucleate precipitates.",
-        formula: "n/N = exp(−Qv/kT)",
+        heading: "Why vacancies increase with temperature",
+        body: "Here n counts empty sites, N counts all sites, and T is the absolute temperature in kelvin. The function exp(x) means e raised to the power x. Increasing T makes the negative exponent closer to zero. On the graph, one jump between labeled horizontal lines is a ten-thousandfold increase.",
+        formula: "n/N ≈ exp(−Qv / (kT))",
       },
       {
         heading: "Boundaries pin dislocations",
-        body: "A grain boundary is a wall that a gliding dislocation cannot cross without help, so fine grains mean short slip distances and higher strength: Hall–Petch, σy = σ0 + k/√d. Cold work raises strength the other way — by multiplying dislocations until they tangle and block each other. Both come down to the same thing: strength is controlled by how hard it is for dislocations to move.",
+        body: "When a dislocation reaches a grain boundary, the slip direction often changes. Further slip may need more stress. Refining the grains shortens the distance a dislocation can travel before it meets a boundary. The Hall–Petch relation estimates how much that raises yield strength.",
         formula: "σy = σ0 + k/√d",
       },
     ],
     bench: "defects",
     prompt:
-      "Pick a defect family and read its signature. || Drag the temperature and watch the equilibrium vacancy fraction swing ten orders of magnitude. || Say which defect each step targets: quench, cold work, anneal.",
-    note: "Vacancy numbers use copper's 0.9 eV as a classroom value; real Qv runs roughly 0.5–1.5 eV by metal. The lattice drawings are cartoons — a few dozen atoms standing in for 10²³.",
+      "Select each defect and compare the diagrams. What changes in the positions of the atoms? || Set the temperature to 300 K and then to 1000 K. How many vacancies per million sites do you expect at the higher temperature? || Explain why doubling the temperature would do more than double the vacancy fraction in this range.",
+    note: "The drawings highlight individual defects. The numbers describe equilibrium vacancies in copper regardless of which drawing you select.",
     checks: [
       {
         prompt: "Refined Frenkel-style estimates say a perfect crystal should shear at ~G/30, but real metals yield far below that. Why?",
@@ -58,7 +58,7 @@ export const materialsW13Lessons: Lesson[] = [
           "Real crystals have extra-perfect planes",
         ],
         answer: 0,
-        why: "A dislocation moves by a small local shuffle — the rug-wrinkle mechanism — so slip happens at stresses ten to a thousand times below whole-plane shear. The gap between G/30 and measured yield is the signature of dislocations, not of experimental error.",
+        why: "A dislocation moves through local changes in atomic positions. Moving an entire plane at once would require much more stress.",
       },
       {
         prompt: "Equilibrium vacancy fraction in copper (Qv = 0.9 eV): 1000 K versus 300 K.",
@@ -69,7 +69,7 @@ export const materialsW13Lessons: Lesson[] = [
           "Larger at 300 K",
         ],
         answer: 0,
-        why: "n/N = exp(−Qv/kT): 2.9×10⁻⁵ at 1000 K against 7.6×10⁻¹⁶ at 300 K. The exponential makes temperature a dial with ten orders of magnitude of travel — which is why quenching can freeze in a wildly non-equilibrium population.",
+        why: "Divide the high-temperature value by the low-temperature one. The ratio is (2.9 × 10⁻⁵) / (7.6 × 10⁻¹⁶) ≈ 3.8 × 10¹⁰.",
       },
       {
         prompt: "Cold working a metal raises its yield strength because…",
@@ -80,7 +80,7 @@ export const materialsW13Lessons: Lesson[] = [
           "Atomic bonds get stronger under pressure",
         ],
         answer: 0,
-        why: "Cold work multiplies dislocations; they intersect, tangle, and pin each other, so further slip needs more stress. That is work hardening — strength bought with ductility, since the same tangles that block slip also block the slip that lets a metal deform gracefully.",
+        why: "As dislocations multiply and interact, further slip requires more stress. This is work hardening. The metal can often tolerate less additional stretching before it breaks.",
       },
       {
         prompt: "Hall–Petch says σy = σ0 + k/√d. Halving the grain size…",

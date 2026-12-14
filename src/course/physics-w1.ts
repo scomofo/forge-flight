@@ -14,7 +14,7 @@ export const physicsW1Lessons: Lesson[] = [
     index: 1,
     title: "SI units and dimensions",
     minutes: 35,
-    lede: "Use units as an error check: reduce mechanical quantities to M, L, and T, and spot formulas that cannot possibly be right.",
+    lede: "Check whether a formula makes sense by writing each quantity in terms of mass (M), length (L) and time (T).",
     opening: { mode: "prose", heading: "Start with the failure" },
     readFlow: [
       { kind: "idea", idea: 0, label: "First habit" },
@@ -25,35 +25,35 @@ export const physicsW1Lessons: Lesson[] = [
       { kind: "move", heading: "When to use it" },
     ],
     start:
-      "In 1999, the Mars Climate Orbiter was lost after one part of the navigation chain used pound-force seconds and another expected newton-seconds. Both are force-time units, but their scales differ: matching dimensions alone would not catch that conversion error. Units and conversion factors need checking too. || Here is the distinction we need. A dimension tells you what kind of quantity you have: mass, length, time, or some combination of them. A unit tells you how you measured it: kilograms or slugs, metres or feet. In mechanics, we can reduce everything to M, L, and T. Force, for example, is MLT⁻² no matter which unit system you use. || Before you touch the calculator, check the dimensions. If one side of an equation is a length and the other is a time, you are done: something upstream is wrong. If you have a programming background, dimensions behave a bit like types. That analogy is useful, but the practical rule is simpler: mismatched dimensions mean a broken equation.",
-    use: "Use this whenever you are about to trust a formula: one you derived, one from a datasheet, or one you only half remember. It is especially useful before a long calculation. || Rewrite each quantity in M, L, and T. When you multiply, add exponents; when you divide, subtract them. Both sides of the equation must match, and anything inside sin, exp, or log must be dimensionless. || Once both sides match, the formula has passed this check. That does not prove it is correct. It only means the units have stopped objecting.",
+      "In 1999, one team working on the Mars Climate Orbiter supplied data in pound-force seconds. The navigation software expected newton-seconds. The conversion error contributed to the loss of the spacecraft. Both units describe force times time, so matching dimensions alone would not catch the mistake. || Think about the width of a wing. Its dimension is length, whether you measure it in metres or feet. Before adding two lengths, convert them to the same unit. || There are two checks to make. Do both sides of the equation describe the same kind of quantity? Have you converted the numbers to compatible units?",
+    use: "Before substituting numbers, write each quantity in terms of M, L and T. Add exponents when you multiply and subtract them when you divide. || For example, speed has dimensions LT⁻¹. Multiply by time and the T terms cancel, leaving a length. || Compare the powers on each side. A mismatch tells you where to start looking for an error. If they match, check the units, signs and numerical factors next.",
     example:
       "How long does one complete back-and-forth swing take? That time is the period T, measured in seconds. In the ideal small-angle model, we test combinations of l, the pivot-to-bob length in metres, and g, gravitational acceleration in m/s². No numerical value is required here. || Try the units first. l/g gives m ÷ (m/s²) = m × s²/m = s²; its square root gives s. The flipped ratio g/l gives 1/s², so its square root gives 1/s, a rate. Without any square root, l/g remains s². The factor 2π has no units, so it changes none of those results. || Only √(l/g) has time units among these three candidates. We have ruled out two wrong forms, not proved the survivor. Unit checking cannot determine the factor 2π or show that the small-angle model describes a particular real pendulum.",
     exampleHelp: [{ concept: "pendulum-unit-check" }],
     ideas: [
       {
         heading: "Why SI helps",
-        body: "SI gives everyone the same starting point. Mechanics mostly lives on metre, kilogram, and second; units such as newtons, joules, watts, and pascals are built from them. You do not need to love SI. You need to be able to combine two measurements without first wondering what unit convention the other person used.",
+        body: "Suppose a 2 kg cart accelerates at 3 m/s². Multiplying mass by acceleration gives a net force of 6 kg·m/s². The SI system gives that combination of units a shorter name, so you can write the same answer as 6 newtons.",
         formula: "1 N = 1 kg·m/s²",
         help: [{ concept: "dimensional-analysis", trigger: "How do dimensions help?" }],
       },
       {
-        heading: "A fast way to catch nonsense",
-        body: "Every term in a sum has to describe the same kind of quantity. You can add one length to another length; you cannot add a length to a time and hope the calculator sorts it out. Start with familiar units such as metres and seconds. Once the cancellation is clear, M, L and T are just shorthand for mass, length and time. Square brackets ask for the kind of quantity, not its number.",
+        heading: "Can you add those terms?",
+        body: "A cart travels 3.00 m, then another 50 cm. Convert the second distance to 0.50 m and you can add them to get 3.50 m. If someone gave you 50 seconds instead, you’d need more information, such as the speed during that time, to find the distance.",
         formula: "[F] = MLT⁻², [E] = ML²T⁻²",
         formulaNote: "[F] means the dimension of force; [E] means the dimension of energy. T⁻² means divided by time squared. Here M, L and T are dimension labels, not measured values.",
         sections: pendulumUnitSections,
       },
       {
         heading: "When the units disappear",
-        body: "Sometimes everything cancels. That is not an error. Strain, ΔL/L, is dimensionless because it is one length divided by another. The same idea explains why the argument of eˣ, sin(x), or ln(x) cannot carry units. You will see this again later in quantities such as Reynolds number, where a unitless ratio tells you which physical behaviour to expect.",
+        body: "If a 1,000 mm strip stretches by 2 mm, its strain is ΔL/L = 2 mm / 1,000 mm = 0.002. Both lengths use the same unit, so the ratio is dimensionless. The inputs to eˣ, sin(x) and ln(x) also have to be dimensionless.",
         formula: "sin(x), eˣ, ln(x) demand [x] = 1",
       },
     ],
     bench: "dimcheck",
     prompt:
       "Start with one candidate equation and enter the M/L/T exponents on both sides. || If they do not match, do not keep calculating. Identify the mismatch and say what dimension each side actually has. || Work through all four candidates. When you are done, write the rule you would use next time without the checker.",
-    note: "This checker only knows mass, length, and time. That is enough for the mechanics in Physics 101. We will bring in other base dimensions when we actually need them.",
+    note: "The checker uses the three base dimensions you’ll need for mechanics. A negative exponent means that dimension appears in the denominator.",
     checks: [
       {
         prompt: "The dimension of force is…",
@@ -92,35 +92,35 @@ export const physicsW1Lessons: Lesson[] = [
     index: 2,
     title: "Significant figures and uncertainty",
     minutes: 35,
-    lede: "Report measurements without pretending you know more than the instrument does, and carry that uncertainty through a calculation.",
+    lede: "Decide how many digits to report and work out how uncertainty in the measurements affects your result.",
     start:
-      "A digital caliper might show 12.345 mm on the edge of a hand-sawn bracket. The display is happy to give you five digits. The bracket probably is not. || Precision is about repeatability. Accuracy is about closeness to the true value. Significant figures are a shorthand for how many digits you are prepared to defend; uncertainty says the same thing more explicitly with a ± range. || Here is the habit to build: do the calculation with full precision, then report only what the measurement supports. Extra digits can make a weak measurement look stronger than it is, and people tend to trust numbers that look precise.",
-    use: "Use these rules whenever a measured number leaves your notebook and enters a calculation, memo, drawing, or report. || For significant figures, multiplication and division are limited by the input with the fewest significant figures; addition and subtraction are limited by decimal place. For uncertainty, products use relative uncertainty and sums use absolute uncertainty, combined in quadrature. Keep the calculator digits while you work and round once at the end. || A good final answer looks like 2.71 ± 0.06 kg/L, not 2.7135 ± 0.0621. The second version is not more informative. It is just more digits.",
+      "You measure the edge of a hand-sawn bracket with a digital caliper. It reads 12.345 mm. Move the jaws a few millimetres along the edge and the reading changes. Which measurement belongs on the drawing? || Try measuring the same spot several times. Then compare the readings at different points along the edge. That helps you separate variation in the measurements from variation in the part. || When you report a result, say where you measured it and how you estimated the uncertainty.",
+    use: "Keep the extra digits while you calculate. When you have only the reported digits to go on, use the fewest significant figures for products and quotients. For sums and differences, use the least precise decimal place. || If you have independent standard uncertainties, combine them in quadrature. Use relative uncertainties for products and quotients and absolute uncertainties for sums and differences. || Round the result to the same decimal place as its reported uncertainty.",
     example:
-      "A bracket has a mass of 3.20 ± 0.05 kg and a volume of 1.18 ± 0.02 L. We want its density. || The calculator gives ρ = 3.20 / 1.18 = 2.712 kg/L. The relative uncertainties are 1.6% and 1.7%; combine them in quadrature and you get about 2.3%. Applied to the density, that is roughly 0.063 kg/L. || So report 2.71 ± 0.06 kg/L. If you wrote 2.712 ± 0.063, the arithmetic would be fine but the reporting would be poor. The extra digits are not supported by the measurement.",
+      "A bracket has a mass of 3.20 ± 0.05 kg and a volume of 1.18 ± 0.02 L. Treat the quoted uncertainties as independent standard uncertainties. What density should you report? || Dividing mass by volume gives ρ = 3.20 / 1.18 ≈ 2.712 kg/L. The fractional uncertainties are 0.05/3.20 and 0.02/1.18. Squaring them, adding and taking the square root gives about 0.023, or 2.3%. || Multiply 2.712 kg/L by 0.023 to get about 0.063 kg/L. Rounding the uncertainty to one significant figure gives 0.06 kg/L, so report the density to the nearest hundredth too. The result is 2.71 ± 0.06 kg/L.",
     ideas: [
       {
-        heading: "Precision is not accuracy",
+        heading: "Repeatability and accuracy",
         body: "A scale that reads 70.00 kg every time you step on it is precise. If it is miscalibrated by 5 kg, it is still wrong. Repeated measurements help with random scatter, but they do not fix a systematic offset. If the readings cluster tightly around the wrong value, check the instrument or calibration before you collect more data.",
       },
       {
         heading: "Where to stop writing digits",
-        body: "Take 0.00450. It has three significant figures: 4, 5, and the final 0. The leading zeros only locate the decimal point. For multiplication, 12.3 × 4.56 should be reported as 56.1 because 12.3 only gives you three significant figures. For addition, watch the decimal place instead: 12.3 + 4.56 becomes 16.9.",
+        body: "The number 0.00450 has three significant figures. The leading zeros locate the decimal point. The final zero tells us how finely the value was recorded. Multiply 12.3 by 4.56 and you get 56.088, which rounds to 56.1 at three significant figures. Add the same numbers and you get 16.86, which rounds to 16.9 because 12.3 goes only to the tenths place.",
         formula: "0.00450 → three significant figures",
       },
       {
-        heading: "Your inputs set the ceiling",
-        body: "A calculation cannot manufacture better measurements. For products, combine relative uncertainties in quadrature; for sums, combine absolute uncertainties. If one input contributes most of the uncertainty, improving a different instrument will barely move the final result. This is useful when you are deciding what actually needs a better measurement.",
+        heading: "Which measurement should you improve?",
+        body: "Suppose your mass measurement has a relative uncertainty of 1% and your volume measurement has 10%. In the density calculation, the volume contributes 100 times as much to the sum of squares. A better volume measurement would do far more for your result than a better balance.",
         formula: "δ(AB)/AB = √((δA/A)² + (δB/B)²)",
         formulaNote:
-          "Read this with three assumptions beside it: the quoted uncertainties are standard uncertainties, the inputs are uncorrelated, and the uncertainties are small enough for first-order propagation. This is not a guaranteed worst-case bound.",
+          "This approximation assumes small, uncorrelated standard uncertainties. A shared calibration error can change the result. Use a separate worst-case calculation if you need a guaranteed bound.",
         help: [{ concept: "quadrature" }],
       },
     ],
     bench: "memo",
     prompt:
       "Write the measurement memo as if another student has to reproduce your reasoning without asking you questions. State what you measured and the unit, report value ± uncertainty with sensible digits, justify the instrument, and identify the dominant error source. || Before you submit it, read the rubric once more and make sure each claim can actually be found in the memo.",
-    note: "The memo stays in this browser. A useful test is to imagine handing it to someone who was not in the room: could they tell what you measured, how well you know it, and what probably limited the result?",
+    note: "The memo stays in this browser. Include enough detail for someone else to repeat your measurement.",
     checks: [
       {
         prompt: "How many significant figures does 0.00450 have?",
@@ -159,17 +159,17 @@ export const physicsW1Lessons: Lesson[] = [
     index: 3,
     title: "Orders of magnitude and Fermi estimation",
     minutes: 35,
-    lede: "Turn a question you cannot answer directly into a handful of estimates you can defend, then see whether the result is in the right ballpark.",
+    lede: "Estimate the size of an answer from familiar quantities, then check how much it depends on your assumptions.",
     start:
-      "At the Trinity test in 1945, Enrico Fermi dropped scraps of paper as the blast wave arrived and used their motion to estimate the explosion's yield. His rough answer was about 10 kilotons; later measurements were around 20. For a back-of-the-envelope estimate, that is remarkably close. || A Fermi estimate works by replacing one hard question with several easier ones. Estimate three to five factors you can at least bound, keep the numbers rough, and multiply. An order of magnitude is simply a factor of ten: 10³ versus 10⁴. || The goal is not a pretty number. It is to find the scale of the answer. If your rough estimate says 10⁴ N and a detailed spreadsheet says 40 N, that disagreement deserves attention before you trust the spreadsheet.",
+      "How many people could watch a glider demonstration in the school gym? The caretaker might know the official capacity. You can still estimate the scale from the floor area, the space each person needs and how much room you leave clear for the demonstration. || This is a Fermi estimate. Replace one difficult question with a few smaller ones, then combine the answers. The result should tell you whether to expect tens, hundreds or thousands. Each factor of ten is one order of magnitude. || Try doubling the space you allow each person. The crowd estimate falls by half. That tells you which assumption to check before you trust the answer.",
     use: "Use Fermi estimation early, when you do not yet have enough data for a detailed model, and later as a sanity check on one. || Break the question into factors you can estimate from experience or simple references. One significant figure is usually enough. Being off by a factor of two on an input is acceptable at this stage. Multiply, then compare the result with something familiar. || Stop when you know the order of magnitude and can point to the weakest assumption. If the answer feels wrong, do not add more decimal places. Revisit the assumptions.",
     example:
-      "How many piano tuners work in Chicago? Do not guess the final number. Build it. || Suppose there are about 3 million people, or roughly 1.2 million households. Maybe 1 household in 20 has a piano: about 60,000 pianos. If each gets tuned about once a year and one tuner handles roughly 500 jobs a year, 60,000 / 500 gives about 120 tuners. || A directory count is on the order of a hundred. None of our inputs was especially precise, but they were reasonable enough to land us in the right neighbourhood. That is the skill: replace one impossible guess with a few manageable ones.",
+      "How many piano tuners could a city the size of Chicago keep busy? Start by estimating the number of tunings people need each year. || For this estimate, assume 3 million residents and 2.5 people per household. That gives 1.2 million households. If one in 20 has a piano and each piano gets tuned once a year, that’s 60,000 tunings a year. || A tuner who does two jobs a day for 250 days can handle 500 tunings a year. Divide 60,000 by 500 and you get about 120 full-time tuners. If owners tune their pianos every two years, the estimate drops to 60.",
     ideas: [
       {
         heading: "Break the question apart",
         help: [{ concept: "fermi-estimate" }],
-        body: "A direct guess at “piano tuners in Chicago” has nowhere to stand. Households, piano ownership, tuning frequency, and jobs per tuner are all easier to think about. If one of those still feels impossible to estimate, split it again. The useful part of a Fermi estimate is often the structure you choose before you enter any numbers.",
+        body: "Write the units beside each factor. Jobs per year divided by jobs per tuner per year leaves tuners. If you still have years in your answer, check which factor you multiplied or divided by.",
       },
       {
         heading: "Rough inputs can still give a useful answer",
@@ -184,7 +184,7 @@ export const physicsW1Lessons: Lesson[] = [
     bench: "fermi",
     prompt:
       "Work the bench's Fermi question one factor at a time. Use powers of ten first; tidy coefficients can come later. || When you finish, compare with the reference and identify the assumption you trust least. That is usually the first place to improve if you need a better estimate.",
-    note: "Treat the reference as a scale check, not a target to reverse-engineer. A result that is off by a factor of three but built from clear assumptions is more useful than a lucky exact guess.",
+    note: "Compare your estimate with the reference. If they differ by a factor of three, which of your assumptions could account for that gap?",
     checks: [
       {
         prompt: "The order of magnitude of 2,300 is…",

@@ -13,7 +13,7 @@ export const materialsW12Lessons: Lesson[] = [
     index: 4,
     title: "Crystal structures",
     minutes: 35,
-    lede: "Count the atoms in a unit cell, compute how tightly they pack, and name which crystal structure a metal uses — and why that choice decides how it deforms.",
+    lede: "Count the atoms in a crystal cell, estimate density and explain why two metals with the same packing efficiency can bend differently.",
     opening: { mode: "prose", heading: "Start with the physical situation" },
     readFlow: [
       { kind: "example", heading: "Work one case" },
@@ -23,31 +23,31 @@ export const materialsW12Lessons: Lesson[] = [
       { kind: "move", heading: "When to use it" },
     ],
     start:
-      "Crystalline metals arrange their atoms in repeating patterns. The repeating building block is the unit cell. || The common metallic structures are body-centered cubic, face-centered cubic, and hexagonal close-packed. The geometry affects packing, available slip systems, and therefore deformation behavior. || Do not treat crystal structure as decoration. It is part of the explanation for why metals with similar chemistry can respond differently to load and processing.",
-    use: "When you choose a metal for forming, or explain why a part cracked instead of bending. || Count atoms per cell (a corner atom is shared by 8 cells, a face atom by 2, a body atom is whole), compute the packing efficiency, and count the slip systems — the planes and directions along which atomic layers can slide. FCC's twelve close-packed slip systems mean the metal almost always finds a way to yield: ductile. BCC also has 12+, but they need thermal help, so it can turn brittle when cold. Three means it often cannot: limited ductility, watch for cracking. || Stop when you can look at a structure label — FCC, BCC, HCP — and predict “this will forge, this will need care.”",
+      "A piece of aluminum looks solid all the way through. Zoom in on a single crystal and you’ll find a pattern of atoms that repeats in three directions. A unit cell is one block of that pattern. || In aluminum, atoms sit at the corners of a cube and at the center of each face. That arrangement is called face-centered cubic (FCC). In body-centered cubic (BCC) iron, one atom sits in the middle of the cube instead. || Magnesium has a third arrangement, hexagonal close-packed (HCP). Compare it with aluminum. The atoms pack just as tightly, yet magnesium sheet can be harder to bend at room temperature.",
+    use: "You have a proposed crystal structure and want to check it against a measured density. || Count the atoms in the cell. Multiply by the mass of one atom, then divide by the cell volume. Convert the edge length before you cube it. || If the values disagree, check the units, atom count and radius. A close match is useful evidence, but more than one structure can fit.",
     example:
-      "Supplied atomic data: aluminum molar mass M = 26.98 g/mol and Avogadro’s constant N_A = 6.02214076 × 10²³ mol⁻¹. One mole contains N_A atoms, so M/N_A is the mass of one atom. These inputs come from reference data, not the unit-cell geometry. Aluminum is FCC with atomic radius 143 pm. || The face diagonal holds four radii, so the cell edge is a = 2√2·r = 2√2 × 143 pm ≈ 404 pm. Corners contribute 8 × 1/8 = 1 atom, faces 6 × 1/2 = 3, for 4 atoms per cell. Cell mass = 4M/N_A ≈ 1.792 × 10⁻²² g. With the unrounded edge a = 2√2 × 143 pm ≈ 404.465 pm, cell volume ≈ 6.617 × 10⁻²³ cm³, so density = mass/volume ≈ 2.71 g/cm³. Rounding the edge to 404 pm first gives about 2.72 g/cm³. || That is close to the supplied material-table reference of about 2.70 g/cm³, calculated from the structure plus the supplied radius, molar mass and atomic-count constant—not from geometry alone. The call: if your computed density misses the datasheet by more than a few percent, suspect the structure assignment or the radius, not the arithmetic.",
+      "For aluminum, use an atomic radius r = 143 pm and a molar mass M = 26.98 g/mol. With Avogadro’s constant N_A = 6.02214076 × 10²³ mol⁻¹, each atom has mass M/N_A. || Follow the diagonal across a face. Two corner radii plus one diameter give 4r. Since the diagonal is a√2, the edge a = 2√2 × 143 pm ≈ 404.465 pm. Each picometre is 10⁻¹⁰ cm, so a³ ≈ 6.617 × 10⁻²³ cm³. Four atoms have mass 4M/N_A ≈ 1.792 × 10⁻²² g. Divide mass by volume to get 2.71 g/cm³. || The reference value is 2.70 g/cm³. The estimate comes from the radius and molar mass as well as the atom arrangement, not from geometry alone. Rounding the edge to 404 pm before cubing gives 2.72 g/cm³.",
     ideas: [
       {
-        heading: "The unit cell is the repeating building block",
-        body: "You never need to picture a billion atoms. The unit cell is the smallest repeating box, and the whole crystal is that box stamped in three directions. Counting atoms is bookkeeping with sharing rules: corners count 1/8, faces 1/2, the body atom is entirely yours. FCC: 1 + 3 = 4 atoms. BCC: 1 + 1 = 2. HCP's conventional cell holds 6. Get the count wrong and every density and packing number downstream is wrong.",
+        heading: "Counting atoms shared by several cells",
+        body: "Look at a corner of the cube. Four cubes meet there on one level and four more meet on the next level. Each cube gets one eighth of the corner atom. A face atom belongs to two cubes, so it contributes half an atom. That gives four atoms per FCC cell. For BCC, the same corners plus one whole atom in the center give two.",
         formula: "FCC: 8×(1/8) + 6×(1/2) = 4 atoms",
       },
       {
-        heading: "Packing efficiency is a ceiling",
-        body: "Equal hard spheres cannot fill space completely. Simple cubic manages 52% — mostly air. BCC reaches 68%. FCC and HCP both hit 74%, the proven maximum for equal spheres. The number matters because close-packed planes are the smoothest sliding surfaces in the crystal: the tighter the packing, the easier one plane glides over another, and the more ductile the metal.",
+        heading: "What packing efficiency tells you",
+        body: "Divide the volume of the spheres by the volume of the cell. For FCC, four spheres give 4 × (4πr³/3). Divide by (2√2 r)³ to get about 0.74. Simple cubic (SC) gives 0.52. The spaces between spheres are gaps in this geometric model, not air pockets in the metal.",
         formula: "SC 52% · BCC 68% · FCC 74% · HCP 74%",
       },
       {
-        heading: "Iron changes its tiling, and steel exists because of it",
-        body: "Iron is BCC at room temperature and switches to FCC at 912°C. Carbon dissolves readily in the roomy FCC octahedral sites and barely at all in BCC — so heating steel into the FCC region lets you dissolve carbon, then quenching traps it in a distorted lattice that is enormously hard. Heat-treating steel is a crystal-structure phase change, exploited: structure → processing → properties, in one of the oldest industrial tricks there is.",
-        formula: "α-Fe (BCC) → 912°C → γ-Fe (FCC)",
+        heading: "Why packing alone can’t predict a bend",
+        body: "A slip system pairs a plane of atoms with a direction in which layers can slide. FCC metals have twelve common slip systems. In HCP magnesium at room temperature, the three easiest systems all lie on parallel planes. Some bends need slip on other planes, which takes more stress. Forming also depends on the alloy, temperature and grain orientation.",
+        formula: "Pure iron at ordinary pressure changes from BCC (α) to FCC (γ) near 912 °C.",
       },
     ],
     bench: "unitcell",
     prompt:
-      "Pick a structure, set an atomic radius, and compute the lattice parameter and theoretical density. || Check your density against the known value — structure alone should land within a few percent. || Then answer: which structure would you specify for a part that must be forged, and why?",
-    note: "Hard-sphere model throughout: atoms as touching balls. Real atoms are softer and radii shift slightly with coordination, which is why “within a few percent” is the honest bar, not exact agreement.",
+      "Start with FCC aluminum at 143 pm. Predict what happens to density if you increase the radius to 150 pm while keeping the mass fixed. || Return to 143 pm. Switch from FCC to HCP without changing the element. How much does the density change? || Compare the slip systems. Explain why a density measurement alone can’t identify the crystal structure.",
+    note: "The model treats atoms as touching spheres. Switching structure lets you test a hypothetical arrangement. Real aluminum at room temperature is FCC.",
     checks: [
       {
         prompt: "How many atoms are in one FCC conventional unit cell?",
@@ -60,19 +60,19 @@ export const materialsW12Lessons: Lesson[] = [
           "Copper is FCC with a measured cell edge a = 361.5 pm and molar mass 63.55 g/mol. What theoretical density does the structure predict?",
         options: ["≈ 8.94 g/cm³", "≈ 4.47 g/cm³", "≈ 2.23 g/cm³", "≈ 13.4 g/cm³"],
         answer: 0,
-        why: "a = 361.5×10⁻¹⁰ cm, so a³ ≈ 4.72×10⁻²³ cm³. Mass per cell = 4 × 63.55 ÷ 6.022×10²³ ≈ 4.22×10⁻²² g, and 4.22×10⁻²² ÷ 4.72×10⁻²³ ≈ 8.94 g/cm³ — the datasheet says 8.96. 4.47 used BCC's 2 atoms per cell, 2.23 counted only the corner atom, and 13.4 used HCP's 6-atom cell. The atom count is the whole game.",
+        why: "The edge is 361.5 × 10⁻¹⁰ cm, so the volume is 4.72 × 10⁻²³ cm³. The four atoms weigh 4 × 63.55 / (6.022 × 10²³) ≈ 4.22 × 10⁻²² g. Dividing gives about 8.94 g/cm³. An answer half as large often means you counted two atoms instead of four.",
       },
       {
-        prompt: "At room temperature, which structure is most reliably ductile?",
+        prompt: "Which structure gives common metals such as copper and aluminum many easy slip directions on different planes at room temperature?",
         options: ["FCC", "HCP", "Simple cubic", "Diamond cubic"],
         answer: 0,
-        why: "FCC offers 12 close-packed slip systems that need little stress to activate at any temperature, so a slip plane is almost always favorably oriented — copper and aluminum bend rather than snap. HCP has only 3 readily active systems, which is why magnesium needs care.",
+        why: "The twelve common FCC slip systems give grains with different orientations several ways to deform. HCP magnesium often has fewer easy options at room temperature. The processing history also matters.",
       },
       {
         prompt: "Room-temperature α-iron is…",
         options: ["BCC", "FCC", "HCP", "Amorphous"],
         answer: 0,
-        why: "α-iron is body-centered cubic below 912°C, where it transforms to FCC γ-iron. That transformation is what makes steel heat-treatable: carbon dissolves in the FCC phase and gets trapped on quenching.",
+        why: "At ordinary pressure, pure iron has a BCC structure at room temperature. Near 912 °C it changes to FCC, a structure that can hold more dissolved carbon. In steel, the transformation temperatures depend on composition.",
       },
     ],
   },
@@ -82,7 +82,7 @@ export const materialsW12Lessons: Lesson[] = [
     index: 5,
     title: "Grains, texture, and anisotropy",
     minutes: 35,
-    lede: "Read a grain map the way a pilot reads weather: boundaries are fronts, texture is the prevailing wind, and both decide where the metal yields.",
+    lede: "Estimate the effect of grain size on yield strength and decide how to test whether a rolled sheet is stronger in one direction.",
     opening: { mode: "steps", heading: "Build the idea", labels: ["Situation", "Model", "Takeaway"] },
     readFlow: [
       { kind: "idea", idea: 0, label: "Start here" },
@@ -92,31 +92,31 @@ export const materialsW12Lessons: Lesson[] = [
       { kind: "idea", idea: 2, label: "One more consequence" },
     ],
     start:
-      "Most engineering metals are polycrystalline: they contain many grains with different crystal orientations. || Grain boundaries impede dislocation motion, so reducing grain size often raises yield strength. The same boundaries can also become weak paths for high-temperature creep or corrosion, so finer is not automatically better in every service condition. || Processing can also create texture, meaning preferred grain orientations. That produces anisotropy: properties can depend on direction.",
-    use: "When a specification names a grain size, or a part fails along an unexpected direction. || Apply Hall–Petch — σy = σ₀ + k/√d — to predict how a grain-size change moves yield strength; check whether the load lines up with the texture direction or fights it; and for high-temperature service, ask whether boundaries are helping (strength at room temperature) or hurting (creep paths when hot). || Stop when you can point at a part and say which direction is strong, which is weak, and what processing wrote that in.",
+      "Take two samples of the same steel and polish and etch their surfaces. The dark outlines mark where one crystal ends and another begins. Each crystal is a grain. || A moving defect called a dislocation lets layers of atoms slip. Grain boundaries can slow it down. In this steel, smaller grains put more boundaries in its path, so it takes more stress to start permanent deformation. || Grain size is only part of the story. If many grains point the same way, the metal has texture. It may then behave differently along and across the sheet. That dependence on direction is called anisotropy.",
+    use: "You’re comparing samples of the same alloy with different grain sizes. || Check the units of the Hall–Petch constant k. If it contains √m, convert the mean grain diameter d to metres before taking its square root. || Check that both samples fall within the size range used to fit the constants. If loading direction matters, compare tests along and across the sheet.",
     example:
-      "Two coupons of the same steel: grain diameters 25 μm and 100 μm, with σ₀ = 100 MPa and k = 0.50 MPa·√m. || √d for 25 μm is √(25×10⁻⁶) = 0.005 √m, so σy = 100 + 0.50/0.005 = 200 MPa. For 100 μm: √(100×10⁻⁶) = 0.01 √m, σy = 100 + 0.50/0.01 = 150 MPa. || Refining the grain from 100 to 25 μm bought 50 MPa of yield — a 33% gain — with the chemistry untouched. The call: grain size is a property, so it belongs on the drawing next to the alloy name.",
+      "One steel sample has grains averaging 100 μm across. The other averages 25 μm. Use the same fitted constants for both, σ₀ = 100 MPa and k = 0.50 MPa·√m. || For the coarse grains, √d = √(100 × 10⁻⁶ m) = 0.010 √m, so σy = 100 + 0.50/0.010 = 150 MPa. For the fine grains, √d = 0.005 √m and σy = 100 + 0.50/0.005 = 200 MPa. || Reducing the diameter to a quarter doubles the contribution from grain boundaries, from 50 to 100 MPa. The total yield strength rises by only a third because the starting term stays at 100 MPa.",
     ideas: [
       {
         heading: "Grain boundaries interrupt the lattice",
-        body: "A grain boundary is a two-dimensional defect: the lattice on one side does not line up with the lattice on the other. Dislocations — the line defects whose motion is plastic deformation — pile up against it instead of gliding through. The finer the grains, the more wall per volume, the later yielding starts. Etch a polished sample and the boundaries appear as dark lines, because the disordered boundary corrodes faster than the ordered grain interior. That is what a micrograph is actually showing you.",
+        body: "A boundary separates regions where the atoms line up differently. On a polished surface, an etchant can attack the boundaries faster than the grain interiors. Look for lines that meet to outline grains. A polishing scratch usually cuts straight across several of them.",
         formula: "σy = σ₀ + k / √d",
         help: [{ concept: "hall-petch" }],
       },
       {
         heading: "Hall–Petch has limits",
-        body: "The inverse-root law holds across a wide middle range, then breaks at both ends. In very coarse single-crystal-like grains there are too few boundaries to matter; in nanocrystalline metals (grains below ~20 nm) the mechanism changes — boundaries start sliding instead of blocking, and further refinement can soften the metal. “Finer is stronger” holds across the engineering middle; the exceptions live at the extremes.",
-        formula: "Holds from ~100 μm down to ~tens of nm; breaks below ~20 nm",
+        body: "Hall–Petch is a fit to measurements. In some metals with grains only a few nanometres across, sliding along boundaries can replace slip within the grains. At high temperatures, boundary sliding can also contribute to slow deformation under a steady load, called creep.",
+        formula: "σ₀ is the fitted starting stress. The term k/√d estimates the extra strength from grain boundaries.",
       },
       {
-        heading: "Texture is anisotropy with a paper trail",
-        body: "Rolling, forging, and drawing rotate grains toward preferred orientations, so properties can depend on direction: a rolled sheet may test stronger along one axis than another — use the measured orientation for the grade rather than assuming the rolling direction is strongest — and deep-drawn cups can develop ears where the texture is uneven. None of that is a defect. It is the processing history made legible: design with it (align the load with the tested-strong direction) or specify against it (cross-rolling, annealing), but never pretend the metal is the same in every direction.",
+        heading: "Test a sheet in two directions",
+        body: "Cut two identical test strips from the same rolled sheet. Align the first with the rolling direction and turn the second 90°. If the yield stresses differ consistently across repeated tests, you have evidence of anisotropy. Rolling can rotate grains into preferred orientations, but you need the test results to say which direction is stronger.",
       },
     ],
     bench: "microinterp",
     prompt:
-      "Work the interpretation set: five micrographs, five scenes from the structure → properties chain. || For each one, name the key feature and predict the property consequence before you check the answer. || Finish by writing the one-sentence rule that connects grain size to strength.",
-    note: "The micrographs are described, not photographed — the features (grain contrast, phases, fracture dimples) are exactly what an etched sample or an SEM shows. Real interpretation starts from these same visual cues.",
+      "Read each microscope description. Which detail helped you identify the feature? || Choose its likely effect on the material, then compare your reasoning with the feedback. || For the copper sample, predict what would happen to yield strength if the grain diameter were cut in half.",
+    note: "Each case describes a view through a microscope. In a real comparison, check the scale bar first. A few grains might fill the view simply because you increased the magnification.",
     checks: [
       {
         prompt: "Refining grain size from 100 μm to 25 μm does what to yield strength?",
@@ -127,10 +127,10 @@ export const materialsW12Lessons: Lesson[] = [
           "Raises ductility but not strength",
         ],
         answer: 0,
-        why: "Hall–Petch: σy rises as 1/√d because boundaries obstruct dislocations. Same chemistry, different mosaic, measurably different strength.",
+        why: "For these samples the grain-boundary term rises from 50 to 100 MPa. Add the same 100 MPa starting stress to each.",
       },
       {
-        prompt: "Turbine blades are cast as single crystals mainly to…",
+        prompt: "Why are some high-temperature turbine blades cast as single crystals?",
         options: [
           "Eliminate grain boundaries as creep paths",
           "Raise the melting point",
@@ -138,7 +138,7 @@ export const materialsW12Lessons: Lesson[] = [
           "Improve room-temperature hardness",
         ],
         answer: 0,
-        why: "At metal temperatures above 1000°C (in gas near 1500°C), boundaries slide and voids nucleate there — creep failure starts at the mosaic lines. One crystal means no boundaries, so no boundary sliding. It is structure → performance at temperature.",
+        why: "Under steady load at high temperature, grains can slide past each other and tiny cavities can grow along the boundaries. A single crystal removes this route to creep. Other creep mechanisms can still operate.",
       },
       {
         prompt: "A rolled sheet's strength can differ by direction because…",
@@ -152,7 +152,7 @@ export const materialsW12Lessons: Lesson[] = [
         why: "Deformation rotates grains into preferred orientations, so slip systems line up unevenly with the load. But which direction tests strongest depends on the grade and its processing — use the measured orientation for the grade; never assume the rolling direction is strongest.",
       },
       {
-        prompt: "On an etched optical micrograph, the dark lines are…",
+        prompt: "An etchant reveals a network of dark lines outlining individual grains. What are the lines most likely to be?",
         options: [
           "Grain boundaries, attacked faster by the etchant",
           "Scratches from polishing",
@@ -170,7 +170,7 @@ export const materialsW12Lessons: Lesson[] = [
     index: 6,
     title: "Amorphous solids and what microscopes show",
     minutes: 35,
-    lede: "Tell glass from crystal by what atoms do with no long-range plan — and read a fracture surface like a flight recorder.",
+    lede: "Predict when a cooling liquid forms glass and compare the elastic energy stored in two materials.",
     opening: { mode: "prose", heading: "Get the rule on the table first" },
     readFlow: [
       { kind: "idea", idea: 0, label: "Rule" },
@@ -180,30 +180,30 @@ export const materialsW12Lessons: Lesson[] = [
       { kind: "move", heading: "Practical use" },
     ],
     start:
-      "An amorphous solid lacks long-range crystalline order. That changes the available deformation mechanisms. || Without a regular lattice, dislocation slip does not operate in the usual way. Metallic glasses can therefore be very strong, but plastic deformation may localize into narrow shear bands and lead to abrupt failure. || Whether a material crystallizes or becomes amorphous can depend strongly on cooling rate. Processing controls the resulting structure.",
-    use: "When a part must be hard, wear-resistant, or corrosion-proof but will never be asked to bend — and whenever you look at a broken part. || Read the fracture surface: a dimpled surface means ductile microvoid coalescence (it stretched before it parted); flat, faceted cleavage means brittle fracture along crystal planes — river patterns belong to that crystalline cleavage; a mirror-smooth region breaking into mist and hackle means glass. Match the surface to the failure mode before you blame the load. || Stop when you can hold a broken part and reconstruct the failure from the surface alone.",
+      "Pull a piece of steel and a sample of metallic glass. Both stretch and spring back under small loads. Which one can store more energy before it stops springing back? || The steel contains crystals. The metallic glass is amorphous, which means its atoms have local neighbors but no repeating pattern over long distances. Ordinary crystal slip is unavailable. || A metallic glass can stretch elastically quite far. Once permanent deformation starts, it can concentrate in a thin region called a shear band. The sample may then break abruptly.",
+    use: "You’re examining a broken part. || Look for small dimples where tiny voids grew and joined or for flat facets where a crack followed crystal planes. Record which features appear near the origin and which appear near the final break. || Check the load history and material before drawing a conclusion. For example, a fatigue crack can grow slowly, then leave dimples when the remaining section tears.",
     example:
-      "A Zr-based metallic glass: yield strength ≈ 1.9 GPa, elastic strain limit ≈ 2%. A high-strength crystalline steel: ≈ 1.5 GPa, elastic limit ≈ 0.75%. || The glass is the better spring by a wide margin — it stores roughly three to four times the elastic energy per volume (σ²/2E: 19 vs 5.6 MJ/m³). But bend the glass past 2% and a single shear band takes the whole deformation: catastrophic, silent, total. || The call: specify metallic glass for a spring, a scalpel edge, or a golf club face — never for a bracket that must fail gracefully and warn you first.",
+      "The example zirconium-based metallic glass reaches its elastic limit at 1.9 GPa and 2% strain. The steel reaches its limit at 1.5 GPa and 0.75%. || Calculate each shaded triangle as ½ × stress × strain. Use a fraction for strain and MPa for stress. For the glass, ½ × 1900 × 0.020 = 19 MJ/m³. For the steel, ½ × 1500 × 0.0075 ≈ 5.6 MJ/m³. || The glass stores about 3.4 times as much recoverable energy per unit volume at its limit. If the load exceeds that limit, the steel in this example can stretch permanently before breaking. Those are two different reasons to choose a material.",
     ideas: [
       {
-        heading: "Glass transition, not melting",
-        body: "A crystal melts at one temperature: order collapses all at once. A glass softens over a range — the glass transition — because there is no lattice to collapse, only gradually increasing atomic mobility. Below Tg the atoms are frozen mid-shuffle; above it the material creeps like an extremely viscous liquid. Far below Tg the viscosity is so high (>10²⁰ Pa·s) that no flow is measurable — old window panes are uneven from manufacture, not sagging.",
-        formula: "Tg: frozen disorder → mobile disorder (no latent heat)",
+        heading: "How glass softens",
+        body: "At fixed pressure, a pure crystal in equilibrium melts at a particular temperature. Many alloys melt over a range. A glass has no crystal lattice to melt. As you heat it, the atoms can rearrange more quickly and the material softens over a range called the glass transition.",
+        formula: "Tg marks the glass transition. Its measured value depends on how fast the sample is heated or cooled.",
       },
       {
-        heading: "Cooling rate helps decide crystal versus glass",
-        body: "Every liquid wants to crystallize; glass is what you get when you deny it the time. Window glass forms at modest cooling rates because its messy silicate network crystallizes sluggishly. Metals crystallize eagerly, so a metallic glass needs cooling at tens to millions of degrees per second — melt spinning, splat quenching — or a clever multi-element alloy that gets confused on the way to order. Critical cooling rate is a property of the alloy, and the process must beat it. Processing → structure, quantitatively.",
+        heading: "How fast does the liquid have to cool?",
+        body: "Crystals need time to start and grow. Cool a liquid fast enough and its atoms lose mobility before a crystal can form. The minimum rate needed is the critical cooling rate. It varies widely, from a modest rate for a window glass composition to much faster cooling for many metal alloys.",
       },
       {
-        heading: "Microscopy is evidence, in layers",
-        body: "Optical microscopy with etching shows grains and phases down to about a micron — the mosaic from the grains lesson. The scanning electron microscope reads surfaces: fracture dimples, fatigue striations, inclusions, at thousand-fold magnification. The transmission electron microscope goes through thin foils to image dislocations and even atomic columns. Each layer answers a different question, and a serious failure analysis climbs the ladder: optical first, SEM for the fracture, TEM when the mechanism itself is on trial.",
-        formula: "Optical ≈ 1 μm · SEM ≈ 10 nm · TEM ≈ atomic",
+        heading: "Which microscope would help?",
+        body: "A light microscope can reveal grain outlines on an etched surface. A scanning electron microscope (SEM) shows fine surface details such as dimples. A transmission electron microscope (TEM) sends electrons through a thin sample and can reveal individual dislocations.",
+        formula: "Typical detail visible in these examples ranges from micrometres (optical) to nanometres (SEM) and atomic columns (TEM).",
       },
     ],
     bench: "glassform",
     prompt:
-      "Run the quench: pick an alloy, slide the cooling rate, and find the slowest rate that still freezes in glass. || Watch what the glass buys (strength, elastic limit, corrosion) and what it costs (ductility, warning before failure). || Then state the processing rule in one sentence.",
-    note: "Critical cooling rates are order-of-magnitude honest: window glass ~1 K/s, bulk metallic glasses ~1–100 K/s, melt-spun binary glasses ~10⁵–10⁶ K/s, pure metals ≳10¹² K/s. The bench uses representative values, not alloy datasheets.",
+      "Set the cooling rate to 100 K/s and compare the three materials. Which ones form glass in the model? || Choose the zirconium-based alloy. Lower the rate until crystals form, then raise it one step. What is the minimum rate for glass? || In a thick casting, the center may cool more slowly than the surface. Where would you expect crystals to form first?",
+    note: "The bench uses example cooling rates and a sharp cutoff. A real sample can contain both glass and crystals. A cooling rate alone cannot tell you its strength or corrosion resistance.",
     checks: [
       {
         prompt: "A metallic glass is very strong mainly because…",
@@ -214,10 +214,10 @@ export const materialsW12Lessons: Lesson[] = [
           "It is always a composite",
         ],
         answer: 0,
-        why: "Plastic flow in crystals is dislocation motion along slip planes. No lattice means no dislocations and no easy slip — strength approaches the theoretical limit. The price is paid in ductility, not strength.",
+        why: "Crystals can deform as dislocations move through a lattice. A metallic glass lacks that lattice. It can still deform by local rearrangements of groups of atoms.",
       },
       {
-        prompt: "A fracture surface covered in tiny dimples tells you the failure was…",
+        prompt: "What do tiny dimples on one region of a fracture surface tell you about that region?",
         options: [
           "Ductile — microvoids nucleated, grew, and coalesced",
           "Brittle cleavage along crystal planes",
@@ -225,7 +225,7 @@ export const materialsW12Lessons: Lesson[] = [
           "Corrosion-assisted cracking",
         ],
         answer: 0,
-        why: "Dimples are the cups left where microvoids joined: the material stretched locally before parting. Cleavage leaves flat facets; fatigue leaves striations. Read the surface and you know the failure mode.",
+        why: "Each dimple marks a tiny void where the material stretched before it tore. This evidence describes local deformation. Other parts of the fracture can tell a different story.",
       },
       {
         prompt: "The glass transition differs from melting in that…",
@@ -236,10 +236,10 @@ export const materialsW12Lessons: Lesson[] = [
           "It requires a crystal lattice to break",
         ],
         answer: 0,
-        why: "Melting collapses a lattice at one temperature with latent heat. A glass has no lattice, so it just gradually unfreezes — viscosity falls continuously through Tg.",
+        why: "The glass transition is a gradual change in mobility. Melting involves the latent heat needed to transform a crystalline solid into a liquid.",
       },
       {
-        prompt: "To make a metallic glass from a willing-to-crystallize alloy, you must…",
+        prompt: "Which cooling strategy is most likely to produce a metallic glass from a liquid alloy?",
         options: [
           "Cool faster than its critical cooling rate",
           "Cool as slowly as possible",
@@ -247,7 +247,7 @@ export const materialsW12Lessons: Lesson[] = [
           "Anneal after casting",
         ],
         answer: 0,
-        why: "Glass is frozen-in liquid disorder; crystallization is a race against atomic rearrangement. Beat the critical cooling rate and the atoms never organize. Slow cooling, refiners, and anneals all favor crystals — the opposite goal.",
+        why: "Rapid cooling can leave too little time for crystals to form and grow. Each alloy has its own critical rate.",
       },
     ],
   },
