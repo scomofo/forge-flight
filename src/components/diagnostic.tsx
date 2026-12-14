@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   DIAGNOSTIC_TOPICS,
@@ -15,6 +15,12 @@ import { cn } from "@/lib/cn";
 
 type Stage = "intro" | "quiz" | "results";
 
+function initialScores(scores?: Record<string, number>) {
+  return Object.fromEntries(
+    DIAGNOSTIC_TOPICS.map((topic) => [topic, scores?.[topic] ?? 0]),
+  ) as Record<DiagnosticTopic, number>;
+}
+
 export function Diagnostic() {
   const [stage, setStage] = useState<Stage>("intro");
   const [index, setIndex] = useState(0);
@@ -22,42 +28,32 @@ export function Diagnostic() {
   const [attempt, setAttempt] = useState(0);
   const savePlacement = useProgress((s) => s.savePlacement);
   const lastPlacement = useProgress((s) => s.placement);
-  const [correct, setCorrect] = useState<Record<DiagnosticTopic, number>>(() => ({
-    "ratios-units": 0,
-    algebra: 0,
-    powers: 0,
-    graphs: 0,
-    "geometry-trig": 0,
-    vectors: 0,
-  }));
-
+  const [correct, setCorrect] = useState(() => initialScores());
+  const heading = useRef<HTMLHeadingElement>(null);
   const question = diagnosticQuestions[index];
-  const byTopic = useMemo<Record<DiagnosticTopic, TopicScore>>(() => {
-    const out = {} as Record<DiagnosticTopic, TopicScore>;
-    for (const t of DIAGNOSTIC_TOPICS) {
-      out[t] = { correct: correct[t], total: 4 };
-    }
-    return out;
-  }, [correct]);
-  const recommendations = useMemo(() => recommendModules(byTopic), [byTopic]);
-  const toTake = recommendations.filter((r) => r.take);
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, [index, stage]);
 
   if (stage === "intro") {
     return (
       <div className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-8">
         <p className="font-serif text-sm text-accent">Math Runway · Placement</p>
         <h1 className="mt-3 font-serif text-4xl leading-tight text-ink sm:text-5xl">
-          The 45-minute diagnostic
+          Which math lessons should I take?
         </h1>
         <p className="mt-4 max-w-prose text-lg leading-relaxed text-ink">
-          24 questions across six topics: ratios and units, algebra, powers, graphs, geometry and
-          trigonometry, vectors. Open-resource — a calculator and notes are fine. Speed is not
-          graded; setup and reasoning are.
+          Try 24 questions across six topics to see what’s worth reviewing before Physics 101. Allow
+          about 45 minutes. There’s no timer, and you can use your notes and a calculator.
         </p>
         <p className="mt-4 max-w-prose leading-relaxed text-muted">
-          This assigns modules, never a pass/fail label. Score 4 of 4 on a topic and you test
-          out of its module. Score 3 or fewer and the module is assigned. Each module is a
-          single lesson of about 30–45 minutes, and its check wants 4 of 4, the same bar.
+          Each topic has four questions. If you miss one, we’ll suggest a lesson to help. Geometry
+          and trigonometry share a lesson with vectors. You can open any lesson regardless of your
+          score.
+        </p>
+        <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted">
+          Finish in one sitting. Only your latest completed results are saved in this browser.
         </p>
         {lastPlacement ? (
           <div className="mt-6 rounded-lg border border-line bg-surface px-4 py-4 sm:px-5">
@@ -65,14 +61,25 @@ export function Diagnostic() {
             <ul className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-3">
               {DIAGNOSTIC_TOPICS.map((t) => (
                 <li key={t} className="text-sm text-muted">
-                  {TOPIC_LABELS[t]}: <span className="tabular-nums text-ink">{lastPlacement[t] ?? 0} / 4</span>
+                  {TOPIC_LABELS[t]}:{" "}
+                  <span className="tabular-nums text-ink">{lastPlacement[t] ?? 0} / 4</span>
                 </li>
               ))}
             </ul>
+            <Button
+              variant="quiet"
+              className="mt-2 text-accent"
+              onClick={() => {
+                setCorrect(initialScores(lastPlacement));
+                setStage("results");
+              }}
+            >
+              View my recommendations →
+            </Button>
           </div>
         ) : null}
         <Button className="mt-8" onClick={() => setStage("quiz")}>
-          Begin the diagnostic
+          {lastPlacement ? "Retake the diagnostic" : "Begin the diagnostic"}
         </Button>
       </div>
     );
@@ -89,7 +96,13 @@ export function Diagnostic() {
         <p className="font-serif text-sm text-accent">
           Question {index + 1} of {diagnosticQuestions.length} · {TOPIC_LABELS[question.topic]}
         </p>
-        <p className="mt-3 font-serif text-2xl leading-snug text-ink">{question.prompt}</p>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="mt-3 font-serif text-2xl leading-snug text-ink focus:outline-none"
+        >
+          {question.prompt}
+        </h1>
         <div className="mt-5 flex flex-col gap-2">
           {order.map((i) => {
             const option = question.options[i];
@@ -116,10 +129,14 @@ export function Diagnostic() {
         </div>
         {revealed ? (
           <div className="mt-5">
-            <p className="text-sm font-medium text-ink">
-              {picked === question.answer ? "Yes." : "Not quite."}
-            </p>
-            <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">{question.why}</p>
+            <div role="status">
+              <p className="text-sm font-medium text-ink">
+                {picked === question.answer
+                  ? "That’s right."
+                  : `The answer is ${question.options[question.answer]}.`}
+              </p>
+              <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">{question.why}</p>
+            </div>
             <Button
               className="mt-5"
               onClick={() => {
@@ -135,7 +152,7 @@ export function Diagnostic() {
                 setIndex(index + 1);
               }}
             >
-              {index === diagnosticQuestions.length - 1 ? "See the recommendation" : "Next question"}
+              {index === diagnosticQuestions.length - 1 ? "See my results" : "Next question"}
             </Button>
           </div>
         ) : null}
@@ -143,20 +160,55 @@ export function Diagnostic() {
     );
   }
 
+  const byTopic = {} as Record<DiagnosticTopic, TopicScore>;
+  for (const topic of DIAGNOSTIC_TOPICS) {
+    byTopic[topic] = { correct: correct[topic], total: 4 };
+  }
+  const review = recommendModules(byTopic).filter((r) => r.take);
   return (
     <div className="mx-auto max-w-3xl px-5 pb-24 pt-8 sm:px-8">
-      <p className="font-serif text-sm text-accent">Math Runway · Your assignment</p>
-      <h1 className="mt-3 font-serif text-4xl leading-tight text-ink sm:text-5xl">
-        {toTake.length === 0
-          ? "Test out of all five."
-          : toTake.length === 1
-            ? "One module assigned."
-            : `${toTake.length} modules assigned.`}
+      <p className="font-serif text-sm text-accent">Math Runway · Your results</p>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="mt-3 font-serif text-4xl leading-tight text-ink focus:outline-none sm:text-5xl"
+      >
+        {review.length === 0
+          ? "You’re ready for Physics 101"
+          : review.length === 1
+            ? "One lesson to review"
+            : `${review.length} lessons to review`}
       </h1>
       <p className="mt-4 max-w-prose leading-relaxed text-muted">
-        Per-topic scores below. This is placement, not a verdict — the modules it assigns are
-        single lessons of 30–45 minutes each, and every one gates at 4 of 4 with retakes.
+        {review.length === 0
+          ? "You answered all 24 questions correctly. You can go straight to your first physics lesson."
+          : "Start with the material you missed. Allow 30 to 45 minutes per lesson."}{" "}
+        Your diagnostic results are separate from your lesson scores.
       </p>
+      {review.length > 0 ? (
+        <ol className="mt-6 flex flex-col gap-3">
+          {review.map((r) => (
+            <li key={r.moduleId}>
+              <Link
+                to="/learn/$trackId/$lessonId"
+                params={{ trackId: "math", lessonId: r.moduleId }}
+                className="block rounded-lg border border-line bg-surface px-4 py-4 hover:border-accent sm:px-5"
+              >
+                <span className="font-medium text-accent">{r.title} →</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted">{r.reason}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <Link
+          to="/learn/$trackId/$lessonId"
+          params={{ trackId: "physics", lessonId: "measure" }}
+          className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-ink"
+        >
+          Start Physics 101 →
+        </Link>
+      )}
 
       <h2 className="mt-10 font-serif text-sm text-accent">By topic</h2>
       <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -168,37 +220,6 @@ export function Diagnostic() {
         ))}
       </ul>
 
-      <h2 className="mt-10 font-serif text-sm text-accent">Modules</h2>
-      <ol className="mt-3 flex flex-col gap-3">
-        {recommendations.map((r) => (
-          <li key={r.moduleId} className="rounded-lg border border-line bg-surface px-4 py-4 sm:px-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-medium text-ink">{r.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{r.reason}</p>
-              </div>
-              <span
-                className={cn(
-                  "shrink-0 rounded-full px-3 py-1 text-sm",
-                  r.take ? "bg-accent-soft text-accent" : "text-muted",
-                )}
-              >
-                {r.take ? "Take" : "Test out"}
-              </span>
-            </div>
-            {r.take ? (
-              <Link
-                to="/learn/$trackId/$lessonId"
-                params={{ trackId: "math", lessonId: r.moduleId }}
-                className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent"
-              >
-                Open the module →
-              </Link>
-            ) : null}
-          </li>
-        ))}
-      </ol>
-
       <div className="mt-8 flex flex-wrap gap-3">
         <Button
           variant="ghost"
@@ -206,14 +227,7 @@ export function Diagnostic() {
             setIndex(0);
             setPicked(null);
             setAttempt(attempt + 1);
-            setCorrect({
-              "ratios-units": 0,
-              algebra: 0,
-              powers: 0,
-              graphs: 0,
-              "geometry-trig": 0,
-              vectors: 0,
-            });
+            setCorrect(initialScores());
             setStage("quiz");
           }}
         >

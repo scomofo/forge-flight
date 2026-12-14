@@ -20,7 +20,7 @@ export const materialsW20Lessons: Lesson[] = [
     index: 28,
     title: "The synthesis method for materials",
     minutes: 40,
-    lede: "Keeping an assumption ledger for every materials claim, chaining all nine weeks into one argument, and trusting a limiting case over a finished number.",
+    lede: "Document where your material data came from and use a limiting case to check that a prediction makes sense.",
     opening: { mode: "prose", heading: "Start with the physical situation" },
     readFlow: [
       { kind: "example", heading: "Work one case" },
@@ -105,7 +105,7 @@ export const materialsW20Lessons: Lesson[] = [
     index: 29,
     title: "The spar, end to end",
     minutes: 50,
-    lede: "Running the whole block — requirements to failure checks — on one 4×6 mm spar, and finding that strength is not the constraint.",
+    lede: "Calculate the stress and deflection of a 4 × 6 mm wing spar and explain which requirement determines your choice of material.",
     opening: { mode: "steps", heading: "Build the idea", labels: ["Situation", "Model", "Takeaway"] },
     readFlow: [
       { kind: "idea", idea: 0, label: "Start here" },
@@ -118,7 +118,7 @@ export const materialsW20Lessons: Lesson[] = [
       "The spar trade study combines load, bending, stiffness, allowables, durability, and manufacturing. No material wins every category. || Work through the chain in order: gust load → root moment → stress and deflection → allowable checks → fatigue and fracture → manufacturing route. || The binding requirement may not be the one you expected. Let the calculations identify what actually controls the decision.",
     use: "Requirements first: name the loads, the section, and the deflection limit. || Compute the chain link by link — M = (L/2)(s/2) with L the total lift, s the half-span and the lift spread uniformly; σ = Mc/I; δ = w·s⁴/(8EI) with w = L/(2s); allowable = strength/FoS — checking units at every joint. Then run the failure sanity checks: fatigue ratio against long-life fatigue strength, critical crack size against the part's dimensions. Then price each survivor: mass, processing route, what the choice assumes. || Stop when every candidate has a strength margin, a stiffness verdict, a mass, and a named binding constraint — and the call cites its week for every link.",
     example:
-      "Use the shared reference-data panel: 100 g glider, estimated 2.5× weight gust, 250 mm half-span, fixed-root 4 × 6 mm section with 6 mm bending depth, uniformly distributed lift. The material properties and chosen factors are supplied there; the following lift, moment, stresses, deflections and masses are calculated. Gust lift: 2.45 N. Root moment: 0.153 N·m. Section 4×6 mm: I = 72 mm⁴, c = 3 mm, σ = 6.4 MPa. || Allowables: 7075-T6 at 337 MPa (margin 53×), balsa at 17.5 MPa (margin 2.7×), carbon at 800 MPa (margin 125×). Strength is not the constraint — nothing is near yielding. Deflection: balsa 11.1 mm, aluminum 0.46 mm, carbon 0.25 mm against a 5 mm limit. Balsa, the lightest at 0.96 g, fails the stiffness screen; carbon survives at 9.6 g against aluminum's 16.9 g. || The call: carbon wins, and the ledger records why — stiffness killed balsa, mass killed aluminum. Change the deflection limit and the call changes; that is the point.",
+      "Use the reference glider data. The 100 g glider carries 2.5 times its weight in a gust, or 2.45 N. Each 250 mm half-span supports half that load, uniformly distributed. Its root moment is 0.153 N·m. For the 4 × 6 mm section with 6 mm bending depth, I = 72 mm⁴ and c = 3 mm. The bending stress is 6.4 MPa. || Compare this stress with the supplied strengths divided by the safety factors. The limits are 337 MPa for 7075-T6 aluminum, 17.5 MPa for balsa and 800 MPa for carbon composite. All three meet this requirement. Compare the predicted tip deflections with the 5 mm limit. Balsa deflects 11.1 mm, aluminum 0.46 mm and carbon 0.25 mm. || Balsa is the lightest at 0.96 g but deflects too far. Of the two options that meet both limits, carbon is lighter at 9.6 g per half-wing spar compared with 16.9 g for aluminum. What changes if you can increase the depth of the balsa spar?",
     ideas: [
       {
         heading: "Let the calculations identify the binding constraint",
@@ -143,7 +143,7 @@ export const materialsW20Lessons: Lesson[] = [
         prompt: "In the spar chain, the binding constraint turned out to be…",
         options: ["Stiffness", "Strength", "Corrosion", "Cost"],
         answer: 0,
-        why: "Strength margins ran 2.7× to 125× — nothing near yielding — while balsa's 11.1 mm deflection failed the 5 mm screen. The screen that kills the lightest option is the binding constraint.",
+        why: "All three options have strength margins of at least 2.7 in this calculation. The lightest one, balsa, exceeds the deflection limit. That makes stiffness the deciding constraint.",
       },
       {
         prompt: "Doubling the spar's depth (height) changes the bending stress by…",
@@ -165,7 +165,7 @@ export const materialsW20Lessons: Lesson[] = [
           "K_IC is irrelevant for aluminum",
         ],
         answer: 0,
-        why: "At 6.4 MPa operating stress, linear-elastic fracture mechanics says a crack would need to be meters long to run — the part fails by other means first. The limit test (σ → 0 ⇒ a_c → ∞) confirms the model is sane; the conclusion is that fracture doesn't bind here.",
+        why: "A crack several metres long couldn’t fit in this spar. The simplified equation is outside its geometric range at that size. It suggests fracture is unlikely to govern this classroom comparison, but it cannot establish the strength of a damaged spar.",
       },
       {
         prompt: "The fatigue check showed the aluminum spar's operating stress at 4% of its long-life (5×10⁸-cycle) fatigue strength. The correct reading is…",
@@ -176,7 +176,7 @@ export const materialsW20Lessons: Lesson[] = [
           "The gust factor must be wrong",
         ],
         answer: 0,
-        why: "Aluminum has no true endurance limit, but at 4% of its long-life strength the damage per gust is negligible over any realistic service life — fatigue is ruled out as the driver. The check's job was to rule fatigue out, and it did. Not every check needs to find a problem; ruling one out is a result.",
+        why: "The low stress suggests fatigue is unlikely to govern this classroom comparison. Aluminum has no true endurance limit. A service-life estimate would need the actual load history, local stresses and environmental conditions.",
       },
     ],
   },
@@ -186,7 +186,7 @@ export const materialsW20Lessons: Lesson[] = [
     index: 30,
     title: "The closed-book mastery check",
     minutes: 60,
-    lede: "Twelve questions, one sitting, closed book — four chain, four failure, four mixed. 70% plus corrections opens the gate to Engineering 101.",
+    lede: "Use a result from one calculation in the next, identify likely causes of failure and explain any corrections you make.",
     opening: { mode: "prose", heading: "Get the rule on the table first" },
     readFlow: [
       { kind: "idea", idea: 0, label: "Rule" },
@@ -196,31 +196,31 @@ export const materialsW20Lessons: Lesson[] = [
       { kind: "move", heading: "Practical use" },
     ],
     start:
-      "The Materials mastery check emphasizes two skills: carrying values correctly from one model to the next, and identifying the governing failure mode. || The question bank also covers bonding, phase diagrams, selection, and mechanical properties, but chain reasoning and failure diagnosis receive extra weight because later engineering work depends on them. || Closed book does not mean memory-only. Re-derive the relationships you need from the principles you have practiced.",
-    use: "Sit the check in one sitting with no references — twelve questions, every one answered. || 70% (9 of 12) clears the score gate. Then file a corrected solution for every missed chain or failure item: name the error, re-derive the answer, identify the failed instinct. || The gate opens on score plus repairs. Below 70%, retake — and file the corrections regardless, because the repair is the learning.",
+      "Open Try for the 12-question Materials mastery check. You’ll solve four linked calculation problems, diagnose four failures and answer four questions on other materials topics. || The score target is 70%. Nine correct answers out of twelve is the lowest score that meets it. You’ll also file a correction for each missed chain or failure question. || The Check tab has a separate four-question quiz about this process. All Engineering lessons stay open regardless of your score.",
+    use: "After you score the mastery check, review your missed questions. || Find the first point where your reasoning went wrong. Write the corrected steps and explain how you’ll catch that error next time. Select File correction when you’re ready. || Review the number filed. If you scored below 70%, retake the check after working through your corrections.",
     example:
-      "You miss the lever-rule item, answering 67% β instead of 33%. || The filed correction: 'Error: I used the near arm — the fraction of a phase comes from the opposite tie-line segment. Re-derivation: Wβ = (40−20)/(80−20) = 1/3. Failed instinct: reading the diagram like a ruler instead of a balance.' || Three sentences, and the mistake is now load-bearing knowledge instead of a forgotten guess. That is what the correction workflow is for.",
+      "An alloy contains 40 wt% of a component. At the two ends of its tie line, α contains 20 wt% and β contains 80 wt%. You calculated that 67% of the alloy is β. || You used the segment nearest β. The opposite segment gives the β fraction, (40 − 20)/(80 − 20) = 1/3, or about 33%. || Check the weighted average. Two thirds of 20 plus one third of 80 gives 40 wt%, the original composition. Swapping the fractions would give 60 wt%.",
     ideas: [
       {
-        heading: "The gate requires both the score and the required corrections",
-        body: "70% proves breadth; the filed corrections prove the misses are repaired, not merely counted. A missed chain item left uncorrected is a broken handoff you will carry into Engineering 101, where the loads get real. The gate demands both because the course needs both.",
+        heading: "Which questions need a correction?",
+        body: "Suppose you missed one question in each group. That gives you 9/12, or 75%. File two corrections, one for the chain question and one for the failure question. You can review the mixed question without writing a correction.",
       },
       {
-        heading: "Chain questions test whether intermediate results stay consistent",
-        body: "Each chain item crosses at least one week boundary: beam mechanics into stress, grain size into strength, phase diagram into fractions, diffusion coefficient into depth. If a handoff is where you stumble, the correction must re-derive the crossing — that is the unit that failed, not the arithmetic.",
+        heading: "Keep the units with the numbers",
+        body: "A chain question uses one result in another calculation. For example, if a bending moment is given in N·m and your beam dimensions are in millimetres, convert the moment to N·mm first. The bending stress will then come out in N/mm², which is MPa.",
       },
       {
-        heading: "Failure questions test whether you identify the right mechanism",
-        body: "Creep vs fatigue vs stress corrosion is a diagnosis first and a calculation second: steady load plus heat plus time says creep before any Larson–Miller number is computed. Name the mode from the evidence, then let the number confirm. Numbers without a mode are just arithmetic.",
+        heading: "Look for clues in the loading history",
+        body: "A part slowly stretching under a steady load at high temperature suggests creep. A crack growing over repeated load cycles suggests fatigue. In your correction, name the observation that supports your choice and one other cause worth checking.",
       },
     ],
     bench: "matcheck",
     prompt:
-      "Sit the check: twelve questions, one sitting, closed book — four chain, four failure, four mixed. || 70% clears the score gate; then file a corrected solution for every missed chain or failure item. The gate opens on score plus repairs.",
-    note: "Your answers, score, and filed corrections persist in this browser. The gate state is always visible — no surprises at the end.",
+      "Answer all twelve questions without consulting your notes. || Choose Score the check. Review each question you missed and file any required corrections. || Compare your score with the target and decide what to revisit.",
+    note: "This browser saves your drafts as you type. Editing a filed correction turns it back into a draft until you file it again.",
     checks: [
       {
-        prompt: "The block gate to Engineering 101 requires…",
+        prompt: "What do you need to complete the 12-question Materials mastery check?",
         options: [
           "≥ 70% on the check plus a filed correction for every missed chain/failure item",
           "≥ 70% on the check, nothing else",
@@ -228,10 +228,10 @@ export const materialsW20Lessons: Lesson[] = [
           "100% on the chain items",
         ],
         answer: 0,
-        why: "Score proves breadth; corrections prove the load-bearing misses are repaired. 70% alone leaves broken handoffs; corrections alone without the score leave breadth unproven.",
+        why: "Nine correct answers meet the 70% target. File a written correction for every missed chain or failure question to finish the mastery exercise.",
       },
       {
-        prompt: "Why are chain and failure items weighted heaviest in the bank?",
+        prompt: "Why does the mastery check ask you to correct missed chain and failure questions?",
         options: [
           "They are the load-bearing skills: chaining weeks and diagnosing modes",
           "They are the easiest to grade",
@@ -239,7 +239,7 @@ export const materialsW20Lessons: Lesson[] = [
           "Tradition",
         ],
         answer: 0,
-        why: "Everything downstream — every engineering decision in the next block — rests on handing numbers across weeks and naming failure modes. The weighting is the syllabus saying what it values.",
+        why: "Later design work uses these same skills. A unit error in a calculation or an incorrect diagnosis can change which material you choose.",
       },
       {
         prompt: "A good filed correction contains…",
@@ -250,7 +250,7 @@ export const materialsW20Lessons: Lesson[] = [
           "A promise to study harder",
         ],
         answer: 0,
-        why: "Naming the error and the instinct that produced it is what converts a miss into knowledge. The answer letter alone repairs nothing.",
+        why: "When you explain why you picked the original answer, you can spot the same mistake on a different problem.",
       },
       {
         prompt: "You score 67% (8 of 12). What happens?",
@@ -261,7 +261,7 @@ export const materialsW20Lessons: Lesson[] = [
           "The gate opens on effort",
         ],
         answer: 0,
-        why: "Below 70% the score gate is not cleared, so the check is retaken. The corrections are filed anyway because the repair is the learning, not a punishment for the score.",
+        why: "Eight out of twelve is about 67%, below the target. Work through the missed chain and failure questions before retaking the check.",
       },
     ],
   },
