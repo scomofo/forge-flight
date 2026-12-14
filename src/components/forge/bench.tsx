@@ -343,13 +343,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
             </aside>
           ) : null}
           {hot ? (
-            <p className="text-sm text-alarm">
-              {hot.mode === "static_instability"
-                ? `Static margin is ${num(hot.utilization, 2)}. The band is 0.05 to 0.25 of the chord.`
-                : hot.mode === "stall"
-                  ? "Past the teaching stall. Lift is no longer climbing with angle."
-                  : `${hot.mode.replaceAll("_", " ")} at ${hot.location}. ${["strength_limit_exceeded", "strength_margin_shortfall"].includes(hot.mode) ? `Stress / supplied limit: ${num(hot.utilization, 2)}.` : ""}`}
-            </p>
+            <p className="text-sm text-alarm">{designFeedback(hot)}</p>
           ) : (
             <p className="text-sm text-dust">Check the current design against each limit in Constraints.</p>
           )}
@@ -483,6 +477,36 @@ function explain(id: string, ev: Evaluation) {
   if (id === "dfm") return "Design for manufacture (DFM) is a classroom rule score, not fabrication approval. A passing rule earns full credit, a failed warning earns half, and a failed blocking rule earns zero.";
   if (id === "drag") return "Drag = ½ρV²S·CD: ρ is air density (kg/m³), V is airspeed (m/s), S is wing area (m²), and CD is the dimensionless drag coefficient. The result is in newtons. CD adds a teaching zero-lift term to induced drag.";
   return ev.assumptions[0] ?? "";
+}
+
+function designFeedback({ mode, location, utilization }: Evaluation["failures"][number]) {
+  switch (mode) {
+    case "static_instability":
+    case "static_margin_outside_target":
+      return `The static margin is ${num(utilization * 100, 1)}% of the wing chord. Aim for 5% to 25%.`;
+    case "insufficient_lift":
+      return "The wing produces too little lift to support the glider’s weight at this speed and angle.";
+    case "stall":
+      return "The wing has passed the model’s stall angle. Increasing the angle further reduces lift.";
+    case "strength_limit_exceeded":
+      return `The calculated stress in the ${location.toLowerCase()} exceeds the material’s strength limit.`;
+    case "strength_margin_shortfall":
+      return `The stress in the ${location.toLowerCase()} is within the material limit, but the safety factor is too low.`;
+    case "excessive_deflection":
+      return `The ${location.toLowerCase()} bends too far. Check the sag limit and any warnings about the model’s range.`;
+    case "buckling":
+      return `The ${location.toLowerCase()} needs a larger safety margin against buckling under compression.`;
+    case "mass_overrun":
+      return "The design exceeds the mass limit. Check how much each part contributes.";
+    case "cost_overrun":
+      return "Check the cost per part and the order quantity. The current selection has no quote within budget.";
+    case "dfm_violation":
+      return "This design misses a shop requirement. Open Make to see which process checks need attention.";
+    case "resonance":
+      return "The applied frequency is close to the first bending frequency. Check how the model represents the supports.";
+    default:
+      return "Check the model inputs and the limits in Constraints.";
+  }
 }
 
 function stabilityDescription(sm: number) {
