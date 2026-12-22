@@ -24,10 +24,11 @@ try{
   await replay.waitFor({state:'hidden'});
   checks.push(`${label}: bending replay follows live motion preferences`);
   await page.getByText(/The static margin is 5[01]\.\d% of the wing chord\. Aim for 5% to 25%\./).waitFor();
-  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('forge-flight-v1')).state.runs.glider);
+  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('forge-flight-v1:glider')));
+  assert.equal(before.missionId, 'glider');
   await worked.locator('summary').click();
   assert.match(await worked.innerText(),/42.3 g/);assert.match(await worked.innerText(),/144–161 mm/);
-  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('forge-flight-v1')).state.runs.glider);
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('forge-flight-v1:glider')));
   assert.deepEqual(after,before);checks.push(`${label}: reading the default calculation leaves the design and Ledger unchanged`);
   const constraints=page.getByRole('heading',{name:'Constraints',exact:true}).locator('..');
   assert.deepEqual(await constraints.locator('li > span:first-child').allTextContents(), [

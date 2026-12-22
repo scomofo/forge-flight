@@ -71,9 +71,12 @@ Lesson support material
   self-score, and completion comes from the saved package, never from a
   cached flag (see `docs/capstone-evidence-followup.md`).
 
-Course and Hangar progress persist in the browser's localStorage
-(`axiom-progress` for the course, `forge-flight-v1` for the Hangar) via
-Zustand persisted stores. Nothing about your progress leaves the machine.
+Course and Hangar progress stay in the browser's localStorage
+(`axiom-progress` for the course, `forge-flight-v1:<mission>` for the Hangar).
+The Hangar reads older `forge-flight-v1` saves until each mission is edited.
+Tabs can edit different missions independently. If another tab saves the
+same mission, the bench warns you. Use **Download draft** to keep a JSON
+copy of your unsaved work before choosing **Load saved design**.
 
 ## The Hangar
 
@@ -82,7 +85,7 @@ classroom limits:
 
 | Mission | Parts | Notes |
 | --- | --- | --- |
-| Balsa glider | Wing, fuselage, tail | Opens the Hangar. The drone arm opens after three sealed glider iterations with a best score of at least 70 |
+| Balsa glider | Wing, fuselage, tail | The drone arm opens after three distinct tested glider designs are sealed with a best reflection score of at least 70% |
 | Drone arm | Arm | Bending tip load (thrust) and axial load (landing) |
 | Water rocket | Fin | Gust load only — launch pressure and thrust are not simulated, and the brief says so |
 | RC half-spar | Spar | Full stated span is used for standalone parts (see the audit note below) |
@@ -100,6 +103,13 @@ For each design you choose:
   least 1°), composite layup and sheet-metal bend. If you break a rule, you
   get a named warning or error back, not a silent failure.
 - **Geometry and loads** — per part, checked by the solver.
+
+Each seal requires the current design's analyses, a cost check, a virtual
+test and a reflection of at least 30 characters. Resolve manufacturing
+errors or record an override in Make. You can reflect on a failed test.
+Changing only the solver fidelity or repeating a design earns no extra
+credit. Older saves keep every ledger entry and count each design once.
+If an unfinished test has no record of its inputs, run it again before sealing.
 
 ### The solver
 
@@ -181,12 +191,13 @@ the full set of course and Hangar tests under `src/course/` and
 `src/forge/`.
 
 With the app running locally and Playwright Chromium installed, run these
-checks for the media players and the three closed-book reviews. Set
+checks for the media players, closed-book reviews and Hangar progress. Set
 `ACCEPTANCE_URL` if the app uses a different loopback port from 8092.
 
 ```sh
 node --experimental-strip-types scripts/browser-lesson-media.mjs
 node --experimental-strip-types scripts/browser-mastery-corrections.mjs
+node scripts/browser-hangar-progress.mjs
 ```
 
 Five GitHub Actions workflows run browser-level regressions against the
@@ -196,7 +207,7 @@ built app:
   inventory and screens it.
 - **Curveread desktop regression** — curve-reading lesson checks.
 - **Lesson clarity regression** — the lesson-givens suite.
-- **Manuscript editorial regression** — the manuscript-edit pass checks.
+- **Manuscript editorial regression** — manuscript edits and multi-tab Hangar progress.
 - **Scientific consistency desktop** — cross-lesson consistency of stated
   values and formulas.
 

@@ -5,6 +5,7 @@ on:
       - 'src/course/**'
       - 'src/forge/**'
       - 'src/components/**'
+      - 'src/routes/**'
       - 'scripts/**'
       - 'docs/manuscript-editorial-pass.md'
       - '.github/workflows/manuscript-edit.yml'
@@ -46,6 +47,13 @@ jobs:
         env:
           ACCEPTANCE_BUILD: '1'
         run: node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/browser-manuscript-edit.mjs
+      - name: Hangar saves and progression in the built app
+        env:
+          ACCEPTANCE_URL: http://127.0.0.1:8081
+        run: |
+          npm run preview:restart
+          trap 'npm run preview:stop' EXIT
+          node scripts/browser-hangar-progress.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -154,20 +154,43 @@ createRoot(document.getElementById('root')!).render(<RouterProvider router={rout
         if (['water_rocket', 'payload'].includes(mission.id)) check(key, 'correct plate support diagram', await page.locator(`[data-hangar-diagram="${mission.id}"]`).count() === 1);
         const result = await page.evaluate(({ id, revision }) => {
           const a = window.__audit, store = a.useForge.getState(), m = a.missionById(id);
+          const current = () => a.useForge.getState().runs[id];
+          const before = current();
+          const reflection = 'I changed the section because stiffness governed. Stress and mass must both pass. The model omits the joint and I would measure its displacement before a real design decision.';
+          const testKind = m.artifactType === 'glider' ? 'aero_polar' : 'static_stress';
+          const analysis = kind => a.runAnalysis(kind, a.toDesign(current(), m), a.materials, a.processes);
+          function recordEvidence() {
+            const analyses = m.requiredAnalyses.filter(kind => kind !== 'dfm').every(kind => {
+              const result = analysis(kind);
+              return result.pass && store.recordAnalysis(id, kind, result.inputHash);
+            });
+            const test = analysis(testKind);
+            return analyses && test.pass && store.recordTest(id, testKind, test.inputHash) && current().testDone;
+          }
           store.patch(id, { parts: revision.parts, vehicle: revision.vehicle, quantity: revision.quantity });
-          const input = a.toDesign(a.useForge.getState().runs[id], m), e = a.evaluate(input, a.materials, a.processes);
-          const old = a.runAnalysis('static_stress', input, a.materials, a.processes);
-          store.recordAnalysis(id, 'static_stress', old.inputHash);
-          store.recordTest(id, 'static_stress', old.inputHash);
+          const input = a.toDesign(current(), m), e = a.evaluate(input, a.materials, a.processes);
+          const oldStress = analysis('static_stress'), oldTest = analysis(testKind);
+          const initialEvidence = recordEvidence();
           const p = input.parts[0], dim = p.kind === 'tube' ? 'length_mm' : 'span_mm';
           store.setParam(id, p.id, dim, p.params[dim] + 1);
-          const invalidated = a.useForge.getState().runs[id];
-          const staleRejected = !store.recordAnalysis(id, 'static_stress', old.inputHash) && !store.recordTest(id, 'static_stress', old.inputHash);
-          store.patch(id, { parts: revision.parts, vehicle: revision.vehicle });
-          store.patch(id, { reflection: 'I changed the section because stiffness governed. Stress and mass must both pass. The model omits the joint and I would measure its displacement before a real design decision.' });
-          store.submit(id, true); const firstCount = a.useForge.getState().runs[id].sealedCount;
-          store.submit(id, true); const duplicatePrevented = a.useForge.getState().runs[id].sealedCount === firstCount;
-          return { allPass: ['validInputs','passStress','passBuckling','passMass','passCost','passDeflection','passDfm','passAero','passStability'].every(k => e[k]), invalidated: !invalidated.testDone && invalidated.analyses.length === 0, staleRejected, duplicatePrevented };
+          const invalidated = !current().testDone && current().analyses.length === 0;
+          const staleRejected = !store.recordAnalysis(id, 'static_stress', oldStress.inputHash) && !store.recordTest(id, testKind, oldTest.inputHash);
+          store.patch(id, { parts: revision.parts, vehicle: revision.vehicle, phase: 'review', reflection });
+          store.submit(id);
+          const missingEvidenceRejected = !current().sealed && current().sealedCount === before.sealedCount;
+          const currentEvidence = recordEvidence();
+          store.submit(id);
+          const sealedOnce = current().sealed && current().sealedCount === before.sealedCount + 1;
+          store.submit(id);
+          const duplicatePrevented = current().sealedCount === before.sealedCount + 1;
+          // A fresh iteration number and fresh evidence do not make the same design distinct.
+          store.go(id, 'design');
+          store.patch(id, { phase: 'review', reflection: 'I repeated the same design to check whether the model gives the same stress and mass.' });
+          const repeatedEvidence = current().iteration === before.iteration + 1 && !current().sealed && recordEvidence();
+          store.submit(id);
+          const repeatedDesignRejected = !current().sealed && current().sealedCount === before.sealedCount + 1;
+          return { allPass: ['validInputs','passStress','passBuckling','passMass','passCost','passDeflection','passDfm','passAero','passStability'].every(k => e[k]),
+            initialEvidence, invalidated, staleRejected, missingEvidenceRejected, currentEvidence, sealedOnce, duplicatePrevented, repeatedEvidence, repeatedDesignRejected };
         }, { id: mission.id, revision: revisedDesign(mission) });
         for (const [criterion, satisfied] of Object.entries(result)) check(key, criterion, satisfied);
         await page.screenshot({ path: join(out, `${viewport}-${mission.id}.png`), fullPage: true });
