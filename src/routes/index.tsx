@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Lock } from "lucide-react";
 import { missions, missionById, type Mission } from "@/forge/content/catalog";
 import { unlocked, useForge } from "@/forge/store";
-import { useEffect, useState } from "react";
+import { useHangar } from "@/forge/use-hangar";
+import { SaveNotice } from "@/components/forge/save-notice";
 import { SiteHeader } from "@/components/site-header";
 import { CourseProgress } from "@/components/analytics";
 import { BadgesShelf, AchievementToast } from "@/components/achievements";
@@ -33,15 +34,7 @@ const challenges: Record<Mission["artifactType"], string> = {
 
 function Bay() {
   const runs = useForge((s) => s.runs);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const init = () => {
-      useForge.getState().ensure("glider");
-      setReady(true);
-    };
-    if (useForge.persist.hasHydrated()) init();
-    else return useForge.persist.onFinishHydration(init);
-  }, []);
+  const ready = useHangar();
 
   return (
     <div className="forge min-h-dvh bg-hangar text-bone">
@@ -125,9 +118,10 @@ function Bay() {
                         <p className="mt-1 text-xs leading-relaxed text-dust">
                           {mission.locked
                             ? "Coming soon"
-                            : `Unlock after ${prerequisites} · 3 sealed designs, best reflection score of at least 70%`}
+                            : `Unlock after ${prerequisites} · 3 different tested designs, best reflection score of at least 70%`}
                         </p>
                       )}
+                      {run && <SaveNotice missionId={mission.id} />}
                     </li>
                   );
                 })}

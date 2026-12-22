@@ -16,6 +16,7 @@ const ICON_MAP: Record<string, typeof Award> = {
 export function AchievementToast() {
   const newlyUnlocked = useAchievements((s) => s.newlyUnlocked);
   const clearNewlyUnlocked = useAchievements((s) => s.clearNewlyUnlocked);
+  const earned = useEarnedBadges();
 
   useEffect(() => {
     if (newlyUnlocked) {
@@ -26,7 +27,7 @@ export function AchievementToast() {
     }
   }, [newlyUnlocked, clearNewlyUnlocked]);
 
-  if (!newlyUnlocked) return null;
+  if (!newlyUnlocked || !earned.includes(newlyUnlocked)) return null;
 
   const badge = BADGES.find((b) => b.id === newlyUnlocked);
   if (!badge) return null;
@@ -79,6 +80,8 @@ export function BadgesShelf() {
           return (
             <div
               key={badge.id}
+              data-badge={badge.id}
+              data-earned={isUnlocked}
               className={`flex items-start gap-3 rounded-lg border p-3 transition-all ${
                 isUnlocked
                   ? "border-brass/40 bg-brass/5 text-bone shadow-sm"

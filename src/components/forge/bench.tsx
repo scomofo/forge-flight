@@ -6,7 +6,9 @@ import { useReducedMotion, useTicker } from "@/components/bench/ui";
 import { concepts, materialById, materials, missionById, processById, processes } from "@/forge/content/catalog";
 import { notebookMarkdown } from "@/forge/ledger";
 import { analysisInputHash, evaluate, type Evaluation } from "@/forge/sim/evaluate";
-import { canEnter, rubricPercent, toDesign, unlocked, useForge } from "@/forge/store";
+import { canEnter, rubricPercent, sealBlocker, toDesign, unlocked, useForge, virtualTestKind } from "@/forge/store";
+import { useHangar } from "@/forge/use-hangar";
+import { SaveNotice } from "./save-notice";
 import { PHASES, type AnalysisKind, type Phase } from "@/forge/types";
 import { runInWorker } from "@/forge/worker-client";
 import { palette } from "@/forge/palette";
@@ -148,26 +150,15 @@ export function MissionBench({ missionId }: { missionId: string }) {
   const run = useForge((s) => s.runs[missionId]);
   const runs = useForge((s) => s.runs);
   const seen = useForge((s) => s.seen);
-  const ensure = useForge((s) => s.ensure);
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useHangar(missionId);
   const reduced = useReducedMotion();
   const [exaggerate, setExaggerate] = useState(8);
   const [ortho, setOrtho] = useState(false);
   const [cut, setCut] = useState(0);
   const [concept, setConcept] = useState<string | null>(null);
   const [nudge, setNudge] = useState<string | null>(null);
-  const [workerNote, setWorkerNote] = useState<string | null>(null);
   const [replay, setReplay] = useState(0);
   const [why, setWhy] = useState<string | null>(null);
-
-  useEffect(() => {
-    const open = () => {
-      ensure(missionId);
-      setHydrated(true);
-    };
-    if (useForge.persist.hasHydrated()) open();
-    else return useForge.persist.onFinishHydration(open);
-  }, [ensure, missionId]);
 
   const evaluation = useMemo(() => {
     if (!mission || !run) return null;
@@ -223,7 +214,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
       <main className="forge min-h-dvh bg-hangar px-5 py-8 text-bone">
         <p className="font-forge text-2xl">Unlock {mission.title}</p>
         <p className="mt-3 max-w-prose text-dust">
-          Complete three distinct iterations of {mission.unlockAfter.map(id => missionById(id)?.title ?? id).join(" and ")}, with a best reflection score of at least 70%, to open this module.
+          Test and seal three different designs in {mission.unlockAfter.map(id => missionById(id)?.title ?? id).join(" and ")} with a best reflection score of at least 70% to open this module.
         </p>
         <Link to="/mission/$missionId" params={{ missionId: mission.unlockAfter[0] ?? "glider" }} className="mt-4 inline-flex min-h-11 items-center text-brass">
           Open {missionById(mission.unlockAfter[0])?.title ?? "the previous mission"}
@@ -246,6 +237,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
         <span className="font-mono text-sm text-dust">Iteration {run.iteration}</span>
         <span className="ml-auto text-xs text-dust">Educational model. Not a build or flight approval.</span>
       </header>
+      <SaveNotice missionId={missionId} />
       <div className="flex gap-2 overflow-x-auto px-4 py-3">
         {PHASES.map((phase) => {
           const open = canEnter(run, phase);
@@ -347,12 +339,7 @@ export function MissionBench({ missionId }: { missionId: string }) {
           ) : (
             <p className="text-sm text-dust">Check the current design against each limit in Constraints.</p>
           )}
-          <PhaseBody
-            missionId={mission.id}
-            evaluation={evaluation}
-            workerNote={workerNote}
-            setWorkerNote={setWorkerNote}
-          />
+          <PhaseBody key={`${mission.id}/${run.phase}`} missionId={mission.id} evaluation={evaluation} />
           {(run.phase !== "review" || run.sealed) && (
             <button
               type="button"
@@ -539,16 +526,14 @@ function GliderCalculations() {
 function PhaseBody({
   missionId,
   evaluation,
-  workerNote,
-  setWorkerNote,
 }: {
   missionId: string;
   evaluation: Evaluation;
-  workerNote: string | null;
-  setWorkerNote: (v: string | null) => void;
 }) {
+  const [workerNote, setWorkerNote] = useState<string | null>(null);
   const mission = missionById(missionId)!;
   const run = useForge((s) => s.runs[missionId])!;
+  const saveStatus = useForge((s) => s.saveStatus[missionId]);
   if (run.phase === "brief") {
     return (
       <div className="space-y-3 text-sm leading-relaxed">
@@ -692,23 +677,37 @@ function PhaseBody({
           className="min-h-11 rounded-lg bg-brass px-4 text-brass-ink font-medium hover:brightness-110 transition-all shadow-md"
           onClick={() => {
             playLaunch();
-            useAchievements.getState().unlockBadge("first_flight");
-            const kind: AnalysisKind = mission.artifactType === "glider" ? "aero_polar" : "static_stress";
+            setWorkerNote(null);
+            const kind = virtualTestKind(mission);
             void runInWorker(kind, toDesign(run, mission)).then((result) => {
-              if (!useForge.getState().recordTest(missionId, kind, result.inputHash)) setWorkerNote("The design changed during the virtual test. Run it again for the current inputs.");
+              if (useForge.getState().recordTest(missionId, kind, result.inputHash)) {
+                useAchievements.getState().unlockBadge("first_flight");
+              } else {
+                setWorkerNote("The design changed during the virtual test. Run it again for the current inputs.");
+              }
             }).catch(() => setWorkerNote("The virtual test could not finish. Retry it; no test completion was recorded."));
           }}
         >
           Run the virtual test
         </button>
+        {workerNote && <p role="status" className="text-dust">{workerNote}</p>}
         {run.dfmOverride ? <p>You recorded a manufacturing override. This test does not erase it.</p> : null}
         {run.testDone && evaluation.aero ? <GlidePlay key={evaluation.inputHash} points={evaluation.aero.points} /> : null}
         {run.testDone && <ResultSummary evaluation={evaluation} limits={mission.constraints} />}
+        {run.testDone && (
+          <details>
+            <summary className="min-h-11 cursor-pointer">Model assumptions</summary>
+            <AssumptionList lines={evaluation.assumptions} />
+          </details>
+        )}
         <VirtualTestLimit glider={mission.artifactType === "glider"} />
       </div>
     );
   }
   const pct = run.rubric ? rubricPercent(run.rubric) : null;
+  const blocker = saveStatus === "changed" || saveStatus === "conflict"
+    ? "Load the saved design at the top of the bench before sealing."
+    : sealBlocker(run, mission, evaluation.passDfm);
   return (
     <div className="space-y-3 text-sm">
       {mission.reflectionPrompts.map((prompt) => (
@@ -724,15 +723,15 @@ function PhaseBody({
       />
       {!run.sealed && (
         <>
-          <p className="text-dust">Write at least 30 characters. Sealing saves this version and locks your reflection.</p>
+          <p id="seal-guidance" className="text-dust" role="status">
+            {blocker ?? "Sealing records this version in your ledger and locks the reflection."}
+          </p>
           <button
             type="button"
             className="min-h-11 rounded-lg bg-brass px-4 text-brass-ink disabled:opacity-40"
-            disabled={run.reflection.trim().length < 30}
-            onClick={() => {
-              const met = requiredChecksPass(evaluation);
-              useForge.getState().submit(missionId, met);
-            }}
+            disabled={!!blocker}
+            aria-describedby="seal-guidance"
+            onClick={() => useForge.getState().submit(missionId)}
           >
             Seal this iteration
           </button>
@@ -741,7 +740,7 @@ function PhaseBody({
       {pct !== null && (
         <p>
           Reflection score {pct.toFixed(0)}%. You’ve sealed {run.sealedCount} {run.sealedCount === 1 ? "design" : "designs"}.
-          {" "}For missions with a prerequisite, you’ll need three sealed designs and a best reflection score of at least 70% in the earlier mission.
+          {" "}For missions with a prerequisite, you’ll need to test and seal three different designs and earn a best reflection score of at least 70% in the earlier mission.
         </p>
       )}
       {run.rubric?.map((item) => (

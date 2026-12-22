@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { playBadgeUnlock } from "../lib/audio.ts";
 
 export interface Badge {
@@ -69,25 +68,44 @@ interface AchievementState {
   clearNewlyUnlocked: () => void;
 }
 
-export const useAchievements = create<AchievementState>()(
-  persist(
-    (set, get) => ({
-      unlockedBadges: [],
-      newlyUnlocked: null,
-      unlockBadge: (badgeId: string) => {
-        const { unlockedBadges } = get();
-        if (!unlockedBadges.includes(badgeId)) {
-          set({
-            unlockedBadges: [...unlockedBadges, badgeId],
-            newlyUnlocked: badgeId,
-          });
-          playBadgeUnlock();
-        }
-      },
-      clearNewlyUnlocked: () => set({ newlyUnlocked: null }),
-    }),
-    {
-      name: "forge-achievements",
-    },
-  ),
-);
+const BADGE_KEY = "forge-achievements";
+
+function savedBadges(): string[] | null {
+  try {
+    const raw = localStorage.getItem(BADGE_KEY);
+    if (!raw) return [];
+    const saved = JSON.parse(raw);
+    const ids = saved?.state?.unlockedBadges;
+    return (saved.version ?? 0) === 0 && Array.isArray(ids) ? ids : null;
+  } catch {
+    return null;
+  }
+}
+
+export const useAchievements = create<AchievementState>((set, get) => ({
+  unlockedBadges: savedBadges() ?? [],
+  newlyUnlocked: null,
+  unlockBadge: (badgeId) => {
+    if (get().unlockedBadges.includes(badgeId)) return;
+    set({ unlockedBadges: [...get().unlockedBadges, badgeId], newlyUnlocked: badgeId });
+    playBadgeUnlock();
+
+    function commit() {
+      const saved = savedBadges();
+      if (!saved) return;
+      const unlockedBadges = [...new Set([...saved, ...get().unlockedBadges])];
+      set({ unlockedBadges });
+      if (unlockedBadges.length === saved.length) return;
+      try {
+        localStorage.setItem(BADGE_KEY, JSON.stringify({ state: { unlockedBadges }, version: 0 }));
+      } catch {
+        // Keep badges in memory. A full store must not interrupt the mission.
+      }
+    }
+    if (typeof window !== "undefined" && window.navigator?.locks) {
+      void window.navigator.locks.request(BADGE_KEY, commit).catch(() => {});
+    } else commit();
+  },
+  // Dismissing a notification is local to the tab, never a progress write.
+  clearNewlyUnlocked: () => set({ newlyUnlocked: null }),
+}));
